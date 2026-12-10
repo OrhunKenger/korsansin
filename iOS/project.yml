@@ -8,6 +8,9 @@ packages:
   MapLibre:
     url: https://github.com/maplibre/maplibre-gl-native-distribution
     from: "6.0.0"
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    from: "2.30.0"
 
 settings:
   base:
@@ -23,12 +26,18 @@ targets:
       path: Korsansin/Info.plist
       properties:
         ITSAppUsesNonExemptEncryption: false
+        # Supabase: adres ve herkese açık (anon) anahtar. Anon anahtar uygulamada açık durmak için
+        # tasarlanmıştır; veritabanına doğrudan yazamaz (RLS), her yazma sunucu fonksiyonundan.
+        SupabaseAdres: https://xzcfhxrduooziagpxjta.supabase.co
+        SupabaseAnahtar: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6Y2ZoeHJkdW9vemlhZ3B4anRhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4OTgxODksImV4cCI6MjExMjQ3NDE4OX0.An8Y8jfFTTpkvancvWK0gdMRRMGWGg9pUE8IV7J3Oso
         UILaunchScreen:
           UIImageRespectsSafeAreaInsets: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
     dependencies:
       - package: MapLibre
+      - package: Supabase
+        product: Supabase
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.orhunkenger.korsansin

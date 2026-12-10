@@ -7,32 +7,28 @@ import SwiftUI
 /// Türkiye → (İstanbul'a dokun) → İstanbul ilçeleri → (ilçeye dokun) → ilçe.
 struct HaritaEkrani: View {
     @StateObject private var durum = HaritaDurumu()
+    @StateObject private var oyun = OyunDeposu()
+    @Environment(\.scenePhase) private var sahne
 
     var body: some View {
         ZStack(alignment: .top) {
-            HaritaGorunumu(ayarlar: .varsayilan, durum: durum)
+            HaritaGorunumu(ayarlar: .varsayilan, durum: durum, oyun: oyun)
                 .ignoresSafeArea()
 
-            SeviyeBasligi(durum: durum)
-                .padding(.top, 8)
+            UstSerit(harita: durum, oyun: oyun)
 
-            if let mesaj = durum.mesaj {
-                VStack {
-                    Spacer()
+            VStack(spacing: 10) {
+                Spacer()
+
+                if let mesaj = durum.mesaj {
                     Text(mesaj)
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, 18)
                         .padding(.vertical, 12)
-                        .background(.ultraThinMaterial, in: Capsule())
-                        .overlay(Capsule().strokeBorder(.white.opacity(0.5), lineWidth: 0.5))
-                        .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
-                        .padding(.bottom, 40)
+                        .cam(Capsule())
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
 
-            VStack {
-                Spacer()
                 HStack {
                     Spacer()
                     Button { durum.arabayaGit?() } label: {
@@ -40,28 +36,65 @@ struct HaritaEkrani: View {
                             .font(.system(size: 20, weight: .semibold))
                             .foregroundStyle(.primary)
                             .frame(width: 54, height: 54)
-                            .background(.ultraThinMaterial, in: Circle())
-                            .overlay(Circle().strokeBorder(.white.opacity(0.6), lineWidth: 0.5))
-                            .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
+                            .cam(Circle(), etkilesimli: true)
                     }
-                    .padding(.trailing, 16)
-                    .padding(.bottom, durum.seciliYer == nil ? 28 : 120)
+                    .buttonStyle(BasmaStili())
                 }
-            }
 
-            if let yer = durum.seciliYer {
-                VStack {
-                    Spacer()
+                if let yer = durum.seciliYer {
                     YerKarti(yer: yer) { durum.seciliYer = nil }
-                        .padding(.horizontal, 12)
-                        .padding(.bottom, 12)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+
+                OyunPaneli(oyun: oyun)
             }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: durum.mesaj)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: durum.seviye)
         .animation(.spring(response: 0.45, dampingFraction: 0.85), value: durum.seciliYer)
+        .task { await oyun.calis() }
+        .onChange(of: sahne) { _, yeni in
+            if yeni == .active { Task { await oyun.yenile() } }
+        }
+        .onChange(of: oyun.hata) { _, yeni in
+            if let yeni { durum.goster(yeni.mesaj) }
+        }
+    }
+}
+
+/// Alt panel: oyunun o anki aşamasına göre bekleme, teklif ya da yolculuk.
+struct OyunPaneli: View {
+    @ObservedObject var oyun: OyunDeposu
+
+    var body: some View {
+        Group {
+            if let y = oyun.durum?.yolculuk {
+                if y.durum == "teklif" {
+                    TeklifKarti(yolculuk: y, oyun: oyun)
+                        .id(y.id)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                } else {
+                    YolculukPaneli(yolculuk: y, oyun: oyun)
+                        .id(y.id)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            } else if oyun.durum != nil {
+                BeklemeHapi()
+                    .transition(.scale(scale: 0.8).combined(with: .opacity))
+            } else {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text("Bağlanıyor").font(.system(size: 16, weight: .semibold, design: .rounded))
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 13)
+                .cam(Capsule())
+            }
+        }
+        .animation(.spring(response: 0.5, dampingFraction: 0.82), value: oyun.durum?.yolculuk?.id)
+        .animation(.spring(response: 0.5, dampingFraction: 0.82), value: oyun.durum?.yolculuk?.durum)
     }
 }
 
@@ -100,10 +133,7 @@ struct YerKarti: View {
             }
         }
         .padding(16)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous)
-            .strokeBorder(.white.opacity(0.5), lineWidth: 0.5))
-        .shadow(color: .black.opacity(0.15), radius: 20, y: 8)
+        .cam(RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
 }
 
@@ -128,11 +158,9 @@ struct SeviyeBasligi: View {
                 .contentTransition(.opacity)
         }
         .foregroundStyle(.primary)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 11)
-        .background(.ultraThinMaterial, in: Capsule())
-        .overlay(Capsule().strokeBorder(.white.opacity(0.6), lineWidth: 0.5))
-        .shadow(color: .black.opacity(0.10), radius: 14, y: 5)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 13)
+        .cam(Capsule(), etkilesimli: true)
         .contentShape(Capsule())
         .onTapGesture { durum.geri() }
     }
@@ -211,10 +239,11 @@ struct HaritaAyarlari {
     let enUzakYakinlik: Double
     /// Bir yere dokununca en az bu kadar yakınlaşılır.
     let yerYakinligi: Double
-    /// Arabanın başladığı yer (ilk sürümde geçici: Kadıköy).
+    /// Sunucudan konum gelene kadar arabanın gösterildiği yer.
     let aracBaslangic: CLLocationCoordinate2D
-    /// "Arabama dön" ile kameranın yakınlığı.
+    /// "Arabama dön" ve yolculukta takip yakınlığı.
     let aracYakinligi: Double
+    let takipYakinligi: Double
 
     static let varsayilan = HaritaAyarlari(
         acikIller: ["İstanbul"],
@@ -226,7 +255,8 @@ struct HaritaAyarlari {
         enUzakYakinlik: 4.4,
         yerYakinligi: 15,
         aracBaslangic: CLLocationCoordinate2D(latitude: 40.9903, longitude: 29.0290),
-        aracYakinligi: 15.5
+        aracYakinligi: 15.5,
+        takipYakinligi: 14.5
     )
 }
 
@@ -235,8 +265,9 @@ struct HaritaAyarlari {
 struct HaritaGorunumu: UIViewRepresentable {
     let ayarlar: HaritaAyarlari
     let durum: HaritaDurumu
+    let oyun: OyunDeposu
 
-    func makeCoordinator() -> Koordinator { Koordinator(ayarlar: ayarlar, durum: durum) }
+    func makeCoordinator() -> Koordinator { Koordinator(ayarlar: ayarlar, durum: durum, oyun: oyun) }
 
     func makeUIView(context: Context) -> MLNMapView {
         let stil = Bundle.main.url(forResource: "harita-stili", withExtension: "json")
@@ -265,6 +296,7 @@ struct HaritaGorunumu: UIViewRepresentable {
         durum.arabayaGit = { [weak coordinator = context.coordinator] in
             coordinator?.arabayaGit()
         }
+        context.coordinator.baslat()
         return harita
     }
 
@@ -273,12 +305,128 @@ struct HaritaGorunumu: UIViewRepresentable {
     final class Koordinator: NSObject, MLNMapViewDelegate {
         let ayarlar: HaritaAyarlari
         let durum: HaritaDurumu
+        let oyun: OyunDeposu
         weak var harita: MLNMapView?
         private var ilkAcilis = true
 
-        init(ayarlar: HaritaAyarlari, durum: HaritaDurumu) {
+        // Yolculuk çizimi ve arabanın hareketi.
+        private var stilHazir = false
+        private var kareBaglantisi: CADisplayLink?
+        private var cizilenAnahtar: String?? = .none
+        private var izleyiciler: [String: RotaIzleyici] = [:]
+        private var sonKonum: CLLocationCoordinate2D?
+        private var sonYon: Double = 0
+        private var sonIlerleme: Double = -1
+        /// Kamera arabayı takip ediyor mu (elle kaydırınca bırakır, "arabama dön" geri açar).
+        private var takip = false
+
+        init(ayarlar: HaritaAyarlari, durum: HaritaDurumu, oyun: OyunDeposu) {
             self.ayarlar = ayarlar
             self.durum = durum
+            self.oyun = oyun
+        }
+
+        deinit { kareBaglantisi?.invalidate() }
+
+        func baslat() {
+            let b = CADisplayLink(target: self, selector: #selector(kare))
+            b.preferredFrameRateRange = CAFrameRateRange(minimum: 15, maximum: 30, preferred: 30)
+            b.add(to: .main, forMode: .common)
+            kareBaglantisi = b
+        }
+
+        @objc private func kare() {
+            MainActor.assumeIsolated { kareCiz() }
+        }
+
+        /// Her karede: yolculuk değiştiyse yolu çiz, arabayı yerine koy, gerekirse kamerayı takip ettir.
+        @MainActor
+        private func kareCiz() {
+            guard stilHazir, let harita, let style = harita.style, let d = oyun.durum else { return }
+            let an = oyun.sunucuSimdi
+
+            let anahtar: String? = d.yolculuk.map { "\($0.id)|\($0.durum)" }
+            if cizilenAnahtar != .some(anahtar) {
+                cizilenAnahtar = .some(anahtar)
+                RotaKatmani.ciz(style, yolculuk: d.yolculuk)
+                sonIlerleme = -1
+                yolculukDegisti(d)
+            }
+
+            var konum = d.arac.koordinat
+            var yon = sonYon
+            var hareketli = false
+            if let y = d.yolculuk {
+                switch y.durum {
+                case "yolcuya_gidiliyor":
+                    let a = izleyici(y, alisa: true).an(oyun.gecenDakika(y.kabulAn, an))
+                    konum = a.konum; yon = a.yon; hareketli = !a.bitti
+                case "goturuluyor", "yolcu_arabada":
+                    let a = izleyici(y, alisa: false).an(oyun.gecenDakika(y.alisAn, an))
+                    konum = a.konum; yon = a.yon; hareketli = !a.bitti
+                    if abs(a.ilerleme - sonIlerleme) > 0.002 {
+                        sonIlerleme = a.ilerleme
+                        RotaKatmani.ilerleme(style, a.ilerleme)
+                    }
+                default:
+                    break
+                }
+            }
+
+            if sonKonum.map({ $0.latitude != konum.latitude || $0.longitude != konum.longitude }) ?? true
+                || yon != sonYon {
+                AracKatmani.guncelle(style, konum: konum, yon: yon)
+                sonKonum = konum
+                sonYon = yon
+            }
+            if takip && hareketli {
+                harita.setCenter(konum, animated: false)
+            }
+        }
+
+        private func izleyici(_ y: Yolculuk, alisa: Bool) -> RotaIzleyici {
+            let anahtar = "\(y.id)|\(alisa)"
+            if let i = izleyiciler[anahtar] { return i }
+            let i = RotaIzleyici(alisa ? y.alisaRota : y.yolculukRota)
+            izleyiciler = [anahtar: i]  // sadece güncel yolculuk tutulur
+            return i
+        }
+
+        /// Yeni teklifte bütün yolu göster; yolculuk başlayınca arabayı takip et.
+        @MainActor
+        private func yolculukDegisti(_ d: OyunDurumu) {
+            guard let harita, let y = d.yolculuk else {
+                takip = false
+                return
+            }
+            if case .turkiye = durum.seviye { durum.seviye = .il("İstanbul") }
+            switch y.durum {
+            case "teklif":
+                takip = false
+                let tum = [d.arac.koordinat] + y.alisaRota.koordinatlar + y.yolculukRota.koordinatlar
+                guard let ilk = tum.first else { return }
+                var sw = ilk, ne = ilk
+                for k in tum {
+                    sw.latitude = min(sw.latitude, k.latitude); sw.longitude = min(sw.longitude, k.longitude)
+                    ne.latitude = max(ne.latitude, k.latitude); ne.longitude = max(ne.longitude, k.longitude)
+                }
+                let ust = harita.safeAreaInsets.top + 90
+                harita.setVisibleCoordinateBounds(
+                    MLNCoordinateBounds(sw: sw, ne: ne),
+                    edgePadding: UIEdgeInsets(top: ust, left: 40, bottom: 400, right: 40),
+                    animated: true, completionHandler: nil)
+            default:
+                takip = true
+                harita.setCenter(sonKonum ?? d.arac.koordinat,
+                                 zoomLevel: max(harita.zoomLevel, ayarlar.takipYakinligi), animated: true)
+            }
+        }
+
+        /// Elle kaydırma/yakınlaştırma kamerayı takipten çıkarır.
+        func mapView(_ mapView: MLNMapView, regionWillChangeWith reason: MLNCameraChangeReason, animated: Bool) {
+            let elle: MLNCameraChangeReason = [.gesturePan, .gesturePinch, .gestureZoomIn, .gestureZoomOut,
+                                                .gestureOneFingerZoom]
+            if !reason.intersection(elle).isEmpty { takip = false }
         }
 
         func git(_ kutu: MLNCoordinateBounds, animasyon: Bool = true) {
@@ -293,7 +441,9 @@ struct HaritaGorunumu: UIViewRepresentable {
 
         func arabayaGit() {
             guard let harita else { return }
-            harita.setCenter(ayarlar.aracBaslangic, zoomLevel: ayarlar.aracYakinligi, animated: true)
+            takip = true
+            let konum = sonKonum ?? ayarlar.aracBaslangic
+            harita.setCenter(konum, zoomLevel: max(harita.zoomLevel, ayarlar.aracYakinligi), animated: true)
             Task { @MainActor in
                 if case .turkiye = durum.seviye { durum.seviye = .il("İstanbul") }
             }
@@ -311,6 +461,8 @@ struct HaritaGorunumu: UIViewRepresentable {
         func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
             let kutular = OyunKatmanlari.ekle(style)
             AracKatmani.ekle(style, konum: ayarlar.aracBaslangic)
+            RotaKatmani.ekle(style)
+            stilHazir = true
             Task { @MainActor in
                 durum.ilKutulari = kutular
                 if ilkAcilis {

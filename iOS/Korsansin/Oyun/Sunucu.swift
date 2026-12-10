@@ -1,0 +1,44 @@
+import Foundation
+import Supabase
+
+/// Supabase bağlantısı: anonim giriş ve "oyun" sunucu fonksiyonu.
+/// Telefon hiçbir şeyi kendisi hesaplamaz; her işlem sunucuya sorulur.
+enum Sunucu {
+    static let istemci: SupabaseClient = {
+        let bilgi = Bundle.main.infoDictionary ?? [:]
+        let adres = URL(string: bilgi["SupabaseAdres"] as? String ?? "")!
+        let anahtar = bilgi["SupabaseAnahtar"] as? String ?? ""
+        return SupabaseClient(supabaseURL: adres, supabaseKey: anahtar)
+    }()
+
+    enum Islem: String {
+        case durum, kabul, ret
+        case yolcuyuAl = "yolcuyu_al"
+        case parayiAl = "parayi_al"
+    }
+
+    struct Hata: LocalizedError {
+        let mesaj: String
+        var errorDescription: String? { mesaj }
+    }
+
+    /// Oturum yoksa anonim giriş yapar (oturum anahtar zincirinde saklanır, oyuncu aynı kalır).
+    static func girisYap() async throws {
+        if (try? await istemci.auth.session) == nil {
+            try await istemci.auth.signInAnonymously()
+        }
+    }
+
+    static func islem(_ islem: Islem) async throws -> OyunDurumu {
+        do {
+            return try await istemci.functions.invoke(
+                "oyun",
+                options: FunctionInvokeOptions(body: ["islem": islem.rawValue]),
+                decoder: JSONDecoder.oyun)
+        } catch let FunctionsError.httpError(_, veri) {
+            struct Yanit: Decodable { let hata: String }
+            let mesaj = (try? JSONDecoder().decode(Yanit.self, from: veri))?.hata ?? "Sunucuya ulaşılamadı."
+            throw Hata(mesaj: mesaj)
+        }
+    }
+}

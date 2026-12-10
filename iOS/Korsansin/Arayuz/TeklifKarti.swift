@@ -1,0 +1,152 @@
+import SwiftUI
+
+/// Yeni yolcu teklifi: kim, nereden nereye, ne kadar. Tek bakışta anlaşılır.
+struct TeklifKarti: View {
+    let yolculuk: Yolculuk
+    @ObservedObject var oyun: OyunDeposu
+
+    var body: some View {
+        VStack(spacing: 16) {
+            HStack(spacing: 12) {
+                Avatar(ad: yolculuk.yolcuAdi)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Yeni yolcu")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .textCase(.uppercase)
+                    Text(yolculuk.yolcuAdi)
+                        .font(.system(size: 19, weight: .bold, design: .rounded))
+                }
+                Spacer()
+                GeriSayim(bitis: yolculuk.teklifBitis, oyun: oyun)
+            }
+
+            GuzergahSatiri(alis: yolculuk.alis, varis: yolculuk.varis)
+
+            HStack(alignment: .firstTextBaseline) {
+                Label(Bicim.km(yolculuk.yolculukRota.mesafeM), systemImage: "road.lanes")
+                Label(Bicim.dakika(yolculuk.yolculukRota.sureDk), systemImage: "clock")
+                Spacer()
+                Text(Bicim.para(yolculuk.ucretKurus))
+                    .font(.system(size: 30, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Renkler.para)
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .labelStyle(.titleAndIcon)
+
+            HStack(spacing: 10) {
+                Button { Task { await oyun.reddet() } } label: {
+                    Text("Reddet")
+                        .font(.system(size: 17, weight: .semibold, design: .rounded))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 54)
+                        .cam(Capsule(), etkilesimli: true)
+                }
+                .frame(width: 120)
+
+                Button { Task { await oyun.kabulEt() } } label: {
+                    Text("Kabul Et")
+                        .font(.system(size: 18, weight: .heavy, design: .rounded))
+                        .foregroundStyle(.black)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 54)
+                        .renkliCam(Capsule(), renk: Renkler.ana)
+                }
+            }
+            .buttonStyle(BasmaStili())
+            .disabled(oyun.isleniyor)
+        }
+        .padding(18)
+        .cam(RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .sensoryFeedback(.impact(weight: .medium), trigger: yolculuk.id)
+    }
+}
+
+/// Alış → varış, tür simgeleriyle.
+struct GuzergahSatiri: View {
+    let alis: Yer
+    let varis: Yer
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(spacing: 0) {
+                Circle().fill(Renkler.alis).frame(width: 12, height: 12)
+                Rectangle().fill(.secondary.opacity(0.35)).frame(width: 2, height: 22)
+                Image(systemName: "flag.checkered")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(Renkler.varis)
+            }
+            VStack(alignment: .leading, spacing: 14) {
+                YerSatiri(yer: alis)
+                YerSatiri(yer: varis)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+struct YerSatiri: View {
+    let yer: Yer
+
+    var body: some View {
+        let tur = OyunKatmanlari.yerTuru(yer.tur)
+        HStack(spacing: 8) {
+            Image(systemName: tur?.simge ?? "mappin")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(Color(tur?.renk ?? .systemGray)))
+            Text(yer.ad)
+                .font(.system(size: 15, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+    }
+}
+
+/// Yolcunun baş harfleri, adından üretilen sabit bir renkle.
+struct Avatar: View {
+    let ad: String
+
+    var body: some View {
+        let harfler = ad.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined()
+        let renkler: [Color] = [.orange, .pink, .purple, .indigo, .teal, .mint, .blue, .red]
+        let renk = renkler[abs(ad.unicodeScalars.reduce(0) { $0 &+ Int($1.value) }) % renkler.count]
+        Text(harfler)
+            .font(.system(size: 17, weight: .bold, design: .rounded))
+            .foregroundStyle(.white)
+            .frame(width: 48, height: 48)
+            .background(Circle().fill(renk.gradient))
+            .overlay(Circle().stroke(.white.opacity(0.6), lineWidth: 1.5))
+    }
+}
+
+/// Teklifin kalan süresi: azalan halka.
+struct GeriSayim: View {
+    let bitis: Date
+    @ObservedObject var oyun: OyunDeposu
+    @State private var toplam: TimeInterval?
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30)) { ctx in
+            let simdi = ctx.date.addingTimeInterval(oyun.sunucuSimdi.timeIntervalSinceNow)
+            let kalan = max(0, bitis.timeIntervalSince(simdi))
+            let oran = toplam.map { $0 > 0 ? kalan / $0 : 0 } ?? 1
+            ZStack {
+                Circle().stroke(.secondary.opacity(0.2), lineWidth: 4)
+                Circle()
+                    .trim(from: 0, to: oran)
+                    .stroke(kalan < 8 ? Renkler.varis : Renkler.ana,
+                            style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Text("\(Int(kalan.rounded(.up)))")
+                    .font(.system(size: 14, weight: .bold, design: .rounded).monospacedDigit())
+            }
+            .frame(width: 40, height: 40)
+        }
+        .onAppear {
+            if toplam == nil { toplam = max(1, bitis.timeIntervalSince(oyun.sunucuSimdi)) }
+        }
+    }
+}

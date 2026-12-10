@@ -1,0 +1,120 @@
+import CoreLocation
+import Foundation
+
+// Sunucunun ("oyun" fonksiyonu) döndüğü durum. Alan adları sunucudakiyle aynı.
+
+struct OyunDurumu: Decodable, Equatable {
+    let sunucuAn: Date
+    let zaman: Zaman
+    let paraKurus: Int
+    let arac: Konum
+    let sonrakiTeklifAn: Date
+    let yolculuk: Yolculuk?
+
+    struct Zaman: Decodable, Equatable {
+        let toplamDakika: Int  // sunucuAn'daki oyun dakikası (ilk gün 00:00'dan beri)
+        let ilkTarih: String  // YYYY-MM-DD
+        let hiz: Double  // gerçek 1 sn = oyunda kaç sn
+        let metin: String
+    }
+}
+
+struct Konum: Decodable, Equatable {
+    let enlem: Double
+    let boylam: Double
+    var koordinat: CLLocationCoordinate2D { .init(latitude: enlem, longitude: boylam) }
+}
+
+struct Yer: Decodable, Equatable {
+    let ad: String
+    let tur: String
+    let enlem: Double
+    let boylam: Double
+    var koordinat: CLLocationCoordinate2D { .init(latitude: enlem, longitude: boylam) }
+}
+
+struct Rota: Decodable, Equatable {
+    let noktalar: [[Double]]  // [enlem, boylam]
+    let sureler: [Double]  // her nokta arası, oyun dakikası
+    let mesafeM: Double
+    let sureDk: Double
+
+    var koordinatlar: [CLLocationCoordinate2D] {
+        noktalar.map { CLLocationCoordinate2D(latitude: $0[0], longitude: $0[1]) }
+    }
+}
+
+struct Yolculuk: Decodable, Equatable, Identifiable {
+    let id: String
+    let durum: String
+    let yolcuAdi: String
+    let alis: Yer
+    let varis: Yer
+    let alisaRota: Rota
+    let yolculukRota: Rota
+    let ucretKurus: Int
+    let teklifBitis: Date
+    let kabulAn: Date?
+    let alisAn: Date?
+}
+
+enum Bicim {
+    /// 10763_00 kuruş → "10.763 ₺"
+    static func para(_ kurus: Int) -> String {
+        let f = NumberFormatter()
+        f.numberStyle = .decimal
+        f.locale = Locale(identifier: "tr_TR")
+        f.maximumFractionDigits = 0
+        return "\(f.string(from: NSNumber(value: kurus / 100)) ?? "\(kurus / 100)") ₺"
+    }
+
+    static func km(_ metre: Double) -> String {
+        metre < 1000 ? "\(Int(metre)) m" : String(format: "%.1f km", metre / 1000).replacingOccurrences(of: ".", with: ",")
+    }
+
+    static func dakika(_ dk: Double) -> String {
+        let d = max(0, Int(dk.rounded(.up)))
+        return d < 60 ? "\(d) dk" : "\(d / 60) sa \(d % 60) dk"
+    }
+}
+
+extension JSONDecoder {
+    /// Sunucu: snake_case alanlar, ISO tarihler (Postgres mikro saniyeli de olabilir).
+    static let oyun: JSONDecoder = {
+        let d = JSONDecoder()
+        d.keyDecodingStrategy = .convertFromSnakeCase
+        d.dateDecodingStrategy = .custom { decoder in
+            let metin = try decoder.singleValueContainer().decode(String.self)
+            if let t = TarihOkuyucu.oku(metin) { return t }
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
+                                                    debugDescription: "Tarih okunamadı: \(metin)"))
+        }
+        return d
+    }()
+}
+
+enum TarihOkuyucu {
+    private static let kesirli: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+    private static let duz: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        return f
+    }()
+
+    static func oku(_ metin: String) -> Date? {
+        // "…:50.557123+00:00" → kesir 3 haneye indirilir.
+        var m = metin
+        if let nokta = m.firstIndex(of: "."),
+           let son = m[nokta...].firstIndex(where: { $0 == "+" || $0 == "-" || $0 == "Z" }) {
+            let kesir = m[m.index(after: nokta)..<son]
+            if kesir.count > 3 {
+                m.replaceSubrange(m.index(after: nokta)..<son, with: kesir.prefix(3))
+            }
+        }
+        return kesirli.date(from: m) ?? duz.date(from: m)
+    }
+}

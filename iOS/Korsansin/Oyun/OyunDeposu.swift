@@ -1,0 +1,161 @@
+import CoreLocation
+import Foundation
+import SwiftUI
+
+/// Oyunun telefondaki durumu. Kural yok: her şey sunucudan gelir, burada sadece gösterilir.
+/// Oyun saati sunucudan alınan andan itibaren telefonda akar (gerçek 1 sn = oyunda 1 dk).
+@MainActor
+final class OyunDeposu: ObservableObject {
+    @Published private(set) var durum: OyunDurumu?
+    @Published private(set) var isleniyor = false
+    @Published private(set) var hata: Hata?
+    @Published private(set) var kazanc: Kazanc?
+
+    struct Hata: Equatable { let id = UUID(); let mesaj: String }
+    struct Kazanc: Equatable { let id = UUID(); let kurus: Int }
+
+    /// Sunucu saati − telefon saati.
+    private var fark: TimeInterval = 0
+    private var sonrakiDeneme = Date.distantPast
+
+    var sunucuSimdi: Date { Date().addingTimeInterval(fark) }
+
+    // MARK: Aşama
+
+    enum Asama: Equatable {
+        case yukleniyor
+        case bekleniyor
+        case teklif(Yolculuk)
+        case yolcuyaGidiliyor(Yolculuk)
+        case yolcuyaVarildi(Yolculuk)
+        case goturuluyor(Yolculuk)
+        case varildi(Yolculuk)
+    }
+
+    func asama(_ an: Date) -> Asama {
+        guard let d = durum else { return .yukleniyor }
+        guard let y = d.yolculuk else { return .bekleniyor }
+        switch y.durum {
+        case "teklif":
+            return .teklif(y)
+        case "yolcuya_gidiliyor":
+            return gecenDakika(y.kabulAn, an) >= y.alisaRota.sureDk ? .yolcuyaVarildi(y) : .yolcuyaGidiliyor(y)
+        case "goturuluyor", "yolcu_arabada":
+            return gecenDakika(y.alisAn, an) >= y.yolculukRota.sureDk ? .varildi(y) : .goturuluyor(y)
+        default:
+            return .bekleniyor
+        }
+    }
+
+    /// Verilen gerçek andan bu yana geçen oyun dakikası.
+    func gecenDakika(_ baslangic: Date?, _ an: Date) -> Double {
+        guard let baslangic, let hiz = durum?.zaman.hiz else { return 0 }
+        return an.timeIntervalSince(baslangic) * hiz / 60
+    }
+
+    // MARK: Oyun saati
+
+    /// Gerçek andaki oyun dakikası (ilk gün 00:00'dan beri, küsuratlı).
+    func oyunDakikasi(_ an: Date) -> Double {
+        guard let d = durum else { return 0 }
+        return Double(d.zaman.toplamDakika) + an.timeIntervalSince(d.sunucuAn) * d.zaman.hiz / 60
+    }
+
+    static let aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+                        "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+
+    /// Oyun dakikası → ("17:05", "10 Aralık 2026")
+    func saat(_ oyunDakikasi: Double) -> (saat: String, tarih: String) {
+        guard let d = durum else { return ("--:--", "") }
+        let toplam = Int(oyunDakikasi.rounded(.down))
+        let gunIci = ((toplam % 1440) + 1440) % 1440
+        let parca = d.zaman.ilkTarih.split(separator: "-").compactMap { Int($0) }
+        var tarihMetni = ""
+        if parca.count == 3 {
+            var takvim = Calendar(identifier: .gregorian)
+            takvim.timeZone = TimeZone(identifier: "UTC")!
+            if let ilk = takvim.date(from: DateComponents(year: parca[0], month: parca[1], day: parca[2])),
+               let t = takvim.date(byAdding: .day, value: toplam / 1440, to: ilk) {
+                let c = takvim.dateComponents([.year, .month, .day], from: t)
+                tarihMetni = "\(c.day!) \(Self.aylar[c.month! - 1]) \(c.year!)"
+            }
+        }
+        return (String(format: "%02d:%02d", gunIci / 60, gunIci % 60), tarihMetni)
+    }
+
+    // MARK: Akış
+
+    /// Uygulama açıkken çalışır: giriş yapar, sırası gelince yeni yolcu ister.
+    func calis() async {
+        while !Task.isCancelled {
+            do {
+                try await Sunucu.girisYap()
+                break
+            } catch {
+                hata = Hata(mesaj: "Sunucuya bağlanılamadı.")
+                try? await Task.sleep(for: .seconds(3))
+            }
+        }
+        while !Task.isCancelled {
+            await gerekirseYenile()
+            try? await Task.sleep(for: .milliseconds(700))
+        }
+    }
+
+    func yenile() async { await calistir(.durum, sessiz: true) }
+
+    private func gerekirseYenile() async {
+        guard !isleniyor, Date() >= sonrakiDeneme else { return }
+        let simdi = sunucuSimdi
+        let gerekli: Bool
+        if let d = durum {
+            if let y = d.yolculuk {
+                gerekli = y.durum == "teklif" && simdi > y.teklifBitis  // teklif düştü
+            } else {
+                gerekli = simdi >= d.sonrakiTeklifAn  // yeni yolcu zamanı
+            }
+        } else {
+            gerekli = true
+        }
+        guard gerekli else { return }
+        sonrakiDeneme = Date().addingTimeInterval(3)
+        await calistir(.durum, sessiz: true)
+    }
+
+    // MARK: Oyuncunun tuşları
+
+    func kabulEt() async { await calistir(.kabul) }
+    func reddet() async { await calistir(.ret) }
+    func yolcuyuAl() async { await calistir(.yolcuyuAl) }
+
+    func parayiAl() async {
+        let ucret = durum?.yolculuk?.ucretKurus
+        if await calistir(.parayiAl), let ucret {
+            kazanc = Kazanc(kurus: ucret)
+        }
+    }
+
+    @discardableResult
+    private func calistir(_ islem: Sunucu.Islem, sessiz: Bool = false) async -> Bool {
+        if !sessiz { isleniyor = true }
+        defer { if !sessiz { isleniyor = false } }
+        let gonderim = Date()
+        do {
+            let yeni = try await Sunucu.islem(islem)
+            let alinma = Date()
+            // Gidiş-dönüşün ortası, sunucunun yanıtı hazırladığı an kabul edilir.
+            fark = yeni.sunucuAn.timeIntervalSince(gonderim.addingTimeInterval(alinma.timeIntervalSince(gonderim) / 2))
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { durum = yeni }
+            return true
+        } catch {
+            if !sessiz || durum == nil {
+                hata = Hata(mesaj: error.localizedDescription)
+            }
+            // Durum bozulduysa sunucudan tazelenir.
+            if !sessiz, let yeni = try? await Sunucu.islem(.durum) {
+                withAnimation { durum = yeni }
+            }
+            return false
+        }
+    }
+}
