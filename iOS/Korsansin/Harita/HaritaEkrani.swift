@@ -1,21 +1,129 @@
 import MapLibre
 import SwiftUI
 
-/// Ana harita ekranı. Harita verisi OpenStreetMap, çizen motor MapLibre,
-/// görünüm bizim sade tasarımımız (harita-stili.json + oyun katmanları).
+// MARK: - Ekran
+
+/// Ana harita ekranı: renkli siyasi harita.
+/// Türkiye → (İstanbul'a dokun) → İstanbul ilçeleri → (ilçeye dokun) → ilçe.
 struct HaritaEkrani: View {
+    @StateObject private var durum = HaritaDurumu()
+
     var body: some View {
-        HaritaGorunumu(ayarlar: .varsayilan)
-            .ignoresSafeArea()
+        ZStack(alignment: .top) {
+            HaritaGorunumu(ayarlar: .varsayilan, durum: durum)
+                .ignoresSafeArea()
+
+            SeviyeBasligi(durum: durum)
+                .padding(.top, 8)
+
+            if let mesaj = durum.mesaj {
+                VStack {
+                    Spacer()
+                    Text(mesaj)
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 12)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .overlay(Capsule().strokeBorder(.white.opacity(0.5), lineWidth: 0.5))
+                        .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
+                        .padding(.bottom, 40)
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: durum.mesaj)
+        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: durum.seviye)
     }
 }
 
+/// Üstteki cam başlık: hangi seviyedeyiz, geri dönüş.
+struct SeviyeBasligi: View {
+    @ObservedObject var durum: HaritaDurumu
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if durum.seviye != .turkiye {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 15, weight: .bold))
+                    .transition(.scale.combined(with: .opacity))
+            }
+            Text(durum.seviye.baslik)
+                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .contentTransition(.opacity)
+        }
+        .foregroundStyle(.primary)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 11)
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(.white.opacity(0.6), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.10), radius: 14, y: 5)
+        .contentShape(Capsule())
+        .onTapGesture { durum.geri() }
+    }
+}
+
+// MARK: - Durum
+
+enum HaritaSeviyesi: Equatable {
+    case turkiye
+    case il(String)
+    case ilce(il: String, ilce: String)
+
+    var baslik: String {
+        switch self {
+        case .turkiye: return "Türkiye"
+        case .il(let ad): return ad
+        case .ilce(_, let ad): return ad
+        }
+    }
+}
+
+@MainActor
+final class HaritaDurumu: ObservableObject {
+    @Published var seviye: HaritaSeviyesi = .turkiye
+    @Published var mesaj: String?
+
+    /// Haritayı bir kutuya yaklaştırır (Koordinatör bağlar).
+    var kutuyaGit: ((MLNCoordinateBounds) -> Void)?
+    var ilKutulari: [String: MLNCoordinateBounds] = [:]
+    var turkiyeKutusu = MLNCoordinateBounds(
+        sw: CLLocationCoordinate2D(latitude: 35.8, longitude: 25.6),
+        ne: CLLocationCoordinate2D(latitude: 42.2, longitude: 44.9))
+
+    private var mesajGorevi: Task<Void, Never>?
+
+    func geri() {
+        switch seviye {
+        case .turkiye:
+            break
+        case .il:
+            seviye = .turkiye
+            kutuyaGit?(turkiyeKutusu)
+        case .ilce(let il, _):
+            seviye = .il(il)
+            if let k = ilKutulari[il] { kutuyaGit?(k) }
+        }
+    }
+
+    func goster(_ metin: String) {
+        mesaj = metin
+        mesajGorevi?.cancel()
+        mesajGorevi = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled { self?.mesaj = nil }
+        }
+    }
+}
+
+// MARK: - Ayarlar
+
 /// Haritanın ayarları; ileride sunucudan gelecek.
 struct HaritaAyarlari {
-    let merkezEnlem: Double
-    let merkezBoylam: Double
-    let yakinlik: Double
-    /// Haritanın merkezi bu sınırların dışına kaydırılamaz (şimdilik Türkiye).
+    /// Şimdilik oynanabilen iller.
+    let acikIller: Set<String>
+    /// Türkiye seviyesinden il seviyesine geçiş yakınlığı.
+    let ilSeviyesiYakinlik: Double
+    /// Haritanın merkezi bu sınırların dışına kaydırılamaz (Türkiye).
     let sinirGuney: Double
     let sinirBati: Double
     let sinirKuzey: Double
@@ -24,39 +132,48 @@ struct HaritaAyarlari {
     let enUzakYakinlik: Double
 
     static let varsayilan = HaritaAyarlari(
-        merkezEnlem: 41.03,
-        merkezBoylam: 28.98,
-        yakinlik: 9,
+        acikIller: ["İstanbul"],
+        ilSeviyesiYakinlik: 7.5,
         sinirGuney: 35.8,
         sinirBati: 25.6,
         sinirKuzey: 42.2,
         sinirDogu: 44.9,
-        enUzakYakinlik: 5
+        enUzakYakinlik: 4.4
     )
 }
 
+// MARK: - Harita
+
 struct HaritaGorunumu: UIViewRepresentable {
     let ayarlar: HaritaAyarlari
+    let durum: HaritaDurumu
 
-    func makeCoordinator() -> Koordinator { Koordinator(ayarlar: ayarlar) }
+    func makeCoordinator() -> Koordinator { Koordinator(ayarlar: ayarlar, durum: durum) }
 
     func makeUIView(context: Context) -> MLNMapView {
         let stil = Bundle.main.url(forResource: "harita-stili", withExtension: "json")
         let harita = MLNMapView(frame: .zero, styleURL: stil)
         harita.delegate = context.coordinator
-        harita.setCenter(
-            CLLocationCoordinate2D(latitude: ayarlar.merkezEnlem, longitude: ayarlar.merkezBoylam),
-            zoomLevel: ayarlar.yakinlik,
-            animated: false
-        )
         // Sadece kaydırma (sağa-sola, yukarı-aşağı) ve yakınlaştırma; döndürme ve eğme yok.
         harita.isRotateEnabled = false
         harita.isPitchEnabled = false
         harita.minimumZoomLevel = ayarlar.enUzakYakinlik
         harita.logoView.isHidden = true
         harita.compassView.isHidden = true
-        // "© OpenStreetMap katkıda bulunanlar" bilgisi köşede görünür kalır.
-        harita.attributionButton.isHidden = false
+        harita.attributionButton.isHidden = false  // OpenStreetMap künyesi
+
+        let dokunma = UITapGestureRecognizer(target: context.coordinator,
+                                             action: #selector(Koordinator.dokunuldu(_:)))
+        // Haritanın kendi çift dokunma (yakınlaştırma) hareketiyle çakışmasın.
+        for g in harita.gestureRecognizers ?? [] where (g as? UITapGestureRecognizer)?.numberOfTapsRequired == 2 {
+            dokunma.require(toFail: g)
+        }
+        harita.addGestureRecognizer(dokunma)
+
+        context.coordinator.harita = harita
+        durum.kutuyaGit = { [weak coordinator = context.coordinator] kutu in
+            coordinator?.git(kutu)
+        }
         return harita
     }
 
@@ -64,8 +181,24 @@ struct HaritaGorunumu: UIViewRepresentable {
 
     final class Koordinator: NSObject, MLNMapViewDelegate {
         let ayarlar: HaritaAyarlari
+        let durum: HaritaDurumu
+        weak var harita: MLNMapView?
+        private var ilkAcilis = true
 
-        init(ayarlar: HaritaAyarlari) { self.ayarlar = ayarlar }
+        init(ayarlar: HaritaAyarlari, durum: HaritaDurumu) {
+            self.ayarlar = ayarlar
+            self.durum = durum
+        }
+
+        func git(_ kutu: MLNCoordinateBounds, animasyon: Bool = true) {
+            guard let harita else { return }
+            let ust = harita.safeAreaInsets.top + 70
+            harita.setVisibleCoordinateBounds(
+                kutu,
+                edgePadding: UIEdgeInsets(top: ust, left: 16, bottom: 40, right: 16),
+                animated: animasyon,
+                completionHandler: nil)
+        }
 
         /// Merkez Türkiye sınırlarının dışına çıkacaksa hareketi engeller.
         func mapView(_ mapView: MLNMapView,
@@ -77,91 +210,189 @@ struct HaritaGorunumu: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
-            OyunKatmanlari.ekle(style)
+            let kutular = OyunKatmanlari.ekle(style)
+            Task { @MainActor in
+                durum.ilKutulari = kutular
+                if ilkAcilis {
+                    ilkAcilis = false
+                    git(durum.turkiyeKutusu, animasyon: false)
+                }
+            }
+        }
+
+        /// Elle uzaklaşınca başlık da bir üst seviyeye döner.
+        func mapView(_ mapView: MLNMapView, regionDidChangeAnimated animated: Bool) {
+            let yakinlik = mapView.zoomLevel
+            Task { @MainActor in
+                if yakinlik < ayarlar.ilSeviyesiYakinlik, durum.seviye != .turkiye {
+                    durum.seviye = .turkiye
+                }
+            }
+        }
+
+        @objc func dokunuldu(_ g: UITapGestureRecognizer) {
+            guard let harita, g.state == .ended else { return }
+            let nokta = g.location(in: harita)
+            Task { @MainActor in
+                switch durum.seviye {
+                case .turkiye:
+                    guard let il = harita.visibleFeatures(at: nokta, styleLayerIdentifiers: ["il-dolgu"]).first,
+                          let ad = il.attribute(forKey: "ad") as? String else { return }
+                    if ayarlar.acikIller.contains(ad), let kutu = durum.ilKutulari[ad] {
+                        durum.seviye = .il(ad)
+                        git(kutu)
+                    } else {
+                        durum.goster("\(ad) yakında açılacak")
+                    }
+                case .il(let il), .ilce(let il, _):
+                    guard let ilce = harita.visibleFeatures(at: nokta, styleLayerIdentifiers: ["ilce-dolgu"]).first,
+                          let ad = ilce.attribute(forKey: "ad") as? String,
+                          let kutu = OyunKatmanlari.kutu(ilce) else { return }
+                    durum.seviye = .ilce(il: il, ilce: ad)
+                    git(kutu)
+                }
+            }
         }
     }
 }
 
-/// Stilin üstüne eklenen kendi verilerimiz: Türkiye'nin karası,
-/// İstanbul ilçe adları ve oyunun yerleri.
+// MARK: - Oyun katmanları
+
+/// Stilin üstüne eklenen kendi verilerimiz: iller, ilçeler, maske, adlar, oyunun yerleri.
 enum OyunKatmanlari {
-    /// Yer türü → simge, renk ve hangi yakınlıktan itibaren görüneceği.
+    /// Siyasi harita renkleri (renk numarası → renk). Komşular farklı numara alır.
+    static let renkler: [UIColor] = [
+        UIColor(red: 1.00, green: 0.70, blue: 0.65, alpha: 1),  // mercan
+        UIColor(red: 1.00, green: 0.84, blue: 0.60, alpha: 1),  // kayısı
+        UIColor(red: 1.00, green: 0.94, blue: 0.62, alpha: 1),  // limon
+        UIColor(red: 0.72, green: 0.91, blue: 0.64, alpha: 1),  // nane
+        UIColor(red: 0.78, green: 0.72, blue: 0.96, alpha: 1),  // lavanta
+        UIColor(red: 0.97, green: 0.71, blue: 0.85, alpha: 1),  // pembe
+        UIColor(red: 0.62, green: 0.89, blue: 0.82, alpha: 1),  // turkuaz
+    ]
+
     struct YerTuru {
         let tur: String
         let simge: String
         let renk: UIColor
-        let enAzYakinlik: Float
     }
 
     static let yerTurleri: [YerTuru] = [
-        YerTuru(tur: "havalimani", simge: "airplane", renk: .systemBlue, enAzYakinlik: 8),
-        YerTuru(tur: "hastane", simge: "cross.fill", renk: .systemRed, enAzYakinlik: 11),
-        YerTuru(tur: "stadyum", simge: "sportscourt.fill", renk: .systemGreen, enAzYakinlik: 11),
-        YerTuru(tur: "avm", simge: "bag.fill", renk: .systemOrange, enAzYakinlik: 12),
-        YerTuru(tur: "karakol", simge: "shield.fill", renk: .systemIndigo, enAzYakinlik: 13),
+        YerTuru(tur: "karakol", simge: "shield.fill", renk: .systemIndigo),
+        YerTuru(tur: "avm", simge: "bag.fill", renk: .systemOrange),
+        YerTuru(tur: "stadyum", simge: "sportscourt.fill", renk: .systemGreen),
+        YerTuru(tur: "hastane", simge: "cross.fill", renk: .systemRed),
+        YerTuru(tur: "havalimani", simge: "airplane", renk: .systemBlue),
     ]
 
-    static let karaRengi = UIColor(red: 0.957, green: 0.953, blue: 0.937, alpha: 1)  // #F4F3EF
-    static let yaziRengi = UIColor(red: 0.227, green: 0.227, blue: 0.247, alpha: 1)  // #3A3A3F
-    static let disRengi = UIColor(red: 0.925, green: 0.925, blue: 0.937, alpha: 1)   // #ECECEF
-    static let kenarRengi = UIColor(red: 0.780, green: 0.780, blue: 0.800, alpha: 1) // #C7C7CC
+    static let yaziRengi = UIColor(red: 0.11, green: 0.11, blue: 0.12, alpha: 1)
+    static let disRengi = UIColor(red: 0.925, green: 0.925, blue: 0.937, alpha: 1)
 
-    static func ekle(_ style: MLNStyle) {
-        guard
-            let turkiyeURL = Bundle.main.url(forResource: "turkiye", withExtension: "geojson"),
-            let maskeURL = Bundle.main.url(forResource: "maske", withExtension: "geojson"),
-            let ilceURL = Bundle.main.url(forResource: "ilce_adlari", withExtension: "geojson"),
-            let yerURL = Bundle.main.url(forResource: "yerler", withExtension: "geojson"),
-            let arkaPlan = style.layer(withIdentifier: "arka-plan"),
-            let ilAdi = style.layer(withIdentifier: "il-adi")
-        else { return }
+    /// Türkiye → il geçişi bu yakınlık aralığında yumuşakça olur.
+    static let gecisBasi: Double = 7.6
+    static let gecisSonu: Double = 8.4
 
-        // 1) Türkiye'nin karası.
-        let turkiye = MLNShapeSource(identifier: "turkiye", url: turkiyeURL, options: nil)
-        style.addSource(turkiye)
-        let kara = MLNFillStyleLayer(identifier: "turkiye-kara", source: turkiye)
-        kara.fillColor = NSExpression(forConstantValue: karaRengi)
-        style.insertLayer(kara, above: arkaPlan)
+    static func kaynak(_ ad: String, _ style: MLNStyle) -> MLNShapeSource? {
+        guard let url = Bundle.main.url(forResource: ad, withExtension: "geojson") else { return nil }
+        let k = MLNShapeSource(identifier: ad, url: url, options: nil)
+        style.addSource(k)
+        return k
+    }
 
-        // 2) Maske: Türkiye dışında hiçbir şey (yol, sınır, yazı, deniz) görünmez,
-        //    her yer tek düz renk. Türkiye ekranda bir ada gibi durur.
-        let maske = MLNShapeSource(identifier: "maske", url: maskeURL, options: nil)
-        style.addSource(maske)
+    static func renkIfadesi() -> NSExpression {
+        var cift: [NSExpression] = []
+        for (i, r) in renkler.enumerated() {
+            cift.append(NSExpression(forConstantValue: i))
+            cift.append(NSExpression(forConstantValue: r))
+        }
+        return NSExpression(forMLNMatchingKey: NSExpression(forKeyPath: "renk"),
+                            in: Dictionary(uniqueKeysWithValues: stride(from: 0, to: cift.count, by: 2).map { (cift[$0], cift[$0 + 1]) }),
+                            default: NSExpression(forConstantValue: renkler[0]))
+    }
+
+    static func yakinlikla(_ duraklar: [Double: Double]) -> NSExpression {
+        NSExpression(forMLNInterpolating: NSExpression.zoomLevelVariable, curveType: .linear, parameters: nil,
+                     stops: NSExpression(forConstantValue: duraklar.mapKeys { NSNumber(value: $0) }))
+    }
+
+    /// Katmanları ekler; il adı → il kutusu sözlüğünü döner.
+    @discardableResult
+    static func ekle(_ style: MLNStyle) -> [String: MLNCoordinateBounds] {
+        guard let arkaPlan = style.layer(withIdentifier: "arka-plan"),
+              let su = style.layer(withIdentifier: "su"),
+              let iller = kaynak("iller", style),
+              let ilceler = kaynak("ilceler", style),
+              let maske = kaynak("maske", style),
+              let ilAdlari = kaynak("il_adlari", style),
+              let ilceAdlari = kaynak("ilce_adlari", style),
+              let yerler = kaynak("yerler", style)
+        else { return [:] }
+
+        // 1) Renkli dolgular: Türkiye seviyesinde iller, il seviyesinde ilçeler.
+        let ilDolgu = MLNFillStyleLayer(identifier: "il-dolgu", source: iller)
+        ilDolgu.fillColor = renkIfadesi()
+        ilDolgu.fillOpacity = yakinlikla([gecisBasi: 1, gecisSonu: 0.35])
+        style.insertLayer(ilDolgu, above: arkaPlan)
+
+        let ilceDolgu = MLNFillStyleLayer(identifier: "ilce-dolgu", source: ilceler)
+        ilceDolgu.fillColor = renkIfadesi()
+        // İlçe seviyesine inip sokaklar çıkınca renk hafifler, yollar okunur.
+        ilceDolgu.fillOpacity = yakinlikla([gecisBasi: 0, gecisSonu: 1, 11.5: 1, 13: 0.45])
+        style.insertLayer(ilceDolgu, above: ilDolgu)
+
+        // 2) Beyaz sınır çizgileri (siyasi harita gibi). Denizin altında kalır, kıyı temiz görünür.
+        let ilSinir = MLNLineStyleLayer(identifier: "il-sinir", source: iller)
+        ilSinir.lineColor = NSExpression(forConstantValue: UIColor.white)
+        ilSinir.lineWidth = yakinlikla([5: 0.8, 8: 2.2, 12: 3])
+        ilSinir.lineJoin = NSExpression(forConstantValue: "round")
+        style.insertLayer(ilSinir, below: su)
+
+        let ilceSinir = MLNLineStyleLayer(identifier: "ilce-sinir", source: ilceler)
+        ilceSinir.lineColor = NSExpression(forConstantValue: UIColor.white)
+        ilceSinir.lineWidth = yakinlikla([gecisBasi: 0.5, 10: 2, 13: 2.5])
+        ilceSinir.lineOpacity = yakinlikla([gecisBasi: 0, gecisSonu: 1])
+        ilceSinir.lineJoin = NSExpression(forConstantValue: "round")
+        style.insertLayer(ilceSinir, below: su)
+
+        // 3) Maske: Türkiye dışında hiçbir şey görünmez, tek düz renk.
         let maskeKatmani = MLNFillStyleLayer(identifier: "maske", source: maske)
         maskeKatmani.fillColor = NSExpression(forConstantValue: disRengi)
-        style.insertLayer(maskeKatmani, below: ilAdi)
-        let kiyi = MLNLineStyleLayer(identifier: "turkiye-kenar", source: turkiye)
-        kiyi.lineColor = NSExpression(forConstantValue: kenarRengi)
-        kiyi.lineWidth = NSExpression(forConstantValue: 1)
-        style.insertLayer(kiyi, below: ilAdi)
+        style.addLayer(maskeKatmani)
 
-        // 3) İstanbul ilçe adları: sadece İstanbul seviyesinde.
-        let ilceler = MLNShapeSource(identifier: "ilceler", url: ilceURL, options: nil)
-        style.addSource(ilceler)
-        let ilceAdi = MLNSymbolStyleLayer(identifier: "ilce-adi", source: ilceler)
+        // 4) Adlar: Türkiye'de il adları, İstanbul'da ilçe adları.
+        let ilAdi = MLNSymbolStyleLayer(identifier: "il-adi", source: ilAdlari)
+        ilAdi.text = NSExpression(forKeyPath: "ad")
+        ilAdi.textFontNames = NSExpression(forConstantValue: ["Noto Sans Bold"])
+        ilAdi.textFontSize = yakinlikla([4.4: 9, 7: 13])
+        ilAdi.textColor = NSExpression(forConstantValue: yaziRengi)
+        ilAdi.textHaloColor = NSExpression(forConstantValue: UIColor.white.withAlphaComponent(0.85))
+        ilAdi.textHaloWidth = NSExpression(forConstantValue: 1.4)
+        ilAdi.textOpacity = yakinlikla([gecisBasi: 1, gecisSonu: 0])
+        style.addLayer(ilAdi)
+
+        let ilceAdi = MLNSymbolStyleLayer(identifier: "ilce-adi", source: ilceAdlari)
         ilceAdi.text = NSExpression(forKeyPath: "ad")
         ilceAdi.textFontNames = NSExpression(forConstantValue: ["Noto Sans Bold"])
-        ilceAdi.textFontSize = NSExpression(forConstantValue: 13)
+        ilceAdi.textFontSize = yakinlikla([gecisSonu: 11, 11: 15])
         ilceAdi.textColor = NSExpression(forConstantValue: yaziRengi)
-        ilceAdi.textHaloColor = NSExpression(forConstantValue: karaRengi)
-        ilceAdi.textHaloWidth = NSExpression(forConstantValue: 1.5)
-        ilceAdi.minimumZoomLevel = 8.5
-        ilceAdi.maximumZoomLevel = 13
+        ilceAdi.textHaloColor = NSExpression(forConstantValue: UIColor.white.withAlphaComponent(0.85))
+        ilceAdi.textHaloWidth = NSExpression(forConstantValue: 1.4)
+        ilceAdi.textOpacity = yakinlikla([gecisBasi: 0, gecisSonu: 1, 12.5: 1, 13.5: 0])
         style.addLayer(ilceAdi)
 
-        // 4) Oyunun yerleri: her tür kendi simgesiyle, kendi yakınlığından itibaren.
-        let yerler = MLNShapeSource(identifier: "yerler", url: yerURL, options: nil)
-        style.addSource(yerler)
+        // 5) Oyunun yerleri: İstanbul seviyesinde hepsi birden görünür.
         for t in yerTurleri {
             style.setImage(simgeResmi(t.simge, renk: t.renk), forName: "yer-\(t.tur)")
             let katman = MLNSymbolStyleLayer(identifier: "yer-\(t.tur)", source: yerler)
             katman.predicate = NSPredicate(format: "tur == %@", t.tur)
             katman.iconImageName = NSExpression(forConstantValue: "yer-\(t.tur)")
-            katman.minimumZoomLevel = t.enAzYakinlik
+            katman.iconScale = yakinlikla([gecisSonu: 0.5, 11: 0.75, 14: 1])
+            katman.iconAllowsOverlap = NSExpression(forConstantValue: true)
+            katman.iconIgnoresPlacement = NSExpression(forConstantValue: true)
+            katman.iconOpacity = yakinlikla([gecisBasi: 0, gecisSonu: 1])
             style.addLayer(katman)
         }
 
-        // Yer adları sadece çok yakından.
         let yerAdi = MLNSymbolStyleLayer(identifier: "yer-adi", source: yerler)
         yerAdi.text = NSExpression(forKeyPath: "ad")
         yerAdi.textFontNames = NSExpression(forConstantValue: ["Noto Sans Regular"])
@@ -170,22 +401,51 @@ enum OyunKatmanlari {
         yerAdi.textHaloColor = NSExpression(forConstantValue: UIColor.white)
         yerAdi.textHaloWidth = NSExpression(forConstantValue: 1.5)
         yerAdi.textAnchor = NSExpression(forConstantValue: "top")
-        yerAdi.textOffset = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: 1.2)))
+        yerAdi.textOffset = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: 1.3)))
         yerAdi.maximumTextWidth = NSExpression(forConstantValue: 8)
-        yerAdi.minimumZoomLevel = 14.5
+        yerAdi.minimumZoomLevel = 14
         style.addLayer(yerAdi)
+
+        return ilKutulari()
+    }
+
+    /// iller.geojson'daki "kutu" alanından il adı → kutu.
+    static func ilKutulari() -> [String: MLNCoordinateBounds] {
+        guard let url = Bundle.main.url(forResource: "iller", withExtension: "geojson"),
+              let veri = try? Data(contentsOf: url),
+              let json = try? JSONSerialization.jsonObject(with: veri) as? [String: Any],
+              let ozellikler = json["features"] as? [[String: Any]] else { return [:] }
+        var sonuc: [String: MLNCoordinateBounds] = [:]
+        for o in ozellikler {
+            guard let p = o["properties"] as? [String: Any],
+                  let ad = p["ad"] as? String,
+                  let k = p["kutu"] as? [Double], k.count == 4 else { continue }
+            sonuc[ad] = MLNCoordinateBounds(
+                sw: CLLocationCoordinate2D(latitude: k[1], longitude: k[0]),
+                ne: CLLocationCoordinate2D(latitude: k[3], longitude: k[2]))
+        }
+        return sonuc
+    }
+
+    /// Dokunulan bölgenin "kutu" alanı (batı, güney, doğu, kuzey).
+    static func kutu(_ ozellik: MLNFeature) -> MLNCoordinateBounds? {
+        guard let k = ozellik.attribute(forKey: "kutu") as? [Any], k.count == 4 else { return nil }
+        let d = k.compactMap { ($0 as? NSNumber)?.doubleValue }
+        guard d.count == 4 else { return nil }
+        return MLNCoordinateBounds(sw: CLLocationCoordinate2D(latitude: d[1], longitude: d[0]),
+                                   ne: CLLocationCoordinate2D(latitude: d[3], longitude: d[2]))
     }
 
     /// Renkli daire içinde beyaz SF Symbol (iOS haritalarındaki yer simgeleri gibi).
     static func simgeResmi(_ ad: String, renk: UIColor) -> UIImage {
-        let boyut = CGSize(width: 26, height: 26)
+        let boyut = CGSize(width: 30, height: 30)
         return UIGraphicsImageRenderer(size: boyut).image { _ in
-            let daire = UIBezierPath(ovalIn: CGRect(origin: .zero, size: boyut).insetBy(dx: 1, dy: 1))
+            let tam = CGRect(origin: .zero, size: boyut)
             UIColor.white.setFill()
-            daire.fill()
+            UIBezierPath(ovalIn: tam.insetBy(dx: 1, dy: 1)).fill()
             renk.setFill()
-            UIBezierPath(ovalIn: CGRect(origin: .zero, size: boyut).insetBy(dx: 2.5, dy: 2.5)).fill()
-            let ayar = UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
+            UIBezierPath(ovalIn: tam.insetBy(dx: 3, dy: 3)).fill()
+            let ayar = UIImage.SymbolConfiguration(pointSize: 13, weight: .bold)
             if let simge = UIImage(systemName: ad, withConfiguration: ayar)?
                 .withTintColor(.white, renderingMode: .alwaysOriginal) {
                 let s = simge.size
@@ -193,5 +453,11 @@ enum OyunKatmanlari {
                                       width: s.width, height: s.height))
             }
         }
+    }
+}
+
+private extension Dictionary {
+    func mapKeys<T: Hashable>(_ f: (Key) -> T) -> [T: Value] {
+        Dictionary<T, Value>(uniqueKeysWithValues: map { (f($0.key), $0.value) })
     }
 }

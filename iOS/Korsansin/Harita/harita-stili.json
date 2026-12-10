@@ -1,6 +1,6 @@
 {
   "version": 8,
-  "name": "Korsansın Gündüz",
+  "name": "Korsansın Siyasi",
   "glyphs": "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
   "sources": {
     "osm": {
@@ -16,73 +16,12 @@
       "paint": { "background-color": "#ECECEF" }
     },
     {
-      "id": "park",
-      "type": "fill",
-      "source": "osm",
-      "source-layer": "park",
-      "minzoom": 10,
-      "paint": { "fill-color": "#DCEED3", "fill-opacity": ["interpolate", ["linear"], ["zoom"], 10, 0, 12, 0.9] }
-    },
-    {
-      "id": "orman",
-      "type": "fill",
-      "source": "osm",
-      "source-layer": "landcover",
-      "minzoom": 10,
-      "filter": ["match", ["get", "class"], ["wood", "grass"], true, false],
-      "paint": { "fill-color": "#E3F0DC", "fill-opacity": ["interpolate", ["linear"], ["zoom"], 10, 0, 12, 0.8] }
-    },
-    {
       "id": "su",
       "type": "fill",
       "source": "osm",
       "source-layer": "water",
       "filter": ["!=", ["get", "brunnel"], "tunnel"],
-      "paint": { "fill-color": "#A9D3EE" }
-    },
-    {
-      "id": "sinir-il",
-      "type": "line",
-      "source": "osm",
-      "source-layer": "boundary",
-      "minzoom": 4,
-      "filter": ["all", ["==", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1]],
-      "paint": {
-        "line-color": "#A1A1AA",
-        "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.6, 9, 1.4],
-        "line-dasharray": [3, 2]
-      }
-    },
-    {
-      "id": "sinir-ilce",
-      "type": "line",
-      "source": "osm",
-      "source-layer": "boundary",
-      "minzoom": 8,
-      "filter": ["all", ["==", ["get", "admin_level"], 6], ["!=", ["get", "maritime"], 1]],
-      "paint": {
-        "line-color": "#B9B9C3",
-        "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.6, 12, 1.6],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 8, 0, 9, 1, 14, 0.5]
-      }
-    },
-    {
-      "id": "sinir-ulke",
-      "type": "line",
-      "source": "osm",
-      "source-layer": "boundary",
-      "filter": ["all", ["==", ["get", "admin_level"], 2], ["!=", ["get", "maritime"], 1]],
-      "paint": { "line-color": "#8E8E96", "line-width": ["interpolate", ["linear"], ["zoom"], 4, 1, 10, 2] }
-    },
-    {
-      "id": "yol-ara-kenar",
-      "type": "line",
-      "source": "osm",
-      "source-layer": "transportation",
-      "minzoom": 14,
-      "filter": ["match", ["get", "class"], ["minor", "service"], true, false],
-      "layout": { "line-cap": "round", "line-join": "round" },
-      "paint": { "line-color": "#DCDCE2", "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 14, 3, 18, 16] }
+      "paint": { "fill-color": "#8FC9EE" }
     },
     {
       "id": "yol-ara",
@@ -92,54 +31,46 @@
       "minzoom": 14,
       "filter": ["match", ["get", "class"], ["minor", "service"], true, false],
       "layout": { "line-cap": "round", "line-join": "round" },
-      "paint": { "line-color": "#FFFFFF", "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 14, 1.8, 18, 13] }
-    },
-    {
-      "id": "yol-cadde-kenar",
-      "type": "line",
-      "source": "osm",
-      "source-layer": "transportation",
-      "minzoom": 11,
-      "filter": ["match", ["get", "class"], ["primary", "secondary", "tertiary"], true, false],
-      "layout": { "line-cap": "round", "line-join": "round" },
-      "paint": { "line-color": "#D2D2DA", "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 11, 1.5, 18, 22] }
+      "paint": {
+        "line-color": "#FFFFFF",
+        "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 14, 1.5, 18, 12],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 14, 0, 14.5, 0.95]
+      }
     },
     {
       "id": "yol-cadde",
       "type": "line",
       "source": "osm",
       "source-layer": "transportation",
-      "minzoom": 11,
+      "minzoom": 12,
       "filter": ["match", ["get", "class"], ["primary", "secondary", "tertiary"], true, false],
       "layout": { "line-cap": "round", "line-join": "round" },
-      "paint": { "line-color": "#FFFFFF", "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 11, 0.8, 18, 18] }
-    },
-    {
-      "id": "yol-otoyol-kenar",
-      "type": "line",
-      "source": "osm",
-      "source-layer": "transportation",
-      "minzoom": 7,
-      "filter": ["match", ["get", "class"], ["motorway", "trunk"], true, false],
-      "layout": { "line-cap": "round", "line-join": "round" },
-      "paint": { "line-color": "#E6B653", "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 7, 1.2, 12, 4.5, 18, 30] }
+      "paint": {
+        "line-color": "#FFFFFF",
+        "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 12, 1, 18, 18],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 12, 0, 12.5, 0.95]
+      }
     },
     {
       "id": "yol-otoyol",
       "type": "line",
       "source": "osm",
       "source-layer": "transportation",
-      "minzoom": 7,
+      "minzoom": 10.5,
       "filter": ["match", ["get", "class"], ["motorway", "trunk"], true, false],
       "layout": { "line-cap": "round", "line-join": "round" },
-      "paint": { "line-color": "#FFD978", "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 7, 0.6, 12, 3, 18, 25] }
+      "paint": {
+        "line-color": "#FFFFFF",
+        "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 10.5, 1.2, 14, 5, 18, 24],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 10.5, 0, 11, 0.95]
+      }
     },
     {
       "id": "yol-adi",
       "type": "symbol",
       "source": "osm",
       "source-layer": "transportation_name",
-      "minzoom": 13.5,
+      "minzoom": 14,
       "filter": ["match", ["get", "class"], ["motorway", "trunk", "primary", "secondary"], true, false],
       "layout": {
         "symbol-placement": "line",
@@ -148,22 +79,7 @@
         "text-size": 12,
         "text-max-angle": 30
       },
-      "paint": { "text-color": "#6E6E76", "text-halo-color": "#FFFFFF", "text-halo-width": 1.5 }
-    },
-    {
-      "id": "il-adi",
-      "type": "symbol",
-      "source": "osm",
-      "source-layer": "place",
-      "minzoom": 5,
-      "maxzoom": 8,
-      "filter": ["all", ["==", ["get", "class"], "city"], ["==", ["get", "iso_a2"], "TR"]],
-      "layout": {
-        "text-field": ["get", "name"],
-        "text-font": ["Noto Sans Bold"],
-        "text-size": ["interpolate", ["linear"], ["zoom"], 5, 10, 8, 14]
-      },
-      "paint": { "text-color": "#3A3A3F", "text-halo-color": "#F4F3EF", "text-halo-width": 1.5 }
+      "paint": { "text-color": "#3A3A3F", "text-halo-color": "#FFFFFF", "text-halo-width": 1.5 }
     }
   ]
 }
