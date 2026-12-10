@@ -1,3 +1,4 @@
+import Combine
 import MapLibre
 import SwiftUI
 
@@ -27,6 +28,11 @@ struct HaritaEkrani: View {
                         .padding(.vertical, 12)
                         .cam(Capsule())
                         .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+
+                HStack {
+                    Spacer()
+                    KatmanDugmesi(durum: durum)
                 }
 
                 HStack {
@@ -187,6 +193,20 @@ final class HaritaDurumu: ObservableObject {
     @Published var seviye: HaritaSeviyesi = .turkiye
     @Published var mesaj: String?
     @Published var seciliYer: SeciliYer?
+    /// Oyuncunun haritada kapattığı yer türleri; bir sonraki açılışta da hatırlanır.
+    @Published var gizliTurler: Set<String> =
+        Set(UserDefaults.standard.stringArray(forKey: "gizliYerTurleri") ?? []) {
+        didSet { UserDefaults.standard.set(Array(gizliTurler), forKey: "gizliYerTurleri") }
+    }
+
+    var seciliIlce: String? {
+        if case .ilce(_, let ad) = seviye { return ad }
+        return nil
+    }
+
+    func turuDegistir(_ tur: String) {
+        if gizliTurler.contains(tur) { gizliTurler.remove(tur) } else { gizliTurler.insert(tur) }
+    }
 
     /// Haritayı bir kutuya yaklaştırır (Koordinatör bağlar).
     var kutuyaGit: ((MLNCoordinateBounds) -> Void)?
@@ -320,10 +340,25 @@ struct HaritaGorunumu: UIViewRepresentable {
         /// Kamera arabayı takip ediyor mu (elle kaydırınca bırakır, "arabama dön" geri açar).
         private var takip = false
 
+        private var abonelik: AnyCancellable?
+
+        @MainActor
         init(ayarlar: HaritaAyarlari, durum: HaritaDurumu, oyun: OyunDeposu) {
             self.ayarlar = ayarlar
             self.durum = durum
             self.oyun = oyun
+            super.init()
+            abonelik = durum.$seviye.combineLatest(durum.$gizliTurler)
+                .receive(on: RunLoop.main)
+                .sink { [weak self] _, _ in
+                    MainActor.assumeIsolated { self?.yerleriGuncelle() }
+                }
+        }
+
+        @MainActor
+        func yerleriGuncelle() {
+            guard stilHazir, let style = harita?.style else { return }
+            OyunKatmanlari.yerleriGoster(style, ilce: durum.seciliIlce, gizli: durum.gizliTurler)
         }
 
         deinit { kareBaglantisi?.invalidate() }
@@ -463,6 +498,7 @@ struct HaritaGorunumu: UIViewRepresentable {
             AracKatmani.ekle(style, konum: ayarlar.aracBaslangic)
             RotaKatmani.ekle(style)
             stilHazir = true
+            MainActor.assumeIsolated { yerleriGuncelle() }
             Task { @MainActor in
                 durum.ilKutulari = kutular
                 if ilkAcilis {
@@ -488,9 +524,8 @@ struct HaritaGorunumu: UIViewRepresentable {
             Task { @MainActor in
                 // Önce oyunun yerleri: dokunulan yere yakınlaş, altta ne olduğunu göster.
                 let alan = CGRect(x: nokta.x - 14, y: nokta.y - 14, width: 28, height: 28)
-                let yerKatmanlari = Set(["yer-nokta"] + OyunKatmanlari.yerTurleri.map { "yer-\($0.tur)" })
-                if harita.zoomLevel >= OyunKatmanlari.gecisSonu,
-                   let yer = harita.visibleFeatures(in: alan, styleLayerIdentifiers: yerKatmanlari).first,
+                let yerKatmanlari = Set(OyunKatmanlari.yerTurleri.map { "yer-\($0.tur)" })
+                if let yer = harita.visibleFeatures(in: alan, styleLayerIdentifiers: yerKatmanlari).first,
                    let tur = yer.attribute(forKey: "tur") as? String {
                     durum.seciliYer = SeciliYer(ad: (yer.attribute(forKey: "ad") as? String) ?? "", tur: tur)
                     harita.setCenter(yer.coordinate,
@@ -554,9 +589,6 @@ enum OyunKatmanlari {
 
     static func yerTuru(_ tur: String) -> YerTuru? { yerTurleri.first { $0.tur == tur } }
 
-    /// İl seviyesinde yerler küçük noktadır; bu yakınlıktan sonra simgeye dönüşür.
-    static let simgeBasi: Double = 11
-    static let simgeSonu: Double = 11.8
 
     static let yaziRengi = UIColor(red: 0.11, green: 0.11, blue: 0.12, alpha: 1)
     static let disRengi = UIColor(red: 0.925, green: 0.925, blue: 0.937, alpha: 1)
@@ -643,29 +675,16 @@ enum OyunKatmanlari {
         ilAdi.textOpacity = yakinlikla([gecisBasi: 1, gecisSonu: 0])
         style.addLayer(ilAdi)
 
-        // 5) Oyunun yerleri: İstanbul seviyesinde hepsi birden küçük renkli nokta,
-        //    ilçeye yaklaşınca simgeye dönüşür.
-        let nokta = MLNCircleStyleLayer(identifier: "yer-nokta", source: yerler)
-        var turRenk: [NSExpression: NSExpression] = [:]
-        for t in yerTurleri { turRenk[NSExpression(forConstantValue: t.tur)] = NSExpression(forConstantValue: t.renk) }
-        nokta.circleColor = NSExpression(forMLNMatchingKey: NSExpression(forKeyPath: "tur"), in: turRenk,
-                                         default: NSExpression(forConstantValue: UIColor.systemGray))
-        nokta.circleRadius = yakinlikla([gecisSonu: 2.6, simgeSonu: 4.5])
-        nokta.circleStrokeColor = NSExpression(forConstantValue: UIColor.white)
-        nokta.circleStrokeWidth = yakinlikla([gecisSonu: 0.8, simgeSonu: 1.4])
-        nokta.circleOpacity = yakinlikla([gecisBasi: 0, gecisSonu: 1, simgeBasi: 1, simgeSonu: 0])
-        nokta.circleStrokeOpacity = nokta.circleOpacity
-        style.addLayer(nokta)
-
+        // 5) Oyunun yerleri: sadece seçili ilçede, oyuncunun açık bıraktığı türler görünür
+        //    (yerleriGoster ile). Başta hiçbiri görünmez.
         for t in yerTurleri {
             style.setImage(simgeResmi(t.simge, renk: t.renk), forName: "yer-\(t.tur)")
             let katman = MLNSymbolStyleLayer(identifier: "yer-\(t.tur)", source: yerler)
-            katman.predicate = NSPredicate(format: "tur == %@", t.tur)
+            katman.predicate = NSPredicate(format: "tur == %@ AND ilce == %@", t.tur, yokIlce)
             katman.iconImageName = NSExpression(forConstantValue: "yer-\(t.tur)")
-            katman.iconScale = yakinlikla([simgeBasi: 0.6, 14: 1])
+            katman.iconScale = yakinlikla([9: 0.55, 12: 0.8, 15: 1])
             katman.iconAllowsOverlap = NSExpression(forConstantValue: true)
             katman.iconIgnoresPlacement = NSExpression(forConstantValue: true)
-            katman.iconOpacity = yakinlikla([simgeBasi: 0, simgeSonu: 1])
             style.addLayer(katman)
         }
 
@@ -690,10 +709,26 @@ enum OyunKatmanlari {
         yerAdi.textAnchor = NSExpression(forConstantValue: "top")
         yerAdi.textOffset = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: 1.3)))
         yerAdi.maximumTextWidth = NSExpression(forConstantValue: 8)
-        yerAdi.minimumZoomLevel = 14
+        yerAdi.minimumZoomLevel = 13.5
+        yerAdi.predicate = NSPredicate(format: "ilce == %@", yokIlce)
         style.addLayer(yerAdi)
 
         return ilKutulari()
+    }
+
+    /// Hiçbir yerin ilçesi olmayan ad: yerleri gizlemek için.
+    static let yokIlce = "-"
+
+    /// Yerleri sadece verilen ilçede ve gizlenmemiş türlerde gösterir; ilçe yoksa hiçbirini.
+    static func yerleriGoster(_ style: MLNStyle, ilce: String?, gizli: Set<String>) {
+        for t in yerTurleri {
+            let gorunur = ilce != nil && !gizli.contains(t.tur)
+            (style.layer(withIdentifier: "yer-\(t.tur)") as? MLNSymbolStyleLayer)?.predicate =
+                NSPredicate(format: "tur == %@ AND ilce == %@", t.tur, gorunur ? ilce! : yokIlce)
+        }
+        let acik = yerTurleri.map(\.tur).filter { !gizli.contains($0) }
+        (style.layer(withIdentifier: "yer-adi") as? MLNSymbolStyleLayer)?.predicate =
+            NSPredicate(format: "ilce == %@ AND tur IN %@", ilce ?? yokIlce, acik)
     }
 
     /// iller.geojson'daki "kutu" alanından il adı → kutu.

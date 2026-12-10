@@ -213,6 +213,10 @@ def main() -> None:
     from avm_listesi import ayikla
     ayikla(cikti)
 
+    # 4) Her yere ilçesi yazılır (haritada yerler sadece seçili ilçede görünür).
+    from ilce_ata import ata
+    ata(cikti)
+
 
 if __name__ == "__main__":
     main()
