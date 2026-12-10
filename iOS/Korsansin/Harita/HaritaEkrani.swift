@@ -195,12 +195,12 @@ struct HaritaAyarlari {
     static let varsayilan = HaritaAyarlari(
         acikIller: ["İstanbul"],
         ilSeviyesiYakinlik: 7.5,
-        yerYakinligi: 15,
         sinirGuney: 35.8,
         sinirBati: 25.6,
         sinirKuzey: 42.2,
         sinirDogu: 44.9,
-        enUzakYakinlik: 4.4
+        enUzakYakinlik: 4.4,
+        yerYakinligi: 15
     )
 }
 
