@@ -1,0 +1,21 @@
+# Python
+Backend/.venv/
+__pycache__/
+*.pyc
+
+# Ham veri (büyük; araclar/ ile yeniden indirilir/üretilir)
+Backend/veri/trafik_ham/
+
+# Xcode (proje XcodeGen ile üretilir)
+iOS/*.xcodeproj/
+build/
+DerivedData/
+xcuserdata/
+
+# Gizli
+.env
+*.p8
+*.pem
+
+# Üretilen tablo (51 MB): python -I Backend/araclar/trafik_tablosu.py ile yeniden çıkarılır
+Backend/veri/trafik_tablosu.csv
