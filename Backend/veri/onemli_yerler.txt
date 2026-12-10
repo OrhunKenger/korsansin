@@ -1,0 +1,21 @@
+# İstanbul seviyesinde (ilçe seçmeden) her zaman görünen simge yerler (10.12, Orhun onayı).
+# Ad, yerler.geojson'daki adla birebir aynı olmalı.
+İstanbul Havalimanı
+Sabiha Gökçen Havalimanı (SAW)
+RAMS Park
+Chobani Stadyumu
+Tüpraş Stadyumu
+Atatürk Olimpiyat Stadyumu
+Başakşehir Fatih Terim Stadyumu
+Başakşehir Çam ve Sakura Şehir Hastanesi
+Göztepe Prof. Dr. Süleyman Yalçın Şehir Hastanesi
+Mall of İstanbul
+İstinye Park
+Cevahir
+Forum İstanbul
+Akasya
+Emaar Square Mall
+Zorlu Center
+Vialand
+Marmara Park
+Viaport

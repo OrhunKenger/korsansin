@@ -217,6 +217,10 @@ def main() -> None:
     from ilce_ata import ata
     ata(cikti)
 
+    # 5) İstanbul seviyesinde her zaman görünen simge yerler.
+    from onemli_isaretle import isaretle
+    isaretle(cikti)
+
 
 if __name__ == "__main__":
     main()

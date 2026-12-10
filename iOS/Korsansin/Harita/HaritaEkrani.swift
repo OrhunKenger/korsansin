@@ -382,6 +382,8 @@ struct HaritaGorunumu: UIViewRepresentable {
         func yerleriGuncelle() {
             guard stilHazir, let style = harita?.style else { return }
             OyunKatmanlari.yerleriGoster(style, ilce: durum.seciliIlce, gizli: durum.gizliTurler)
+            OyunKatmanlari.onemlileriGoster(style, acik: durum.seviye != .turkiye,
+                                            ilce: durum.seciliIlce, gizli: durum.gizliTurler)
         }
 
         deinit { kareBaglantisi?.invalidate() }
@@ -551,7 +553,7 @@ struct HaritaGorunumu: UIViewRepresentable {
             Task { @MainActor in
                 // Önce oyunun yerleri: dokunulan yere yakınlaş, altta ne olduğunu göster.
                 let alan = CGRect(x: nokta.x - 14, y: nokta.y - 14, width: 28, height: 28)
-                let yerKatmanlari = Set(OyunKatmanlari.yerTurleri.map { "yer-\($0.tur)" })
+                let yerKatmanlari = Set(OyunKatmanlari.yerTurleri.flatMap { ["yer-\($0.tur)", "yer-onemli-\($0.tur)"] })
                 if let yer = harita.visibleFeatures(in: alan, styleLayerIdentifiers: yerKatmanlari).first,
                    let tur = yer.attribute(forKey: "tur") as? String {
                     durum.seciliYer = SeciliYer(ad: (yer.attribute(forKey: "ad") as? String) ?? "", tur: tur)
@@ -713,7 +715,33 @@ enum OyunKatmanlari {
             katman.iconAllowsOverlap = NSExpression(forConstantValue: true)
             katman.iconIgnoresPlacement = NSExpression(forConstantValue: true)
             style.addLayer(katman)
+
+            // Simge yerler (havalimanı, büyük stadyum, şehir hastanesi, büyük AVM):
+            // ilçe seçmeden İstanbul seviyesinde de, biraz büyük görünür.
+            let onemli = MLNSymbolStyleLayer(identifier: "yer-onemli-\(t.tur)", source: yerler)
+            onemli.predicate = NSPredicate(format: "tur == %@ AND ilce == %@", t.tur, yokIlce)
+            onemli.iconImageName = NSExpression(forConstantValue: "yer-\(t.tur)")
+            onemli.iconScale = yakinlikla([gecisBasi: 0.6, 9: 0.8, 12: 0.95, 15: 1.1])
+            onemli.iconOpacity = yakinlikla([gecisBasi: 0, gecisSonu: 1])
+            onemli.iconAllowsOverlap = NSExpression(forConstantValue: true)
+            onemli.iconIgnoresPlacement = NSExpression(forConstantValue: true)
+            style.addLayer(onemli)
         }
+
+        let onemliAdi = MLNSymbolStyleLayer(identifier: "yer-onemli-adi", source: yerler)
+        onemliAdi.text = NSExpression(forKeyPath: "ad")
+        onemliAdi.textFontNames = NSExpression(forConstantValue: ["Noto Sans Bold"])
+        onemliAdi.textFontSize = yakinlikla([8.5: 9.5, 12: 11])
+        onemliAdi.textColor = NSExpression(forConstantValue: yaziRengi)
+        onemliAdi.textHaloColor = NSExpression(forConstantValue: UIColor.white)
+        onemliAdi.textHaloWidth = NSExpression(forConstantValue: 1.5)
+        onemliAdi.textAnchor = NSExpression(forConstantValue: "top")
+        onemliAdi.textOffset = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: 1.2)))
+        onemliAdi.maximumTextWidth = NSExpression(forConstantValue: 9)
+        onemliAdi.textOptional = NSExpression(forConstantValue: true)
+        onemliAdi.minimumZoomLevel = 8.5
+        onemliAdi.predicate = NSPredicate(format: "ilce == %@", yokIlce)
+        style.addLayer(onemliAdi)
 
         let ilceAdi = MLNSymbolStyleLayer(identifier: "ilce-adi", source: ilceAdlari)
         ilceAdi.text = NSExpression(forKeyPath: "ad")
@@ -756,6 +784,21 @@ enum OyunKatmanlari {
         let acik = yerTurleri.map(\.tur).filter { !gizli.contains($0) }
         (style.layer(withIdentifier: "yer-adi") as? MLNSymbolStyleLayer)?.predicate =
             NSPredicate(format: "ilce == %@ AND tur IN %@", ilce ?? yokIlce, acik)
+    }
+
+    /// Simge yerler: Türkiye seviyesi dışında hep görünür (gizlenmemiş türlerde);
+    /// seçili ilçedekiler zaten normal katmanda olduğu için orada tekrar çizilmez.
+    static func onemlileriGoster(_ style: MLNStyle, acik gorunur: Bool, ilce: String?, gizli: Set<String>) {
+        for t in yerTurleri {
+            let p = gorunur && !gizli.contains(t.tur)
+                ? NSPredicate(format: "tur == %@ AND onemli == YES AND ilce != %@", t.tur, ilce ?? yokIlce)
+                : NSPredicate(format: "tur == %@ AND ilce == %@", t.tur, yokIlce)
+            (style.layer(withIdentifier: "yer-onemli-\(t.tur)") as? MLNSymbolStyleLayer)?.predicate = p
+        }
+        let acik = yerTurleri.map(\.tur).filter { !gizli.contains($0) }
+        (style.layer(withIdentifier: "yer-onemli-adi") as? MLNSymbolStyleLayer)?.predicate = gorunur
+            ? NSPredicate(format: "onemli == YES AND ilce != %@ AND tur IN %@", ilce ?? yokIlce, acik)
+            : NSPredicate(format: "ilce == %@", yokIlce)
     }
 
     /// iller.geojson'daki "kutu" alanından il adı → kutu.
