@@ -881,7 +881,11 @@ enum OyunKatmanlari {
         ilceAdi.textHaloColor = NSExpression(forConstantValue: UIColor.white.withAlphaComponent(0.85))
         ilceAdi.textHaloWidth = NSExpression(forConstantValue: 1.4)
         ilceAdi.textOpacity = yakinlikla([gecisBasi: 0, gecisSonu: 1, 12.5: 1, 13.5: 0])
-        ilceAdi.textAllowsOverlap = NSExpression(forConstantValue: true)
+        // Uzaktayken çakışan adlardan önceliği düşük olan gizlenir; yakınlaştıkça hepsi çıkar.
+        // Öncelik ve sınırın ortasındaki nokta: Backend/araclar/etiket_ortala.py.
+        ilceAdi.textAllowsOverlap = NSExpression(forConstantValue: false)
+        ilceAdi.textPadding = NSExpression(forConstantValue: 6)
+        ilceAdi.symbolSortKey = NSExpression(forKeyPath: "oncelik")
         style.addLayer(ilceAdi)
 
         let yerAdi = MLNSymbolStyleLayer(identifier: "yer-adi", source: yerler)
