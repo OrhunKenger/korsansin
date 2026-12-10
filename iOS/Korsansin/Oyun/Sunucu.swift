@@ -27,6 +27,7 @@ enum Sunucu {
         case istenCikar = "isten_cikar"
         case zamCevap = "zam_cevap"
         case soforlerim, sirketim
+        case yakitDoldur = "yakit_doldur"
         case raporGoruldu = "rapor_goruldu"
     }
 
@@ -105,6 +106,13 @@ enum Sunucu {
         try await cagir(Govde(islem: Islem.sirketim.rawValue))
     }
 
+    /// Seçilen arabaların depolarını verilen sırayla doldurur.
+    static func yakitDoldur(_ kiralamaIdler: [String]) async throws -> OyunDurumu {
+        var g = Govde(islem: Islem.yakitDoldur.rawValue)
+        g.kiralamaIdler = kiralamaIdler
+        return try await cagir(g)
+    }
+
     static func soforlerim() async throws -> SoforListesi {
         try await cagir(Govde(islem: Islem.soforlerim.rawValue))
     }
@@ -157,6 +165,7 @@ enum Sunucu {
         var kabul: Bool?
         var isTuru: String?
         var maasKurus: Int?
+        var kiralamaIdler: [String]?
 
         enum CodingKeys: String, CodingKey {
             case islem, doldur, gun, yerinde, kullanim, anahtar, kabul
@@ -167,6 +176,7 @@ enum Sunucu {
             case soforId = "sofor_id"
             case isTuru = "is_turu"
             case maasKurus = "maas_kurus"
+            case kiralamaIdler = "kiralama_idler"
         }
     }
 

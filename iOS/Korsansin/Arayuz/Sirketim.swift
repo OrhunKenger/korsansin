@@ -8,6 +8,7 @@ import SwiftUI
 struct SirketimVerisi: Decodable, Equatable {
     let gun: Int
     let gunSayisi: Int
+    let yakitFiyatlari: [String: Int]
     let arabalar: [SirketAraci]
     let soforler: [SirketSoforu]
     let yolculuklar: [BenimYolculugum]
@@ -159,7 +160,8 @@ struct SirketimUygulamasi: View {
                 Picker("", selection: $sekme) {
                     Text("Arabalar").tag(0)
                     Text("Şoförler").tag(1)
-                    Text("Yolculuklarım").tag(2)
+                    Text("Yolculuklar").tag(2)
+                    Text("Yakıt").tag(3)
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 12 * k)
@@ -170,7 +172,8 @@ struct SirketimUygulamasi: View {
                         switch sekme {
                         case 0: ArabalarSekmesi(veri: veri, oyun: oyun, k: k)
                         case 1: SoforlerSekmesi(veri: veri, oyun: oyun, k: k)
-                        default: YolculuklarimSekmesi(veri: veri, oyun: oyun, k: k)
+                        case 2: YolculuklarimSekmesi(veri: veri, oyun: oyun, k: k)
+                        default: YakitSekmesi(veri: veri, oyun: oyun, k: k) { await yukle() }
                         }
                     } else if let hata {
                         Text(hata).font(.system(size: 13 * k)).foregroundStyle(.secondary)
@@ -969,5 +972,191 @@ struct YolculukSatiri: View {
             .foregroundStyle(.secondary)
             Divider().opacity(0.25)
         }
+    }
+}
+
+// MARK: - Yakıt
+
+/// Bütün aktif arabalar alt alta: depo durumu, doldurma tutarı; tek tek ya da seçip toplu doldurma.
+struct YakitSekmesi: View {
+    let veri: SirketimVerisi
+    @ObservedObject var oyun: OyunDeposu
+    let k: CGFloat
+    let yenile: () async -> Void
+    @State private var secili: Set<String> = []
+    @State private var siralama = "az"
+    @State private var dolan = 0
+
+    private func eksik(_ a: SirketAraci) -> Double { max(0, a.model.depo - yakit(a)) }
+    /// Oyuncunun sürdüğü arabanın yakıtı canlı durumdan (yolculukta azalır).
+    private func yakit(_ a: SirketAraci) -> Double {
+        a.kullanan == "oyuncu" ? (oyun.durum?.yakit?.litre ?? a.yakitL) : a.yakitL
+    }
+    private func tutar(_ a: SirketAraci) -> Int {
+        Int((eksik(a) * Double(veri.yakitFiyatlari[a.model.yakit] ?? 0)).rounded())
+    }
+
+    var body: some View {
+        var l = veri.arabalar.filter(\.aktif)
+        switch siralama {
+        case "az": l.sort { yakit($0) / max($0.model.depo, 1) < yakit($1) / max($1.model.depo, 1) }
+        case "tutar": l.sort { tutar($0) > tutar($1) }
+        default: l.sort { $0.plaka < $1.plaka }
+        }
+        let doldurulabilir = l.filter { eksik($0) >= 0.01 }
+        let seciliListe = l.filter { secili.contains($0.id) && eksik($0) >= 0.01 }
+        let seciliTutar = seciliListe.reduce(0) { $0 + tutar($1) }
+        let para = oyun.durum?.paraKurus ?? 0
+
+        return VStack(spacing: 0) {
+            ScrollView {
+                LazyVStack(spacing: 10 * k) {
+                    HStack {
+                        Button {
+                            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                let hepsi = Set(doldurulabilir.map(\.id))
+                                secili = secili.isSuperset(of: hepsi) && !hepsi.isEmpty ? [] : hepsi
+                            }
+                        } label: {
+                            let hepsiSecili = !doldurulabilir.isEmpty && secili.isSuperset(of: doldurulabilir.map(\.id))
+                            Label(hepsiSecili ? "Seçimi kaldır" : "Tümünü seç",
+                                  systemImage: hepsiSecili ? "checkmark.circle.fill" : "circle")
+                                .font(.system(size: 13 * k, weight: .bold))
+                                .foregroundStyle(Renkler.ana)
+                        }
+                        .disabled(doldurulabilir.isEmpty)
+                        Spacer()
+                        FiltreCipi(baslik: "Sırala", secenekler: [
+                            .init(deger: "az", ad: "En boş depo"),
+                            .init(deger: "tutar", ad: "En pahalı dolum"),
+                            .init(deger: "plaka", ad: "Plaka"),
+                        ], secim: $siralama, varsayilan: "az", k: k)
+                    }
+
+                    if l.isEmpty {
+                        Text("Araba yok")
+                            .font(.system(size: 14 * k, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                            .padding(.top, 30 * k)
+                    }
+                    ForEach(Array(l.enumerated()), id: \.element.id) { i, a in
+                        YakitSatiri(arac: a, yakit: yakit(a), eksik: eksik(a), tutar: tutar(a),
+                                    secili: secili.contains(a.id), isleniyor: oyun.isleniyor, k: k,
+                                    sec: {
+                                        withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
+                                            if secili.contains(a.id) { secili.remove(a.id) } else { secili.insert(a.id) }
+                                        }
+                                    },
+                                    doldur: { doldur([a.id]) })
+                            .siraylaBelir(i)
+                    }
+                }
+                .padding(12 * k)
+                .padding(.bottom, 70 * k)
+            }
+            .scrollIndicators(.hidden)
+        }
+        .overlay(alignment: .bottom) {
+            if !seciliListe.isEmpty {
+                Button { doldur(seciliListe.map(\.id)) } label: {
+                    HStack(spacing: 8 * k) {
+                        Image(systemName: "fuelpump.fill")
+                        Text("\(seciliListe.count) arabayı doldur")
+                        Spacer(minLength: 0)
+                        Text(Bicim.para(seciliTutar))
+                            .contentTransition(.numericText(value: Double(seciliTutar)))
+                    }
+                    .font(.system(size: 15 * k, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 18 * k)
+                    .frame(height: 50 * k)
+                    .background(Capsule().fill(seciliTutar > para ? AnyShapeStyle(Color.orange) : AnyShapeStyle(Renkler.ana)))
+                    .shadow(color: Renkler.ana.opacity(0.4), radius: 12 * k, y: 4 * k)
+                }
+                .buttonStyle(BasmaStili())
+                .disabled(oyun.isleniyor)
+                .padding(.horizontal, 12 * k)
+                .padding(.bottom, 8 * k)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.4, dampingFraction: 0.82), value: seciliListe.isEmpty)
+        .sensoryFeedback(.success, trigger: dolan)
+    }
+
+    private func doldur(_ idler: [String]) {
+        Task {
+            if await oyun.yakitDoldur(idler) {
+                dolan += 1
+                withAnimation { secili.subtract(idler) }
+                await yenile()
+            }
+        }
+    }
+}
+
+struct YakitSatiri: View {
+    let arac: SirketAraci
+    let yakit: Double
+    let eksik: Double
+    let tutar: Int
+    let secili: Bool
+    let isleniyor: Bool
+    let k: CGFloat
+    let sec: () -> Void
+    let doldur: () -> Void
+
+    var body: some View {
+        let oran = arac.model.depo > 0 ? min(1, yakit / arac.model.depo) : 0
+        let dolu = eksik < 0.01
+        let renk: Color = oran < 0.15 ? Renkler.varis : (oran < 0.4 ? .orange : Renkler.para)
+        HStack(spacing: 12 * k) {
+            Button(action: sec) {
+                Image(systemName: secili ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 22 * k, weight: .semibold))
+                    .foregroundStyle(secili ? Renkler.ana : Color.secondary)
+                    .symbolEffect(.bounce, value: secili)
+            }
+            .buttonStyle(.plain)
+            .disabled(dolu)
+            .opacity(dolu ? 0.3 : 1)
+
+            VStack(alignment: .leading, spacing: 6 * k) {
+                HStack(spacing: 8 * k) {
+                    PlakaGorunumu(plaka: arac.plaka, boy: 0.8 * k)
+                    Text(arac.model.ad).font(.system(size: 13 * k, weight: .bold)).lineLimit(1)
+                    Spacer(minLength: 0)
+                    Label(arac.kullananAdi, systemImage: arac.kullananSimgesi)
+                        .font(.system(size: 10.5 * k, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                IlerlemeCubugu(oran: oran, renk: renk)
+                    .animation(.spring(response: 0.7, dampingFraction: 0.8), value: oran)
+                HStack {
+                    Text("\(Bicim.litre(yakit)) / \(Bicim.litre(arac.model.depo)) · \(arac.model.yakitAdi)")
+                        .contentTransition(.numericText())
+                    Spacer()
+                    if !dolu { Text("+\(Bicim.litre(eksik)) · \(Bicim.para(tutar))") }
+                }
+                .font(.system(size: 11 * k, weight: .semibold).monospacedDigit())
+                .foregroundStyle(.secondary)
+            }
+
+            Button(action: doldur) {
+                Image(systemName: dolu ? "checkmark" : "fuelpump.fill")
+                    .font(.system(size: 15 * k, weight: .bold))
+                    .foregroundStyle(dolu ? Color.secondary : Color.black)
+                    .frame(width: 40 * k, height: 40 * k)
+                    .background(Circle().fill(dolu ? AnyShapeStyle(Color.white.opacity(0.08)) : AnyShapeStyle(Renkler.ana)))
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .buttonStyle(BasmaStili())
+            .disabled(dolu || isleniyor)
+        }
+        .sirketKarti(k)
+        .overlay(RoundedRectangle(cornerRadius: 20 * k, style: .continuous)
+            .stroke(Renkler.ana, lineWidth: secili ? 1.5 : 0)
+            .animation(.easeOut(duration: 0.2), value: secili))
     }
 }

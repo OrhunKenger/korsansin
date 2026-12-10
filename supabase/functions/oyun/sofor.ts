@@ -378,7 +378,7 @@ async function paraEkle(b: FiloBaglami, tutar: number): Promise<number> {
 }
 
 /** Deftere ekler; her gün en fazla bir kere (tek sorgu). */
-async function defterEkle(b: FiloBaglami, soforId: string, kiralamaId: string | null,
+export async function defterEkle(b: FiloBaglami, soforId: string, kiralamaId: string | null,
   satirlar: (Partial<Defter> & { gun: number })[]) {
   if (!satirlar.length) return;
   const { error } = await b.db.rpc("defter_ekle", {

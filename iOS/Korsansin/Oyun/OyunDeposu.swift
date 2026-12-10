@@ -197,6 +197,10 @@ final class OyunDeposu: ObservableObject {
     // MARK: Şoförler
 
     @discardableResult
+    func yakitDoldur(_ kiralamaIdler: [String]) async -> Bool {
+        await calistir { try await Sunucu.yakitDoldur(kiralamaIdler) }
+    }
+
     func iseAl(_ anahtar: String, kiralamaId: String?) async -> Bool {
         await calistir { try await Sunucu.iseAl(anahtar: anahtar, kiralamaId: kiralamaId) }
     }

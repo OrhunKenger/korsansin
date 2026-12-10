@@ -24,7 +24,7 @@ import {
 } from "./kiralama.ts";
 import { type Rota, rotaBul, yenidenZamanla } from "./rota.ts";
 import {
-  adayBul, ayril, cvOzeti, type FiloBaglami, type FiloDurumu, filoyuIlerlet, gununAdaylari, ilanBasvurulari,
+  adayBul, ayril, cvOzeti, defterEkle, type FiloBaglami, type FiloDurumu, filoyuIlerlet, gununAdaylari, ilanBasvurulari,
   iseAl, type IsIlani, SoforHatasi, soforOzeti,
 } from "./sofor.ts";
 import { teklifUret } from "./teklif.ts";
@@ -554,6 +554,48 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       });
       break;
     }
+    case "yakit_doldur": {
+      // Şirketim → Yakıt: { kiralama_idler } seçilen arabaların depoları verilen sırayla doldurulur.
+      // Para biterse son araba yarım dolar, kalanlar dolmaz. Şoförlü arabada yakıt o şoförün defterine de
+      // masraf olarak yazılır (şoförün kendi doldurmasıyla aynı muhasebe).
+      const idler: string[] = Array.isArray(govde.kiralama_idler) ? govde.kiralama_idler.map(String) : [];
+      if (!idler.length) throw new OyunHatasi("Araba seçilmedi.");
+      const { data, error } = await db.from("kiralamalar").select("*")
+        .eq("oyuncu_id", oyuncu.id).eq("durum", "aktif").in("id", idler);
+      if (error) throw error;
+      const sirali = ((data ?? []) as Kiralama[]).sort((a, b) => idler.indexOf(a.id) - idler.indexOf(b.id));
+      let para = oyuncu.para_kurus, oyuncuYakit = oyuncu.yakit_l, dolan = 0, depoDolu = 0;
+      for (const k of sirali) {
+        const m = v.modeller.get(k.model_id);
+        const fiyat = m ? ayar.yakit.fiyat_kurus[m.yakit] : 0;
+        if (!m || !fiyat) continue;
+        const mevcut = k.kullanan === "oyuncu" ? oyuncuYakit : Number(k.yakit_l ?? 0);
+        const bos = Math.max(0, m.depo - mevcut);
+        if (bos < 0.01) {
+          depoDolu++;
+          continue;
+        }
+        const litre = Math.min(bos, para / fiyat);
+        if (litre < 0.01) break;
+        const tutar = Math.round(litre * fiyat);
+        para -= tutar;
+        dolan++;
+        if (k.kullanan === "oyuncu") {
+          oyuncuYakit = Math.min(m.depo, mevcut + litre);
+          continue;
+        }
+        const { error: e2 } = await db.from("kiralamalar").update({ yakit_l: Math.min(m.depo, mevcut + litre) })
+          .eq("id", k.id);
+        if (e2) throw e2;
+        if (k.kullanan === "sofor" && k.sofor_id) {
+          await defterEkle(baglam, k.sofor_id, k.id, [{ gun: z.gun, yakit: tutar }]);
+        }
+      }
+      if (!dolan) throw new OyunHatasi(depoDolu === sirali.length ? "Depolar zaten dolu." : "Yakıt alacak paran yok.");
+      oyuncu = await oyuncuGuncelle(oyuncu.id, { para_kurus: para, yakit_l: oyuncuYakit });
+      filoDegisti = true;
+      break;
+    }
 
     // MARK: Rent a car
 
@@ -962,6 +1004,7 @@ async function sirketim(oyuncu: Oyuncu, bugun: number, v: Awaited<ReturnType<typ
   return {
     gun: bugun,
     gun_sayisi: a.gun_sayisi,
+    yakit_fiyatlari: ayar.yakit.fiyat_kurus, // litre başına kuruş, yakıt türüne göre
     arabalar: kiralamalar.map((k) => {
       const model = v.modeller.get(k.model_id)!;
       const sube = v.subeler.get(k.sube_id);
