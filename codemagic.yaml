@@ -1,0 +1,88 @@
+# Korsansın iOS → TestFlight (Codemagic).
+# GitHub Actions'taki akışın aynısı: XcodeGen → imza (grup "imza", CERTIFICATE_PRIVATE_KEY,
+# App Store Connect entegrasyonu "Codemagic Admin") → arşiv → TestFlight.
+# İmza ayarları sadece uygulama hedefine yazılır (xcode-project use-profiles); Swift paketleri
+# (Supabase, MapLibre) profil kabul etmez, komut satırından verilince derleme bozulur.
+
+workflows:
+  ios:
+    name: Korsansın — iOS
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+
+    environment:
+      xcode: latest
+      groups:
+        - imza
+      vars:
+        BUNDLE_ID: com.orhunkenger.korsansin
+        XCODE_PROJECT: Korsansin.xcodeproj
+        XCODE_SCHEME: Korsansin
+
+    integrations:
+      app_store_connect: Codemagic Admin
+
+    scripts:
+      - name: XcodeGen ile projeyi üret
+        script: |
+          brew install xcodegen
+          cd iOS
+          xcodegen generate --spec project.yml
+
+      - name: İmza
+        script: |
+          set -e
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --certificate-key="@env:CERTIFICATE_PRIVATE_KEY" \
+            --create
+          keychain add-certificates
+
+          PROFILE=$(ls "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/"*.mobileprovision 2>/dev/null | head -1)
+          [ -z "$PROFILE" ] && PROFILE=$(ls "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision 2>/dev/null | head -1)
+          echo "kullanılan profil: $PROFILE"
+          security cms -D -i "$PROFILE" -o /tmp/pp.plist
+          TEAM_ID=$(/usr/libexec/PlistBuddy -c "Print :TeamIdentifier:0" /tmp/pp.plist)
+          PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print :Name" /tmp/pp.plist)
+          test -n "$TEAM_ID"
+
+          {
+            echo '<?xml version="1.0" encoding="UTF-8"?>'
+            echo '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">'
+            echo '<plist version="1.0"><dict>'
+            echo '<key>method</key><string>app-store-connect</string>'
+            echo "<key>teamID</key><string>${TEAM_ID}</string>"
+            echo '<key>signingStyle</key><string>manual</string>'
+            echo '<key>provisioningProfiles</key><dict>'
+            echo "<key>${BUNDLE_ID}</key><string>${PROFILE_NAME}</string>"
+            echo '</dict></dict></plist>'
+          } > /tmp/export_options.plist
+
+          cd iOS && xcode-project use-profiles --project "$XCODE_PROJECT"
+
+      - name: Arşivle ve ipa üret
+        script: |
+          set -e
+          # GitHub akışıyla aynı build numarası biçimi (tarih-saat), sırası hep artar.
+          BUILD_NUMBER=$(date +%Y%m%d%H%M)
+          cd iOS
+          xcodebuild -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -archivePath ../build/Korsansin.xcarchive \
+            archive \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+
+          xcodebuild -exportArchive \
+            -archivePath ../build/Korsansin.xcarchive \
+            -exportOptionsPlist /tmp/export_options.plist \
+            -exportPath ../build/ipa
+
+    artifacts:
+      - build/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

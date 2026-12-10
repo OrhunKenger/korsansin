@@ -1,5 +1,6 @@
-# Korsansın iOS → TestFlight
-# iOS klasörü değişince ya da elle (Actions → Run workflow) çalışır.
+# Korsansın iOS → TestFlight (yedek)
+# 10.12.2026'dan beri build Codemagic'te (codemagic.yaml); GitHub'da macOS makinesi bulunamıyordu.
+# Bu akış sadece elle (Actions → Run workflow) çalışır.
 #
 # Gerekli repo secret'ları:
 #   ASC_KEY_ID / ASC_ISSUER_ID / ASC_PRIVATE_KEY   App Store Connect API anahtarı (.p8 içeriği)
@@ -8,11 +9,6 @@
 name: iOS TestFlight
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "iOS/**"
-      - ".github/workflows/ios-testflight.yml"
   workflow_dispatch:
 
 concurrency:
