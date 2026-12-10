@@ -65,6 +65,65 @@ export const VARSAYILAN = {
       number,
     ][],
   },
+  // Şoförler ve iş ilanı (10.12 kararları).
+  sofor: {
+    // Günlük piyasa maaşı: taksi şoförü aylık ortalaması 66.200 TL (eleman.net, 2026) / 30.
+    piyasa_maasi_kurus: 2_200_00,
+    bizim_pay: 0.33, // ortak şoförde gün sonu net kazancın bizde kalan kısmı
+    aday_sayisi: [5, 20] as [number, number], // iş arayanlar listesi, her oyun günü rastgele
+    ozellik_sayisi: [2, 4] as [number, number],
+    // Özellik çekilişinde tür ağırlıkları; Saf ayrı.
+    iyi_agirlik: 0.5,
+    kotu_agirlik: 0.4,
+    saf_agirlik: 0.1,
+    gizli_ihtimal: 0.6, // kötü bir özelliğin CV'de gizli olma ihtimali
+    yas: [21, 62] as [number, number],
+    kadin_orani: 0.15,
+    ortak_ihtimal: 0.45, // adayın ortaklık istemesi
+    deneyim_abartma: { ihtimal: 0.2, yil: [2, 8] as [number, number] },
+    // CV'deki maaş beklentisi: piyasa × deneyim × görünen iyi özellikler × Saf × küçük oynama
+    maas: {
+      deneyim_yil_basi: 0.015,
+      deneyim_tavan: 0.3,
+      iyi_ozellik: [0.10, 0.20] as [number, number],
+      saf_carpani: 0.7,
+      oynama: [0.9, 1.1] as [number, number],
+      yuvarla_kurus: 50_00,
+    },
+    // Özellik etkileri
+    hizli_carpan: 0.85, // Hızlı ve Hız tutkunu: yolculuk süresi
+    tutumlu_carpan: 0.85, // yakıt
+    guler_yuz: { ihtimal: 0.4, oran: [0.05, 0.15] as [number, number] },
+    asabi_kavga: 0.05, // kavga çıkarsa yolcu ödemeden iner
+    kaza: { normal: 0.005, sakar: 0.04, hasar_kurus: [5_000_00, 40_000_00] as [number, number] },
+    ceza: { ihtimal: 0.08, kurus: [2_000_00, 5_000_00] as [number, number] },
+    cebe: { normal: [0, 0.05] as [number, number], acgozlu: [0.10, 0.25] as [number, number] },
+    saf_kandirilma: { ihtimal: 0.1, oran: 0.5 },
+    acgozlu_acilma_gunu: 3, // Açgözlü kaçıncı iş gününde ortaya çıkar
+    zam: { her_gun: 10, oran: [0.10, 0.20] as [number, number] }, // Sadık olmayan maaşlı
+    // Oyuncu uzun süre girmeyince araba başına en fazla bu kadar gerçek yolculuk yürütülür;
+    // kalan süre şoförün son yolculuklarının ortalamasıyla özetlenir.
+    gercek_yolculuk_siniri: 2,
+    ozet_gecmis: 10, // ortalama için bakılan son yolculuk sayısı
+    // Geçmişi olmayan şoförün özet ortalaması (oyun dakikası, kuruş, litre)
+    ozet_varsayilan: { dongu_dk: 75, ucret_kurus: 1_200_00, yakit_l: 1.6 },
+    yeniden_dene_dk: 30, // yakıt parası yetmezse ya da rota bulunamazsa
+    ilan: {
+      sure_gun: 1,
+      temel_basvuru: 6, // piyasa maaşında beklenen başvuru
+      en_cok_basvuru: 25,
+      en_az_basvuru: 1,
+    },
+    erkek_adlari: [
+      "Ahmet", "Mehmet", "Mustafa", "Ali", "Hüseyin", "Hasan", "İbrahim", "Murat", "Emre", "Burak",
+      "Can", "Kerem", "Oğuz", "Serkan", "Volkan", "Yusuf", "Ömer", "Eren", "Barış", "Tolga",
+      "Cengiz", "Recep", "Halil", "Kadir", "Erkan", "Sinan", "Levent", "Gökhan", "Metin", "Selim",
+    ],
+    kadin_adlari: [
+      "Ayşe", "Fatma", "Emine", "Zeynep", "Elif", "Merve", "Büşra", "Esra", "Selin", "Derya",
+      "Gamze", "Ceren", "Ebru", "Hülya", "Sevgi", "Nur", "İrem", "Damla", "Ece", "Pınar",
+    ],
+  },
   teklif: {
     yolculuk_turleri: ["avm", "hastane", "stadyum", "havalimani", "meydan"],
     yakin_yer_sayisi: 8, // yolcu arabaya en yakın bu kadar yerin birinden çıkar

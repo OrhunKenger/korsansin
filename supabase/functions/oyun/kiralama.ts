@@ -89,7 +89,7 @@ export async function veri(db: SupabaseClient): Promise<Veri> {
 
 // MARK: Tohumlu rastgele
 
-function karistir(...sayilar: number[]): number {
+export function karistir(...sayilar: number[]): number {
   let h = 2166136261;
   for (const n of sayilar) {
     h ^= n | 0;
@@ -99,7 +99,7 @@ function karistir(...sayilar: number[]): number {
   return h >>> 0;
 }
 
-function rastgele(tohum: number): () => number {
+export function rastgele(tohum: number): () => number {
   let a = tohum;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -109,8 +109,8 @@ function rastgele(tohum: number): () => number {
   };
 }
 
-const aralik = (r: () => number, en_az: number, en_cok: number) => en_az + r() * (en_cok - en_az);
-const tamAralik = (r: () => number, en_az: number, en_cok: number) => Math.floor(aralik(r, en_az, en_cok + 1));
+export const aralik = (r: () => number, en_az: number, en_cok: number) => en_az + r() * (en_cok - en_az);
+export const tamAralik = (r: () => number, en_az: number, en_cok: number) => Math.floor(aralik(r, en_az, en_cok + 1));
 
 // MARK: Değer ve fiyat
 

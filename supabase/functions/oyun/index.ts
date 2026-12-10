@@ -2,9 +2,14 @@
 //
 // İstek: POST { islem, ...}
 //   Yolculuk: durum | kabul | ret | yolcuyu_al | parayi_al | yakit_al | trafik
-//   Rent a car: subeler | sube_ilanlari | kirala | uzat | subeye_git | gidisi_birak
-// Yanıt: oyuncunun güncel durumu (oyun saati, para, konum, kiralama, şubeye gidiş, aktif yolculuk);
-// subeler ve sube_ilanlari kendi listelerini döner.
+//   Rent a car: subeler | sube_ilanlari | kirala | uzat | subeye_git | gidisi_birak | arabaya_gec
+//   Şoförler: is_arayanlar | ilan_ver | ilanlarim | ise_al | sofor_ata | isten_cikar | zam_cevap | soforlerim
+// Yanıt: oyuncunun güncel durumu (oyun saati, para, konum, sürdüğü kiralama, şubeye gidiş, aktif yolculuk,
+// filo: şoförlü ve boştaki arabalar, şoförler, gün sonu raporu); listeleyen işlemler kendi listelerini döner.
+//
+// Birden fazla araba (10.12): oyuncu birini kendisi sürer (konumu ve yakıtı oyuncular tablosunda),
+// diğerleri şoförlü ya da boştadır (konumu ve yakıtı kiralamalar tablosunda). Şoförlü arabalar her
+// istekte ilerletilir (sofor.ts).
 //
 // Zaman: gerçek 1 saniye = oyunda 1 dakika (ayar). Sunucu her geçişte zamanı doğrular:
 // araba varmadan "Yolcuyu Al", yolculuk bitmeden "Parayı Al" kabul edilmez.
@@ -18,6 +23,10 @@ import {
   filo, mesafeM, type Model, modelOzeti, subeOzeti, toplamTutar, tuketimEgrisi, veri, yakinSubeler,
 } from "./kiralama.ts";
 import { type Rota, rotaBul } from "./rota.ts";
+import {
+  adayBul, ayril, cvOzeti, type FiloBaglami, type FiloDurumu, filoyuIlerlet, gununAdaylari, ilanBasvurulari,
+  iseAl, type IsIlani, SoforHatasi, soforOzeti,
+} from "./sofor.ts";
 import { teklifUret } from "./teklif.ts";
 import { AKTIF, gecis, GecersizGecis, type Kayit } from "./yolculuk.ts";
 import { metin, oyunDakikasiMs, oyunZamani } from "./zaman.ts";
@@ -55,6 +64,8 @@ interface Oyuncu {
   sonraki_teklif_an: string;
   yakit_l: number;
   gidis: Gidis | null;
+  // deno-lint-ignore no-explicit-any
+  gun_raporu: any;
 }
 
 interface Kiralama {
@@ -76,6 +87,12 @@ interface Kiralama {
   durum: string;
   ilan: string | null;
   renk: string | null;
+  kullanan: "oyuncu" | "sofor" | "bos";
+  sofor_id: string | null;
+  enlem: number | null;
+  boylam: number | null;
+  yakit_l: number | null;
+  sonraki_is_an: string | null;
 }
 
 // deno-lint-ignore no-explicit-any
@@ -118,9 +135,10 @@ async function aktifYolculuk(oyuncuId: string): Promise<Yolculuk | null> {
   return data as Yolculuk | null;
 }
 
-async function aktifKiralama(oyuncuId: string): Promise<Kiralama | null> {
+/** Oyuncunun kendi sürdüğü kiralama. */
+async function surulenKiralama(oyuncuId: string): Promise<Kiralama | null> {
   const { data, error } = await db.from("kiralamalar").select("*")
-    .eq("oyuncu_id", oyuncuId).eq("durum", "aktif").maybeSingle();
+    .eq("oyuncu_id", oyuncuId).eq("durum", "aktif").eq("kullanan", "oyuncu").maybeSingle();
   if (error) throw error;
   return data as Kiralama | null;
 }
@@ -181,8 +199,64 @@ function gidisAni(g: Gidis, simdi: Date, ayar: Ayarlar) {
   return { bitti: false, enlem: r.noktalar[0][0], boylam: r.noktalar[0][1], yakit_l: 0 };
 }
 
+/** Şoförlü ve boştaki arabalar: haritada yürütmek için konum, yakıt, şoför ve süren yolculuk. */
+async function filoOzeti(f: FiloDurumu) {
+  const v = await veri(db);
+  return await Promise.all(f.kiralamalar.map(async (k) => {
+    const model = v.modeller.get(k.model_id)!;
+    const sube = v.subeler.get(k.sube_id)!;
+    const s = f.soforler.find((x) => x.id === k.sofor_id);
+    const y = f.yolculuklar.get(k.id);
+    return {
+      id: k.id,
+      model: modelOzeti(model),
+      yil: k.model_yili,
+      km: k.km,
+      renk: k.renk ?? "beyaz",
+      tur: k.tur,
+      gunluk_kurus: k.gunluk_kurus,
+      gunluk_taban_kurus: k.gunluk_taban_kurus,
+      pay_orani: k.pay_orani,
+      gun: k.gun,
+      baslangic: k.baslangic,
+      bitis: k.bitis,
+      sube: subeOzeti(v, sube),
+      kullanan: k.kullanan,
+      enlem: k.enlem,
+      boylam: k.boylam,
+      yakit_l: k.yakit_l ?? 0,
+      sonraki_is_an: k.sonraki_is_an,
+      sofor: s ? await soforOzeti(db, s) : null,
+      yolculuk: !y ? null : {
+        id: y.id,
+        yolcu_adi: y.yolcu_adi,
+        alis: y.alis,
+        varis: y.varis,
+        alisa_rota: y.alisa_rota,
+        yolculuk_rota: y.yolculuk_rota,
+        ucret_kurus: y.ucret_kurus,
+        baslangic_an: y.baslangic_an,
+        alis_an: y.alis_an,
+        bitis_an: y.bitis_an,
+      },
+    };
+  }));
+}
+
+/** Telefonun bir sonraki filo olayında (yolculuk bitişi, yeni iş) durumu yenilemesi için. */
+function filoSonrakiAn(f: FiloDurumu): string | null {
+  let en: number | null = null;
+  for (const k of f.kiralamalar) {
+    if (k.kullanan !== "sofor") continue;
+    const y = f.yolculuklar.get(k.id);
+    const an = y ? new Date(y.bitis_an).getTime() : k.sonraki_is_an ? new Date(k.sonraki_is_an).getTime() : null;
+    if (an != null && (en == null || an < en)) en = an;
+  }
+  return en == null ? null : new Date(en).toISOString();
+}
+
 async function yanit(oyuncu: Oyuncu, yolculuk: Yolculuk | null, kiralama: Kiralama | null, simdi: Date,
-  ayar: Ayarlar) {
+  ayar: Ayarlar, filo: FiloDurumu) {
   const z = oyunZamani(new Date(oyuncu.baslangic), simdi, ayar.zaman);
   const v = await veri(db);
   const model = kiralama ? v.modeller.get(kiralama.model_id) : undefined;
@@ -223,6 +297,10 @@ async function yanit(oyuncu: Oyuncu, yolculuk: Yolculuk | null, kiralama: Kirala
       rota: oyuncu.gidis.rota,
       baslangic_an: oyuncu.gidis.baslangic_an,
     },
+    filo: await filoOzeti(filo),
+    filo_sonraki_an: filoSonrakiAn(filo),
+    soforler: await Promise.all(filo.soforler.map((s) => soforOzeti(db, s))),
+    gun_raporu: oyuncu.gun_raporu ?? null,
     yolculuk: yolculuk && {
       id: yolculuk.id,
       durum: yolculuk.durum,
@@ -278,8 +356,27 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
   if (islem === "trafik") return await trafik(oyuncu, simdi, ayar);
   const v = await veri(db);
   const z = oyunZamani(new Date(oyuncu.baslangic), simdi, ayar.zaman);
+
+  // Şoförlü arabalar şimdiye kadar ilerler, biten günler kapanır (para değişebilir: oyuncu yeniden okunur).
+  const baglam: FiloBaglami = {
+    db, ayar, oyuncuId: oyuncu.id, baslangic: new Date(oyuncu.baslangic), simdi, modeller: v.modeller,
+  };
+  let filoD = await filoyuIlerlet(baglam);
+  if (filoD.rapor) {
+    oyuncu = await oyuncuGuncelle(oyuncu.id, {
+      gun_raporu: {
+        gunler: filoD.raporGunleri,
+        satirlar: filoD.rapor,
+        toplam_bizim: filoD.rapor.reduce((t, x) => t + x.bizim, 0),
+      },
+    });
+  } else {
+    oyuncu = await oyuncuGetir(kullaniciId, ayar, simdi);
+  }
+  let filoDegisti = false;
+
   let y = await aktifYolculuk(oyuncu.id);
-  let kiralama = await aktifKiralama(oyuncu.id);
+  let kiralama = await surulenKiralama(oyuncu.id);
 
   // Cevaplanmayan teklif düşer, yeni bekleme başlar.
   if (y && y.durum === "teklif" && simdi > new Date(y.teklif_bitis)) {
@@ -451,10 +548,14 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       };
     }
     case "kirala": {
-      // { sube_id, ilan_no, gun, yerinde }: uygulamadan kiralanan araba oyuncunun yanına gelir,
-      // şubede kiralanan şubede verilir. Yeni kiralama eskisini bitirir (kalan gün iade edilmez).
-      if (oyuncu.gidis) throw new OyunHatasi("Şubeye giderken kiralanamaz.");
-      if (y && y.durum !== "teklif") throw new OyunHatasi("Yolculuk sürerken araba değiştirilemez.");
+      // { sube_id, ilan_no, gun, yerinde, kullanim: ben | bos }: uygulamadan kiralanan araba oyuncunun
+      // yanına gelir, şubede kiralanan şubede verilir. "ben": oyuncu yeni arabaya geçer, eskisi olduğu
+      // yerde boşta kalır. "bos": yeni araba boşta bekler (şoför atanabilir). Arabası yoksa hep "ben".
+      const kullanim = govde.kullanim === "bos" && kiralama ? "bos" : "ben";
+      if (kullanim === "ben" && oyuncu.gidis) throw new OyunHatasi("Şubeye giderken arabaya geçilemez.");
+      if (kullanim === "ben" && y && y.durum !== "teklif") {
+        throw new OyunHatasi("Yolculuk sürerken araba değiştirilemez.");
+      }
       const s = v.subeler.get(Number(govde.sube_id));
       if (!s) throw new OyunHatasi("Şube bulunamadı.");
       const f = v.firmalar.get(s.firma_id)!;
@@ -473,8 +574,10 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       const tutar = ilan.tur === "sabit" ? toplamTutar(taban, gun, ayar) : 0;
       if (tutar > oyuncu.para_kurus) throw new OyunHatasi("Paran yetmiyor.");
 
-      y = await teklifiDusur(y, simdi);
-      if (kiralama) await kiralamayiBitir(kiralama, "degistirildi");
+      if (kullanim === "ben") {
+        y = await teklifiDusur(y, simdi);
+        if (kiralama) await bosaBirak(kiralama, oyuncu);
+      }
       const { data, error } = await db.from("kiralamalar").insert({
         oyuncu_id: oyuncu.id,
         sube_id: s.id,
@@ -492,33 +595,81 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
         bitis: new Date(simdi.getTime() + gunMs(gun, ayar)).toISOString(),
         ilan: anahtar,
         renk: ilan.renk,
+        kullanan: kullanim === "ben" ? "oyuncu" : "bos",
+        // Boşta bekleyen arabanın kendi konumu ve yakıtı (dolu depo).
+        ...(kullanim === "bos"
+          ? {
+            enlem: yerinde ? s.enlem : oyuncu.arac_enlem,
+            boylam: yerinde ? s.boylam : oyuncu.arac_boylam,
+            yakit_l: yeniModel.depo,
+          }
+          : {}),
       }).select("*").single();
       if (error) throw error;
-      kiralama = data as Kiralama;
+      if (kullanim === "ben") {
+        kiralama = data as Kiralama;
+        oyuncu = await oyuncuGuncelle(oyuncu.id, {
+          para_kurus: oyuncu.para_kurus - tutar,
+          yakit_l: yeniModel.depo, // araba dolu depoyla verilir
+          ...(yerinde ? { arac_enlem: s.enlem, arac_boylam: s.boylam } : {}),
+          sonraki_teklif_an: new Date(simdi.getTime() + oyunDakikasiMs(5, ayar.zaman)).toISOString(),
+        });
+      } else {
+        oyuncu = await oyuncuGuncelle(oyuncu.id, { para_kurus: oyuncu.para_kurus - tutar });
+        filoDegisti = true;
+      }
+      break;
+    }
+    case "arabaya_gec": {
+      // { kiralama_id }: boştaki arabaya geçilir; oyuncunun konumu ve yakıtı o arabanınki olur,
+      // eski araba olduğu yerde boşta kalır.
+      if (oyuncu.gidis) throw new OyunHatasi("Şubeye giderken arabaya geçilemez.");
+      if (y && y.durum !== "teklif") throw new OyunHatasi("Yolculuk sürerken araba değiştirilemez.");
+      const { data: hedef, error } = await db.from("kiralamalar").select("*").eq("id", String(govde.kiralama_id))
+        .eq("oyuncu_id", oyuncu.id).eq("durum", "aktif").eq("kullanan", "bos").maybeSingle();
+      if (error) throw error;
+      if (!hedef) throw new OyunHatasi("Bu araba boşta değil.");
+      y = await teklifiDusur(y, simdi);
+      if (kiralama) await bosaBirak(kiralama, oyuncu);
+      const { data: gecilen, error: e2 } = await db.from("kiralamalar")
+        .update({ kullanan: "oyuncu", sofor_id: null, sonraki_is_an: null })
+        .eq("id", hedef.id).eq("kullanan", "bos").select("*").single();
+      if (e2) throw e2;
+      kiralama = gecilen as Kiralama;
       oyuncu = await oyuncuGuncelle(oyuncu.id, {
-        para_kurus: oyuncu.para_kurus - tutar,
-        yakit_l: yeniModel.depo, // araba dolu depoyla verilir
-        ...(yerinde ? { arac_enlem: s.enlem, arac_boylam: s.boylam } : {}),
-        sonraki_teklif_an: new Date(simdi.getTime() + oyunDakikasiMs(5, ayar.zaman)).toISOString(),
+        arac_enlem: hedef.enlem ?? oyuncu.arac_enlem,
+        arac_boylam: hedef.boylam ?? oyuncu.arac_boylam,
+        yakit_l: hedef.yakit_l ?? 0,
+        sonraki_teklif_an: new Date(simdi.getTime() + beklemeMs(ayar)).toISOString(),
       });
+      filoDegisti = true;
       break;
     }
     case "uzat": {
-      // { gun }: kiralamaya gün ekler; sabit türde indirimsiz gün başından, eklenen güne göre indirimli.
-      if (!kiralama) throw new OyunHatasi("Uzatılacak kiralama yok.");
+      // { gun, kiralama_id? }: kiralamaya gün ekler; sabit türde indirimsiz gün başından, eklenen güne göre
+      // indirimli. kiralama_id yoksa oyuncunun sürdüğü araba.
+      let hedef: Kiralama | null = kiralama;
+      if (govde.kiralama_id && govde.kiralama_id !== kiralama?.id) {
+        const { data, error } = await db.from("kiralamalar").select("*").eq("id", String(govde.kiralama_id))
+          .eq("oyuncu_id", oyuncu.id).eq("durum", "aktif").maybeSingle();
+        if (error) throw error;
+        hedef = data as Kiralama | null;
+      }
+      if (!hedef) throw new OyunHatasi("Uzatılacak kiralama yok.");
       const gun = Math.floor(Number(govde.gun));
-      if (!(gun >= 1 && kiralama.gun + gun <= ayar.kiralama.en_cok_gun * 2)) {
+      if (!(gun >= 1 && hedef.gun + gun <= ayar.kiralama.en_cok_gun * 2)) {
         throw new OyunHatasi("Geçersiz gün sayısı.");
       }
-      const tutar = kiralama.tur === "sabit" ? toplamTutar(kiralama.gunluk_taban_kurus, gun, ayar) : 0;
+      const tutar = hedef.tur === "sabit" ? toplamTutar(hedef.gunluk_taban_kurus, gun, ayar) : 0;
       if (tutar > oyuncu.para_kurus) throw new OyunHatasi("Paran yetmiyor.");
       const { data, error } = await db.from("kiralamalar").update({
-        gun: kiralama.gun + gun,
-        odenen_kurus: kiralama.odenen_kurus + tutar,
-        bitis: new Date(new Date(kiralama.bitis).getTime() + gunMs(gun, ayar)).toISOString(),
-      }).eq("id", kiralama.id).eq("durum", "aktif").select("*").single();
+        gun: hedef.gun + gun,
+        odenen_kurus: hedef.odenen_kurus + tutar,
+        bitis: new Date(new Date(hedef.bitis).getTime() + gunMs(gun, ayar)).toISOString(),
+      }).eq("id", hedef.id).eq("durum", "aktif").select("*").single();
       if (error) throw error;
-      kiralama = data as Kiralama;
+      if (hedef.id === kiralama?.id) kiralama = data as Kiralama;
+      else filoDegisti = true;
       oyuncu = await oyuncuGuncelle(oyuncu.id, { para_kurus: oyuncu.para_kurus - tutar });
       break;
     }
@@ -551,10 +702,213 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       });
       break;
     }
+
+    // MARK: Şoförler
+
+    case "is_arayanlar": {
+      // O oyun gününün iş arayanları (işe alınanlar çıkar).
+      const { data, error } = await db.from("soforler").select("kaynak").eq("oyuncu_id", oyuncu.id)
+        .like("kaynak", `g|${z.gun}|%`);
+      if (error) throw error;
+      const alinan = new Set((data ?? []).map((x) => x.kaynak as string));
+      const adaylar = gununAdaylari(oyuncu.id, z.gun, ayar).filter((a) => !alinan.has(a.anahtar));
+      return {
+        gun: z.gun,
+        piyasa_maasi_kurus: ayar.sofor.piyasa_maasi_kurus,
+        bizim_pay: ayar.sofor.bizim_pay,
+        adaylar: await Promise.all(adaylar.map((a) => cvOzeti(db, a))),
+      };
+    }
+    case "ilan_ver": {
+      // { is_turu: maas | ortak, maas_kurus }: 1 oyun günü yayında kalır; aynı anda tek ilan.
+      const isTuru = govde.is_turu === "ortak" ? "ortak" : govde.is_turu === "maas" ? "maas" : null;
+      if (!isTuru) throw new OyunHatasi("İş türü seç.");
+      const maas = isTuru === "maas" ? Math.round(Number(govde.maas_kurus) / 100) * 100 : 0;
+      const piyasa = ayar.sofor.piyasa_maasi_kurus;
+      if (isTuru === "maas" && !(maas >= piyasa * 0.2 && maas <= piyasa * 5)) {
+        throw new OyunHatasi("Maaş geçersiz.");
+      }
+      const { data: acik, error: e1 } = await db.from("is_ilanlari").select("id").eq("oyuncu_id", oyuncu.id)
+        .gt("bitis", simdi.toISOString()).limit(1);
+      if (e1) throw e1;
+      if (acik?.length) throw new OyunHatasi("Yayında bir ilanın var.");
+      const { error } = await db.from("is_ilanlari").insert({
+        oyuncu_id: oyuncu.id,
+        is_turu: isTuru,
+        maas_kurus: maas,
+        baslangic: simdi.toISOString(),
+        bitis: new Date(simdi.getTime() + gunMs(ayar.sofor.ilan.sure_gun, ayar)).toISOString(),
+      });
+      if (error) throw error;
+      return await ilanlarim(oyuncu.id, simdi, ayar);
+    }
+    case "ilanlarim":
+      return await ilanlarim(oyuncu.id, simdi, ayar);
+    case "ise_al": {
+      // { anahtar, kiralama_id? }: aday listeden ("g|...") ya da ilan başvurusundan ("i|..."). Araba
+      // verilirse hemen çalışmaya başlar, verilmezse bekler.
+      const aday = await adayBul(db, oyuncu.id, String(govde.anahtar ?? ""), z.gun, simdi, ayar);
+      const s = await iseAl(db, oyuncu.id, aday, z.gun);
+      if (govde.kiralama_id) await soforuAta(oyuncu.id, s, String(govde.kiralama_id), simdi, baglam, z.gun);
+      filoDegisti = true;
+      break;
+    }
+    case "sofor_ata": {
+      // { sofor_id, kiralama_id | null }: şoförü boştaki arabaya koyar; null ise arabadan alır.
+      const s = await soforGetir(oyuncu.id, String(govde.sofor_id));
+      await soforuAta(oyuncu.id, s, govde.kiralama_id ? String(govde.kiralama_id) : null, simdi, baglam, z.gun);
+      filoDegisti = true;
+      break;
+    }
+    case "isten_cikar": {
+      const s = await soforGetir(oyuncu.id, String(govde.sofor_id));
+      await ayril(baglam, s, z.gun, "cikarildi");
+      filoDegisti = true;
+      break;
+    }
+    case "zam_cevap": {
+      // { sofor_id, kabul }: kabul edilirse yeni maaş geçerli olur, reddedilirse şoför bırakır.
+      const s = await soforGetir(oyuncu.id, String(govde.sofor_id));
+      if (s.zam_istegi_kurus == null) throw new OyunHatasi("Bekleyen zam isteği yok.");
+      if (govde.kabul) {
+        const { error } = await db.from("soforler").update({
+          maas_kurus: s.zam_istegi_kurus, zam_istegi_kurus: null, zam_istegi_gunu: null, son_zam_gunu: z.gun,
+        }).eq("id", s.id);
+        if (error) throw error;
+      } else {
+        await ayril(baglam, s, z.gun, "zam_reddedildi");
+      }
+      filoDegisti = true;
+      break;
+    }
+    case "soforlerim": {
+      // Şoförler (ayrılanlar dahil son 3 gün), açık özellikleri ve son 7 günün defteri.
+      const { data, error } = await db.from("soforler").select("*").eq("oyuncu_id", oyuncu.id)
+        .or(`durum.neq.ayrildi,ayrilma_gunu.gte.${z.gun - 3}`).order("ise_baslama", { ascending: true });
+      if (error) throw error;
+      const liste = (data ?? []) as Record<string, unknown>[];
+      const { data: defter, error: e2 } = liste.length
+        ? await db.from("sofor_gunleri").select("*").in("sofor_id", liste.map((x) => x.id as string))
+          .gte("gun", z.gun - 6).order("gun", { ascending: false })
+        : { data: [], error: null };
+      if (e2) throw e2;
+      return {
+        gun: z.gun,
+        bizim_pay: ayar.sofor.bizim_pay,
+        soforler: await Promise.all(liste.map(async (s) => ({
+          ...(await soforOzeti(db, s)),
+          ayrilma_nedeni: s.ayrilma_nedeni ?? null,
+          defter: (defter ?? []).filter((d) => d.sofor_id === s.id).map((d) => ({
+            gun: d.gun,
+            yolculuk: d.yolculuk,
+            gelir: d.gelir,
+            bahsis: d.bahsis,
+            yakit: d.yakit,
+            hasar: d.hasar,
+            ceza: d.ceza,
+            firma_payi: d.firma_payi,
+            kira: d.kira,
+            kavga: d.kavga,
+            kaza: d.kaza,
+            maas: d.maas,
+            oyuncu_payi: d.oyuncu_payi,
+            sofor_payi: d.sofor_payi,
+            kapandi: d.kapandi,
+          })),
+        }))),
+      };
+    }
+    case "rapor_goruldu": {
+      oyuncu = await oyuncuGuncelle(oyuncu.id, { gun_raporu: null });
+      break;
+    }
     default:
       throw new OyunHatasi(`Bilinmeyen işlem: ${islem}`);
   }
-  return await yanit(oyuncu, y, kiralama, simdi, ayar);
+  if (filoDegisti) filoD = await filoyuIlerlet(baglam);
+  if (filoDegisti) oyuncu = await oyuncuGetir(kullaniciId, ayar, simdi);
+  return await yanit(oyuncu, y, kiralama, simdi, ayar, filoD);
+}
+
+/** Oyuncunun sürdüğü arabayı olduğu yerde, kendi yakıtıyla boşa bırakır. */
+async function bosaBirak(k: Kiralama, o: Oyuncu) {
+  const { error } = await db.from("kiralamalar").update({
+    kullanan: "bos", enlem: o.arac_enlem, boylam: o.arac_boylam, yakit_l: o.yakit_l, sonraki_is_an: null,
+  }).eq("id", k.id).eq("kullanan", "oyuncu");
+  if (error) throw error;
+}
+
+async function soforGetir(oyuncuId: string, id: string) {
+  const { data, error } = await db.from("soforler").select("*").eq("id", id).eq("oyuncu_id", oyuncuId)
+    .neq("durum", "ayrildi").maybeSingle();
+  if (error) throw error;
+  if (!data) throw new OyunHatasi("Şoför bulunamadı.");
+  // deno-lint-ignore no-explicit-any
+  return data as Record<string, any>;
+}
+
+/** Şoförü bir arabaya koyar (ya da kiralamaId null ise arabadan alır). Eski arabası boşa düşer,
+ *  süren yolculuğu iptal olur. */
+// deno-lint-ignore no-explicit-any
+async function soforuAta(oyuncuId: string, s: Record<string, any>, kiralamaId: string | null, simdi: Date,
+  _b: FiloBaglami, _gun: number) {
+  if (kiralamaId && kiralamaId === s.kiralama_id) return;
+  let hedef = null;
+  if (kiralamaId) {
+    const { data, error } = await db.from("kiralamalar").select("*").eq("id", kiralamaId)
+      .eq("oyuncu_id", oyuncuId).eq("durum", "aktif").eq("kullanan", "bos").maybeSingle();
+    if (error) throw error;
+    if (!data) throw new OyunHatasi("Bu araba boşta değil.");
+    hedef = data;
+  }
+  if (s.kiralama_id) {
+    await db.from("sofor_yolculuklari").update({ islendi: true, sonuc: { iptal: true } })
+      .eq("kiralama_id", s.kiralama_id).eq("islendi", false);
+    await db.from("kiralamalar").update({ kullanan: "bos", sofor_id: null, sonraki_is_an: null })
+      .eq("id", s.kiralama_id).eq("durum", "aktif");
+  }
+  if (hedef) {
+    const { error } = await db.from("kiralamalar").update({
+      kullanan: "sofor", sofor_id: s.id, sonraki_is_an: simdi.toISOString(),
+    }).eq("id", hedef.id).eq("kullanan", "bos");
+    if (error) throw error;
+  }
+  const { error } = await db.from("soforler").update({
+    durum: hedef ? "calisiyor" : "bekliyor", kiralama_id: hedef ? hedef.id : null,
+  }).eq("id", s.id);
+  if (error) throw error;
+}
+
+/** Oyuncunun son ilanları ve gelmiş başvuruları (işe alınanlar çıkar). */
+async function ilanlarim(oyuncuId: string, simdi: Date, ayar: Ayarlar) {
+  const { data, error } = await db.from("is_ilanlari").select("*").eq("oyuncu_id", oyuncuId)
+    .order("baslangic", { ascending: false }).limit(5);
+  if (error) throw error;
+  const ilanlar = (data ?? []) as IsIlani[];
+  const { data: alinan, error: e2 } = await db.from("soforler").select("kaynak").eq("oyuncu_id", oyuncuId)
+    .like("kaynak", "i|%");
+  if (e2) throw e2;
+  const alinanlar = new Set((alinan ?? []).map((x) => x.kaynak as string));
+  return {
+    piyasa_maasi_kurus: ayar.sofor.piyasa_maasi_kurus,
+    bizim_pay: ayar.sofor.bizim_pay,
+    ilanlar: await Promise.all(ilanlar.map(async (i) => {
+      const acik = simdi < new Date(i.bitis);
+      const gelen = ilanBasvurulari(i, ayar)
+        .filter((a) => new Date(a.geldi_an!) <= simdi && !alinanlar.has(a.anahtar));
+      return {
+        id: i.id,
+        is_turu: i.is_turu,
+        maas_kurus: i.maas_kurus,
+        baslangic: i.baslangic,
+        bitis: i.bitis,
+        acik,
+        // Süresi dolan ilanın başvuruları artık işe alınamaz.
+        basvurular: acik ? await Promise.all(gelen.map((a) => cvOzeti(db, a))) : [],
+        basvuru_sayisi: gelen.length,
+      };
+    })),
+  };
 }
 
 function json(veri: unknown, durum = 200) {
@@ -572,7 +926,9 @@ Deno.serve(async (istek) => {
     const govde = await istek.json().catch(() => ({}));
     return json(await isle(kullanici.user.id, String(govde.islem ?? "durum"), govde));
   } catch (e) {
-    if (e instanceof OyunHatasi || e instanceof GecersizGecis) return json({ hata: e.message }, 409);
+    if (e instanceof OyunHatasi || e instanceof GecersizGecis || e instanceof SoforHatasi) {
+      return json({ hata: e.message }, 409);
+    }
     console.error(e);
     // deno-lint-ignore no-explicit-any
     const ayrinti = e instanceof Error ? e.message : (e as any)?.message ?? JSON.stringify(e);
