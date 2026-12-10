@@ -382,7 +382,7 @@ struct HaritaGorunumu: UIViewRepresentable {
         func yerleriGuncelle() {
             guard stilHazir, let style = harita?.style else { return }
             OyunKatmanlari.yerleriGoster(style, ilce: durum.seciliIlce, gizli: durum.gizliTurler)
-            OyunKatmanlari.onemlileriGoster(style, acik: durum.seviye != .turkiye,
+            OyunKatmanlari.onemlileriGoster(style, acik: true,  // Türkiye yakınlığında zaten saydam
                                             ilce: durum.seciliIlce, gizli: durum.gizliTurler)
         }
 
