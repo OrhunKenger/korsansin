@@ -2,6 +2,7 @@ import SwiftUI
 
 // Rent a car ekranları. Fiyat, filo ve kurallar sunucuda; burada sadece gösterilir.
 // Haritadaki şube kartı ile telefondaki Kiralama uygulaması aynı şube/ilan ekranlarını kullanır.
+// Görsel dil: koyu sahne, firmanın rengiyle yanan ışık, dükkân ve arabalar büyük vitrinde.
 
 // MARK: - Haritadaki şube kartı
 
@@ -13,26 +14,37 @@ struct SubeKarti: View {
     @State private var bilgi: SubeIlanlari?
 
     var body: some View {
-        VStack(spacing: 14) {
-            HStack(spacing: 14) {
-                RentacarCephesi(firma: bilgi?.sube.firma, boy: 64)
+        VStack(spacing: 0) {
+            ZStack(alignment: .bottomLeading) {
+                DukkanSahnesi(firma: bilgi?.sube.firma, ust: 14, alt: 52)
+                LinearGradient(colors: [.clear, .black.opacity(0.55), .black.opacity(0.92)],
+                               startPoint: .center, endPoint: .bottom)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(bilgi?.sube.firma.ad ?? "Rent a Car")
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
-                        .lineLimit(2)
+                        .font(.system(size: 22, weight: .black, design: .rounded))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .shadow(color: .black.opacity(0.6), radius: 6, y: 2)
                     Text(altBaslik)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.72))
                         .contentTransition(.opacity)
                 }
-                Spacer(minLength: 0)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 12)
+            }
+            .frame(height: 196)
+            .clipShape(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous))
+            .overlay(alignment: .topTrailing) {
                 Button(action: kapat) {
                     Image(systemName: "xmark")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 32, height: 32)
-                        .background(.thinMaterial, in: Circle())
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 30, height: 30)
+                        .background(.black.opacity(0.45), in: Circle())
                 }
+                .padding(10)
             }
 
             if let b = bilgi {
@@ -48,10 +60,10 @@ struct SubeKarti: View {
                         harita.subeSayfasi = SubeSecimi(id: b.sube.id)
                     }
                 }
+                .padding(12)
                 .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
         }
-        .padding(16)
         .cam(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .animation(.spring(response: 0.45, dampingFraction: 0.8), value: bilgi)
         .task { await yukle() }
@@ -60,7 +72,7 @@ struct SubeKarti: View {
 
     private var altBaslik: String {
         guard let b = bilgi else { return "Rent a Car" }
-        var parca = [b.sube.ilce, b.sube.firma.buyuk ? "Zincir" : "Yerel"]
+        var parca = [b.sube.ilce, b.sube.firma.buyuk ? "Zincir" : "Yerel", "\(b.ilanlar.count) araba"]
         if b.yerinde {
             parca.append("Buradasın")
         } else if let m = b.sube.mesafeM {
@@ -120,79 +132,182 @@ struct SubeSayfasi: View {
                 kapat()
             }
         }
+        .environment(\.colorScheme, .dark)
     }
 }
 
-/// Şubenin bugünkü arabaları; seçilen araba için gün seçip kiralama.
+/// Şubenin bugünkü arabaları: üstte dükkân afişi, altta sınıf sınıf vitrin rafları.
 struct SubeIlanEkrani: View {
     let subeId: Int
     @ObservedObject var oyun: OyunDeposu
-    var kucuk = false  // telefon ekranında daha küçük yazı
+    var kucuk = false  // telefon ekranında daha küçük
     let kiralandi: () -> Void
     @State private var bilgi: SubeIlanlari?
     @State private var hata: String?
 
+    private var s: CGFloat { kucuk ? 0.8 : 1 }
+
     var body: some View {
-        ScrollView {
-            VStack(spacing: 14) {
-                if let b = bilgi {
-                    SubeBasligi(bilgi: b, kucuk: kucuk)
-                    if b.ilanlar.isEmpty {
-                        Text("Boşta araba yok")
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if let b = bilgi {
+                        SubeAfisi(bilgi: b, genislik: geo.size.width, s: s)
+
+                        VStack(alignment: .leading, spacing: 26 * s) {
+                            if let one = oneCikan(b) {
+                                NavigationLink {
+                                    KiralamaFormu(bilgi: b, ilan: one, oyun: oyun, kucuk: kucuk, kiralandi: kiralandi)
+                                } label: {
+                                    OneCikanKart(ilan: one, firma: b.sube.firma, s: s)
+                                }
+                                .buttonStyle(BasmaStili())
+                                .padding(.horizontal, 16 * s)
+                                .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                            }
+
+                            ForEach(gruplar(b)) { grup in
+                                VitrinRafi(grup: grup, bilgi: b, oyun: oyun, kucuk: kucuk, s: s, kiralandi: kiralandi)
+                            }
+
+                            if b.ilanlar.isEmpty {
+                                Text("Boşta araba yok")
+                                    .font(.system(size: 15 * s, weight: .semibold))
+                                    .foregroundStyle(.secondary)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.top, 20 * s)
+                            }
+                        }
+                        .padding(.top, 6 * s)
+                        .padding(.bottom, 30 * s)
+                    } else if let hata {
+                        Text(hata)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                            .padding(.top, 30)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 120)
+                    } else {
+                        ProgressView()
+                            .tint(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 160)
                     }
-                    ForEach(Array(b.ilanlar.enumerated()), id: \.element.id) { i, ilan in
-                        NavigationLink {
-                            KiralamaFormu(bilgi: b, ilan: ilan, oyun: oyun, kucuk: kucuk, kiralandi: kiralandi)
-                        } label: {
-                            IlanSatiri(ilan: ilan, kucuk: kucuk)
-                        }
-                        .buttonStyle(BasmaStili())
-                        .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity),
-                                                removal: .opacity))
-                        .animation(.spring(response: 0.5, dampingFraction: 0.8).delay(Double(i) * 0.04),
-                                   value: bilgi?.ilanlar.count)
-                    }
-                } else if let hata {
-                    Text(hata).font(.subheadline).foregroundStyle(.secondary).padding(.top, 40)
-                } else {
-                    ProgressView().padding(.top, 60)
                 }
             }
-            .padding(kucuk ? 12 : 16)
+            .scrollIndicators(.hidden)
+            .ignoresSafeArea(edges: .top)
+            .background(Color.black)
         }
-        .navigationTitle(bilgi?.sube.firma.ad ?? "")
+        .background(Color.black)
+        .toolbarBackground(.hidden, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .task {
             do {
                 let b = try await Sunucu.subeIlanlari(subeId)
-                withAnimation { bilgi = b }
+                withAnimation(.spring(response: 0.6, dampingFraction: 0.85)) { bilgi = b }
             } catch {
                 hata = error.localizedDescription
             }
         }
     }
+
+    /// Vitrine çıkan araba: en pahalı sabit fiyatlı; yoksa ilk ilan.
+    private func oneCikan(_ b: SubeIlanlari) -> Ilan? {
+        b.ilanlar.filter { $0.tur == "sabit" }.max { $0.gunlukKurus < $1.gunlukKurus } ?? b.ilanlar.first
+    }
+
+    private func gruplar(_ b: SubeIlanlari) -> [IlanGrubu] {
+        [("luks", "Lüks"), ("orta", "Orta sınıf"), ("ekonomi", "Ekonomi")].compactMap { anahtar, ad in
+            let liste = b.ilanlar.filter { $0.model.sinif == anahtar }
+            return liste.isEmpty ? nil : IlanGrubu(id: anahtar, ad: ad, ilanlar: liste)
+        }
+    }
 }
 
-struct SubeBasligi: View {
+struct IlanGrubu: Identifiable {
+    let id: String
+    let ad: String
+    let ilanlar: [Ilan]
+}
+
+/// Dükkân afişi: tam genişlik, firmanın ışığı, aşağı çekince büyür, kaydırınca yavaş kayar.
+struct SubeAfisi: View {
     let bilgi: SubeIlanlari
-    var kucuk = false
+    let genislik: CGFloat
+    let s: CGFloat
 
     var body: some View {
-        HStack(spacing: 12) {
-            RentacarCephesi(firma: bilgi.sube.firma, boy: kucuk ? 48 : 60)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(bilgi.sube.firma.ad)
-                    .font(.system(size: kucuk ? 15 : 18, weight: .heavy, design: .rounded))
-                Text("\(bilgi.sube.ilce) şubesi")
-                    .font(kucuk ? .caption : .subheadline)
-                    .foregroundStyle(.secondary)
-                FiyatEtiketi(yerinde: bilgi.yerinde, kucuk: kucuk)
+        let firma = bilgi.sube.firma
+        let yazi: CGFloat = 128 * s
+        let ust: CGFloat = 64 * s
+        let dukkan = firma.buyuk ? genislik * 0.96 / DukkanGorseli.buyuk.oran
+                                 : genislik * 0.66 / DukkanGorseli.kucuk.oran
+        let boy = ust + dukkan + yazi
+
+        ZStack(alignment: .bottomLeading) {
+            DukkanSahnesi(firma: firma, ust: ust, alt: yazi - 18 * s, doluluk: 0.96)
+            LinearGradient(stops: [.init(color: .clear, location: 0.45),
+                                   .init(color: .black.opacity(0.75), location: 0.78),
+                                   .init(color: .black, location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+
+            VStack(alignment: .leading, spacing: 8 * s) {
+                Text("\(firma.buyuk ? "Zincir" : "Yerel") · \(bilgi.sube.ilce)".uppercased(with: Locale(identifier: "tr")))
+                    .font(.system(size: 12 * s, weight: .heavy))
+                    .tracking(1.6 * s)
+                    .foregroundStyle(firma.renkDegeri.isikli)
+                Text(firma.ad)
+                    .font(.system(size: 34 * s, weight: .black, design: .rounded))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .shadow(color: .black.opacity(0.7), radius: 10, y: 3)
+                ScrollView(.horizontal) {
+                    HStack(spacing: 6 * s) {
+                        FiyatEtiketi(yerinde: bilgi.yerinde, kucuk: s < 1)
+                        Cip(metin: "\(bilgi.ilanlar.count) araba", simge: "car.2.fill", s: s)
+                        if bilgi.yerinde {
+                            Cip(metin: "Buradasın", simge: "mappin.and.ellipse", s: s)
+                        } else if let m = bilgi.sube.mesafeM {
+                            Cip(metin: Bicim.km(m), simge: "location.fill", s: s)
+                        }
+                        if firma.turler.contains("pay") {
+                            Cip(metin: "Kazançtan pay", simge: "percent", s: s, renk: .orange)
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
             }
-            Spacer(minLength: 0)
+            .padding(.horizontal, 16 * s)
+            .padding(.bottom, 10 * s)
         }
+        .frame(width: genislik, height: boy)
+        .clipped()
+        .visualEffect { icerik, vekil in
+            let y = vekil.frame(in: .scrollView).minY
+            let buyu = y > 0 ? 1 + y / max(boy, 1) : 1
+            return icerik
+                .scaleEffect(CGSize(width: buyu, height: buyu), anchor: .bottom)
+                .offset(y: y > 0 ? 0 : -y * 0.45)
+        }
+    }
+}
+
+/// Küçük bilgi hapı.
+struct Cip: View {
+    let metin: String
+    let simge: String
+    let s: CGFloat
+    var renk: Color = .white
+
+    var body: some View {
+        Label(metin, systemImage: simge)
+            .font(.system(size: 11.5 * s, weight: .bold))
+            .foregroundStyle(renk)
+            .padding(.horizontal, 9 * s)
+            .padding(.vertical, 5 * s)
+            .background(Capsule().fill(.white.opacity(0.12)))
+            .overlay(Capsule().stroke(.white.opacity(0.14), lineWidth: 0.5))
     }
 }
 
@@ -204,99 +319,255 @@ struct FiyatEtiketi: View {
     var body: some View {
         Label(yerinde ? "Şube fiyatı" : "Uygulama fiyatı",
               systemImage: yerinde ? "storefront.fill" : "iphone")
-            .font(.system(size: kucuk ? 10 : 12, weight: .bold))
+            .font(.system(size: kucuk ? 9.5 : 11.5, weight: .heavy))
             .foregroundStyle(yerinde ? Color.black : Color.white)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.horizontal, kucuk ? 7 : 9)
+            .padding(.vertical, kucuk ? 4 : 5)
             .background(Capsule().fill(yerinde ? Renkler.ana : Color.blue))
     }
 }
 
-struct IlanSatiri: View {
-    let ilan: Ilan
-    var kucuk = false
+/// Bir sınıfın arabaları: yana kayan büyük vitrin kartları.
+struct VitrinRafi: View {
+    let grup: IlanGrubu
+    let bilgi: SubeIlanlari
+    @ObservedObject var oyun: OyunDeposu
+    let kucuk: Bool
+    let s: CGFloat
+    let kiralandi: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
-            AracSimgesi(model: ilan.model, boy: kucuk ? 38 : 46, renk: ilan.renk)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(ilan.model.ad)
-                    .font(.system(size: kucuk ? 14 : 16, weight: .bold, design: .rounded))
-                    .lineLimit(1)
-                Text("\(String(ilan.yil)) · \(Bicim.kmSayisi(ilan.km)) · \(ilan.model.yakitAdi)")
-                    .font(.system(size: kucuk ? 10.5 : 12))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+        VStack(alignment: .leading, spacing: 10 * s) {
+            HStack(alignment: .firstTextBaseline, spacing: 8 * s) {
+                Text(grup.ad)
+                    .font(.system(size: 20 * s, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                Text("\(grup.ilanlar.count)")
+                    .font(.system(size: 14 * s, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.45))
             }
-            Spacer(minLength: 4)
-            VStack(alignment: .trailing, spacing: 2) {
-                if ilan.tur == "pay" {
-                    Text(verbatim: "%\(Int((ilan.payOrani * 100).rounded()))")
-                        .font(.system(size: kucuk ? 15 : 18, weight: .heavy, design: .rounded))
-                        .foregroundStyle(.orange)
-                    Text("kazançtan")
-                        .font(.system(size: kucuk ? 9.5 : 11)).foregroundStyle(.secondary)
-                } else {
-                    Text(Bicim.para(ilan.gunlukKurus))
-                        .font(.system(size: kucuk ? 14 : 17, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Renkler.para)
-                    Text("günlük")
-                        .font(.system(size: kucuk ? 9.5 : 11)).foregroundStyle(.secondary)
+            .padding(.horizontal, 16 * s)
+
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 12 * s) {
+                    ForEach(grup.ilanlar) { ilan in
+                        NavigationLink {
+                            KiralamaFormu(bilgi: bilgi, ilan: ilan, oyun: oyun, kucuk: kucuk, kiralandi: kiralandi)
+                        } label: {
+                            IlanKarti(ilan: ilan, firma: bilgi.sube.firma, s: s)
+                        }
+                        .buttonStyle(BasmaStili())
+                        .scrollTransition(.interactive) { icerik, evre in
+                            icerik
+                                .scaleEffect(CGSize(width: evre.isIdentity ? 1 : 0.9, height: evre.isIdentity ? 1 : 0.9))
+                                .opacity(evre.isIdentity ? 1 : 0.55)
+                        }
+                    }
                 }
+                .scrollTargetLayout()
             }
-            Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(.tertiary)
+            .contentMargins(.horizontal, 16 * s, for: .scrollContent)
+            .scrollTargetBehavior(.viewAligned)
+            .scrollIndicators(.hidden)
         }
-        .padding(kucuk ? 10 : 12)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.thinMaterial))
-        .contentShape(Rectangle())
     }
 }
 
-/// Sınıf rengiyle araba simgesi.
+/// Raftaki tek araba.
+struct IlanKarti: View {
+    let ilan: Ilan
+    let firma: FirmaOzeti
+    let s: CGFloat
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            AracVitrini(model: ilan.model, renk: ilan.renk, isik: firma.renkDegeri)
+                .frame(width: 232 * s, height: 128 * s)
+                .overlay(alignment: .topLeading) {
+                    if ilan.tur == "pay" {
+                        Cip(metin: "Kazançtan pay", simge: "percent", s: s * 0.9, renk: .orange)
+                            .padding(8 * s)
+                    }
+                }
+            VStack(alignment: .leading, spacing: 3 * s) {
+                Text(ilan.model.ad)
+                    .font(.system(size: 16 * s, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                Text("\(String(ilan.yil)) · \(Bicim.kmSayisi(ilan.km)) · \(ilan.renkAdi)")
+                    .font(.system(size: 11.5 * s, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.55))
+                    .lineLimit(1)
+                HStack(alignment: .firstTextBaseline) {
+                    FiyatYazisi(ilan: ilan, s: s)
+                    Spacer(minLength: 4)
+                    Label(ilan.model.yakitAdi, systemImage: ilan.model.yakit == "elektrik" ? "bolt.fill" : "fuelpump.fill")
+                        .font(.system(size: 10.5 * s, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.5))
+                        .lineLimit(1)
+                }
+                .padding(.top, 3 * s)
+            }
+            .padding(.horizontal, 12 * s)
+            .padding(.vertical, 11 * s)
+        }
+        .frame(width: 232 * s)
+        .background(Color(white: 0.09))
+        .clipShape(RoundedRectangle(cornerRadius: 20 * s, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20 * s, style: .continuous)
+            .stroke(LinearGradient(colors: [firma.renkDegeri.opacity(0.55), .white.opacity(0.06)],
+                                   startPoint: .top, endPoint: .bottom), lineWidth: 1))
+        .shadow(color: .black.opacity(0.5), radius: 12, y: 6)
+    }
+}
+
+/// Günlük fiyat ya da kazançtan pay oranı.
+struct FiyatYazisi: View {
+    let ilan: Ilan
+    let s: CGFloat
+
+    var body: some View {
+        if ilan.tur == "pay" {
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(verbatim: "%\(Int((ilan.payOrani * 100).rounded()))")
+                    .font(.system(size: 18 * s, weight: .black, design: .rounded))
+                    .foregroundStyle(.orange)
+                Text("kazançtan")
+                    .font(.system(size: 10.5 * s, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.5))
+            }
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(Bicim.para(ilan.gunlukKurus))
+                    .font(.system(size: 18 * s, weight: .black, design: .rounded))
+                    .foregroundStyle(Renkler.para)
+                Text("/gün")
+                    .font(.system(size: 10.5 * s, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.5))
+            }
+        }
+    }
+}
+
+/// Şubenin vitrindeki arabası: tam genişlik, büyük.
+struct OneCikanKart: View {
+    let ilan: Ilan
+    let firma: FirmaOzeti
+    let s: CGFloat
+
+    var body: some View {
+        ZStack(alignment: .bottomLeading) {
+            AracVitrini(model: ilan.model, renk: ilan.renk, isik: firma.renkDegeri, doluluk: 0.74)
+            LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .center, endPoint: .bottom)
+            HStack(alignment: .bottom) {
+                VStack(alignment: .leading, spacing: 4 * s) {
+                    Label("Vitrin", systemImage: "sparkles")
+                        .font(.system(size: 11 * s, weight: .heavy))
+                        .tracking(1 * s)
+                        .foregroundStyle(firma.renkDegeri.isikli)
+                    Text(ilan.model.ad)
+                        .font(.system(size: 24 * s, weight: .black, design: .rounded))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text("\(String(ilan.yil)) · \(Bicim.kmSayisi(ilan.km)) · \(ilan.model.sinifAdi)")
+                        .font(.system(size: 12 * s, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.6))
+                }
+                Spacer(minLength: 8)
+                FiyatYazisi(ilan: ilan, s: s * 1.1)
+            }
+            .padding(14 * s)
+        }
+        .frame(height: 210 * s)
+        .clipShape(RoundedRectangle(cornerRadius: 24 * s, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 24 * s, style: .continuous)
+            .stroke(LinearGradient(colors: [firma.renkDegeri.opacity(0.7), .white.opacity(0.05)],
+                                   startPoint: .top, endPoint: .bottom), lineWidth: 1))
+        .shadow(color: firma.renkDegeri.opacity(0.3), radius: 22, y: 10)
+    }
+}
+
+// MARK: - Araba vitrini
+
+/// Koyu showroom: üstten spot ışığı, zeminde gölge, arabanın üstünden geçen parıltı.
+/// Görseli olmayan modelde çizilmiş simge.
+struct AracVitrini: View {
+    let model: ModelOzeti
+    var renk: String? = nil
+    var isik: Color = .white
+    var doluluk: CGFloat = 0.8  // arabanın genişliğe oranı
+    var parilti = true
+    @State private var kay = false
+
+    var body: some View {
+        GeometryReader { g in
+            let en = g.size.width
+            let boy = g.size.height
+            ZStack {
+                LinearGradient(colors: [Color(white: 0.17), Color(white: 0.04)], startPoint: .top, endPoint: .bottom)
+                RadialGradient(colors: [isik.opacity(0.45), isik.opacity(0.10), .clear],
+                               center: .init(x: 0.5, y: 0.55), startRadius: 0, endRadius: max(en, boy) * 0.62)
+                RadialGradient(colors: [.white.opacity(0.22), .clear],
+                               center: .init(x: 0.5, y: 0.5), startRadius: 0, endRadius: min(en, boy) * 0.7)
+                araba(en: en, boy: boy)
+                if parilti {
+                    LinearGradient(colors: [.clear, .white.opacity(0.16), .clear], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: en * 0.3, height: boy * 2)
+                        .rotationEffect(.degrees(18))
+                        .offset(x: kay ? en * 1.1 : -en * 1.1)
+                        .blendMode(.plusLighter)
+                        .allowsHitTesting(false)
+                }
+            }
+            .frame(width: en, height: boy)
+        }
+        .clipped()
+        .onAppear {
+            guard parilti else { return }
+            withAnimation(.easeInOut(duration: 2.6).delay(Double.random(in: 0...1.2))
+                .repeatForever(autoreverses: false)) { kay = true }
+        }
+    }
+
+    @ViewBuilder
+    private func araba(en: CGFloat, boy: CGFloat) -> some View {
+        if let ad = AracGorseli.ad(modelId: model.id, renk: renk) {
+            // Görselin burnu yukarı; yan yatırılır. Yan yatınca boy ≈ uzunluğun yarısı.
+            let uzun = min(en * doluluk, boy * 0.86 / 0.5)
+            ZStack {
+                Capsule()
+                    .fill(.black.opacity(0.75))
+                    .frame(width: uzun * 0.98, height: uzun * 0.44)
+                    .blur(radius: uzun * 0.05)
+                    .offset(y: uzun * 0.04)
+                Image(ad)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: uzun * 0.5, height: uzun)
+                    .rotationEffect(.degrees(90))
+                    .shadow(color: .black.opacity(0.5), radius: uzun * 0.02, y: uzun * 0.012)
+            }
+        } else {
+            Image(systemName: model.yakit == "elektrik" ? "bolt.car.fill" : "car.side.fill")
+                .font(.system(size: min(boy * 0.5, en * 0.32), weight: .semibold))
+                .foregroundStyle(LinearGradient(colors: [.white, Color(white: 0.55)], startPoint: .top, endPoint: .bottom))
+                .shadow(color: .black.opacity(0.6), radius: 10, y: 6)
+        }
+    }
+}
+
+/// Küçük kare araba simgesi (listeler için).
 struct AracSimgesi: View {
     let model: ModelOzeti
     let boy: CGFloat
     var renk: String? = nil
 
-    private var sinifRengi: Color {
-        switch model.sinif {
-        case "luks": Color(red: 0.12, green: 0.12, blue: 0.16)
-        case "orta": Color(red: 0.20, green: 0.45, blue: 0.85)
-        default: Color(red: 0.45, green: 0.50, blue: 0.56)
-        }
-    }
-
     var body: some View {
-        if let ad = AracGorseli.ad(modelId: model.id, renk: renk) {
-            // Modelin üstten görseli, yan yatırılmış.
-            ZStack {
-                RoundedRectangle(cornerRadius: boy * 0.28, style: .continuous)
-                    .fill(LinearGradient(colors: [Color(white: 0.93), Color(white: 0.82)],
-                                         startPoint: .top, endPoint: .bottom))
-                Image(ad)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: boy * 0.44, height: boy * 0.9)
-                    .rotationEffect(.degrees(90))
-                    .shadow(color: .black.opacity(0.25), radius: boy * 0.03, y: boy * 0.02)
-            }
+        AracVitrini(model: model, renk: renk, parilti: false)
             .frame(width: boy, height: boy)
-        } else {
-            cizim
-        }
-    }
-
-    private var cizim: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: boy * 0.28, style: .continuous)
-                .fill(LinearGradient(colors: [sinifRengi.opacity(0.85), sinifRengi], startPoint: .top, endPoint: .bottom))
-            Image(systemName: model.yakit == "elektrik" ? "bolt.car.fill" : "car.side.fill")
-                .font(.system(size: boy * 0.42, weight: .semibold))
-                .foregroundStyle(model.sinif == "luks" ? Renkler.ana : .white)
-        }
-        .frame(width: boy, height: boy)
+            .clipShape(RoundedRectangle(cornerRadius: boy * 0.26, style: .continuous))
     }
 }
 
@@ -311,71 +582,129 @@ struct KiralamaFormu: View {
     @State private var gun = 1
     @State private var onay = 0
 
+    private var s: CGFloat { kucuk ? 0.8 : 1 }
+
     var body: some View {
         let toplam = bilgi.toplam(ilan, gun: gun)
         let para = oyun.durum?.paraKurus ?? 0
         let yeter = toplam <= para
         let degisim = oyun.durum?.kiralama != nil
+        let firma = bilgi.sube.firma
 
-        ScrollView {
-            VStack(spacing: 16) {
-                VStack(spacing: 10) {
-                    AracSimgesi(model: ilan.model, boy: kucuk ? 64 : 84, renk: ilan.renk)
-                    Text(ilan.model.ad)
-                        .font(.system(size: kucuk ? 19 : 24, weight: .heavy, design: .rounded))
-                    Text("\(String(ilan.yil)) · \(Bicim.kmSayisi(ilan.km))")
-                        .font(kucuk ? .caption : .subheadline)
-                        .foregroundStyle(.secondary)
-                    FiyatEtiketi(yerinde: bilgi.yerinde, kucuk: kucuk)
-                }
-                .frame(maxWidth: .infinity)
-
-                OzellikIzgarasi(model: ilan.model, kucuk: kucuk)
-
-                if ilan.tur == "sabit" {
-                    GunSecici(gun: $gun, enCok: bilgi.enCokGun, indirim: bilgi.indirim(gun), kucuk: kucuk)
-                    HStack {
-                        Text("Toplam").foregroundStyle(.secondary)
-                        Spacer()
-                        Text(Bicim.para(toplam))
-                            .font(.system(size: kucuk ? 20 : 24, weight: .heavy, design: .rounded))
-                            .foregroundStyle(yeter ? Renkler.para : Renkler.varis)
-                            .contentTransition(.numericText())
-                    }
-                    .animation(.snappy, value: toplam)
-                } else {
-                    GunSecici(gun: $gun, enCok: bilgi.enCokGun, indirim: 0, kucuk: kucuk)
-                    HStack {
-                        Text(verbatim: "Firma payı").foregroundStyle(.secondary)
-                        Spacer()
-                        Text(verbatim: "%\(Int((ilan.payOrani * 100).rounded())) · peşin yok")
-                            .font(.system(size: kucuk ? 15 : 18, weight: .heavy, design: .rounded))
-                            .foregroundStyle(.orange)
-                    }
-                }
-
-                if degisim {
-                    Text("Mevcut kiralama biter, kalan gün iade edilmez")
-                        .font(kucuk ? .caption2 : .caption)
-                        .foregroundStyle(.orange)
-                }
-
-                AnaTus(baslik: yeter ? "Kirala" : "Paran yetmiyor", acik: yeter && !oyun.isleniyor) {
-                    Task {
-                        if await oyun.kirala(subeId: bilgi.sube.id, ilanNo: ilan.no, gun: gun, yerinde: bilgi.yerinde) {
-                            onay += 1
-                            kiralandi()
+        GeometryReader { geo in
+            ScrollView {
+                VStack(spacing: 0) {
+                    // Afiş: araba tam genişlik
+                    ZStack(alignment: .bottomLeading) {
+                        AracVitrini(model: ilan.model, renk: ilan.renk, isik: firma.renkDegeri, doluluk: 0.84)
+                            .padding(.top, 40 * s)
+                            .background(Color(white: 0.04))
+                        LinearGradient(stops: [.init(color: .clear, location: 0.5),
+                                               .init(color: .black, location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                        VStack(alignment: .leading, spacing: 6 * s) {
+                            Text("\(ilan.model.sinifAdi) · \(firma.ad)".uppercased(with: Locale(identifier: "tr")))
+                                .font(.system(size: 11.5 * s, weight: .heavy))
+                                .tracking(1.4 * s)
+                                .foregroundStyle(firma.renkDegeri.isikli)
+                                .lineLimit(1)
+                            Text(ilan.model.ad)
+                                .font(.system(size: 32 * s, weight: .black, design: .rounded))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                            HStack(spacing: 6 * s) {
+                                Cip(metin: String(ilan.yil), simge: "calendar", s: s)
+                                Cip(metin: Bicim.kmSayisi(ilan.km), simge: "road.lanes", s: s)
+                                Cip(metin: ilan.renkAdi, simge: "paintpalette.fill", s: s)
+                                FiyatEtiketi(yerinde: bilgi.yerinde, kucuk: kucuk)
+                            }
                         }
+                        .padding(.horizontal, 16 * s)
+                        .padding(.bottom, 6 * s)
                     }
+                    .frame(width: geo.size.width, height: geo.size.width * 0.78)
+                    .clipped()
+                    .visualEffect { icerik, vekil in
+                        let y = vekil.frame(in: .scrollView).minY
+                        let buyu = y > 0 ? 1 + y / 400 : 1
+                        return icerik
+                            .scaleEffect(CGSize(width: buyu, height: buyu), anchor: .bottom)
+                            .offset(y: y > 0 ? 0 : -y * 0.4)
+                    }
+
+                    VStack(spacing: 16 * s) {
+                        OzellikIzgarasi(model: ilan.model, kucuk: kucuk)
+
+                        if ilan.tur == "sabit" {
+                            GunSecici(gun: $gun, enCok: bilgi.enCokGun, indirim: bilgi.indirim(gun), kucuk: kucuk)
+                            HStack(alignment: .firstTextBaseline) {
+                                Text("Toplam").foregroundStyle(.secondary)
+                                Spacer()
+                                Text(Bicim.para(toplam))
+                                    .font(.system(size: 28 * s, weight: .black, design: .rounded))
+                                    .foregroundStyle(yeter ? Renkler.para : Renkler.varis)
+                                    .contentTransition(.numericText())
+                            }
+                            .animation(.snappy, value: toplam)
+                        } else {
+                            GunSecici(gun: $gun, enCok: bilgi.enCokGun, indirim: 0, kucuk: kucuk)
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(verbatim: "Firma payı").foregroundStyle(.secondary)
+                                Spacer()
+                                Text(verbatim: "%\(Int((ilan.payOrani * 100).rounded())) · peşin yok")
+                                    .font(.system(size: 20 * s, weight: .black, design: .rounded))
+                                    .foregroundStyle(.orange)
+                            }
+                        }
+
+                        if degisim {
+                            Text("Mevcut kiralama biter, kalan gün iade edilmez")
+                                .font(kucuk ? .caption2 : .caption)
+                                .foregroundStyle(.orange)
+                        }
+
+                        AnaTus(baslik: yeter ? "Kirala" : "Paran yetmiyor", acik: yeter && !oyun.isleniyor) {
+                            Task {
+                                if await oyun.kirala(subeId: bilgi.sube.id, ilanNo: ilan.no, gun: gun, yerinde: bilgi.yerinde) {
+                                    onay += 1
+                                    kiralandi()
+                                }
+                            }
+                        }
+                        .sensoryFeedback(.success, trigger: onay)
+                    }
+                    .padding(16 * s)
+                    .padding(.bottom, 20 * s)
                 }
-                .sensoryFeedback(.success, trigger: onay)
             }
-            .padding(kucuk ? 12 : 18)
+            .scrollIndicators(.hidden)
+            .ignoresSafeArea(edges: .top)
+            .background(Color.black)
         }
-        .navigationTitle(ilan.model.ad)
+        .background(Color.black)
+        .toolbarBackground(.hidden, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
+
+extension Ilan {
+    var renkAdi: String {
+        ["beyaz": "Beyaz", "gri": "Gri", "siyah": "Siyah", "gumus": "Gümüş",
+         "lacivert": "Lacivert", "kirmizi": "Kırmızı"][renk ?? "beyaz"] ?? "Beyaz"
+    }
+}
+
+extension Color {
+    /// Koyu zeminde okunur olsun diye firmanın renginin açılmış hali.
+    var isikli: Color {
+        let u = UIColor(self)
+        var h: CGFloat = 0, d: CGFloat = 0, p: CGFloat = 0, a: CGFloat = 0
+        guard u.getHue(&h, saturation: &d, brightness: &p, alpha: &a) else { return self }
+        return Color(hue: h, saturation: min(d, 0.75), brightness: max(p, 0.92))
+    }
+}
+
 
 struct OzellikIzgarasi: View {
     let model: ModelOzeti
@@ -469,35 +798,34 @@ struct YuvarlakTus: ButtonStyle {
     }
 }
 
-// MARK: - Dükkân cephesi
+// MARK: - Dükkân
 
 /// Rent a car dükkânı: zincir firmalar modern cam cephe, yereller eski dükkân (Gemini görselleri).
-/// Tabeladaki firma adı kodla, firmanın rengiyle yazılır.
-struct RentacarCephesi: View {
+/// Tabeladaki firma adı kodla, firmanın rengiyle, ışıklı yazılır. Verilen genişlikte çizilir.
+struct DukkanGorseli: View {
     let firma: FirmaOzeti?
-    let boy: CGFloat
+    let genislik: CGFloat
 
     /// Görselin en-boy oranı ve tabelanın görsel içindeki yeri (oran: x, y, genişlik, yükseklik).
-    private struct Olcu {
+    struct Olcu {
         let ad: String
         let oran: CGFloat
         let tabela: CGRect
-        let zemin: Color
     }
 
-    private static let buyuk = Olcu(ad: "rentacar-buyuk", oran: 2188.0 / 1014.0,
-                                    tabela: CGRect(x: 0.3144, y: 0.0957, width: 0.3716, height: 0.1943),
-                                    zemin: Color(red: 254 / 255, green: 254 / 255, blue: 254 / 255))
-    private static let kucuk = Olcu(ad: "rentacar-kucuk", oran: 1613.0 / 1430.0,
-                                    tabela: CGRect(x: 0.2244, y: 0.1846, width: 0.5542, height: 0.1077),
-                                    zemin: Color(red: 245 / 255, green: 241 / 255, blue: 229 / 255))
+    static let buyuk = Olcu(ad: "rentacar-buyuk", oran: 2188.0 / 1014.0,
+                            tabela: CGRect(x: 0.3144, y: 0.0957, width: 0.3716, height: 0.1943))
+    static let kucuk = Olcu(ad: "rentacar-kucuk", oran: 1613.0 / 1430.0,
+                            tabela: CGRect(x: 0.2244, y: 0.1846, width: 0.5542, height: 0.1077))
+
+    static func olcu(_ firma: FirmaOzeti?) -> Olcu { (firma?.buyuk ?? true) ? buyuk : kucuk }
 
     var body: some View {
-        let o = (firma?.buyuk ?? true) ? Self.buyuk : Self.kucuk
-        // Kare alana sığdır.
-        let g = o.oran >= 1 ? boy : boy * o.oran
-        let y = o.oran >= 1 ? boy / o.oran : boy
+        let o = Self.olcu(firma)
+        let g = genislik
+        let y = g / o.oran
         let t = o.tabela
+        let renk = firma?.renkDegeri ?? Color(OyunKatmanlari.rentacarRengi)
 
         ZStack(alignment: .topLeading) {
             Image(o.ad)
@@ -507,15 +835,83 @@ struct RentacarCephesi: View {
 
             Text(firma?.ad ?? "Rent a Car")
                 .font(.system(size: y * t.height * 0.55, weight: .black, design: .rounded))
-                .foregroundStyle(firma?.renkDegeri ?? Color(OyunKatmanlari.rentacarRengi))
+                .foregroundStyle(renk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.3)
+                .shadow(color: renk.opacity(0.55), radius: y * t.height * 0.12)
                 .padding(.horizontal, g * t.width * 0.06)
                 .frame(width: g * t.width, height: y * t.height)
                 .offset(x: g * t.minX, y: y * t.minY)
         }
         .frame(width: g, height: y)
-        .frame(width: boy, height: boy)
+    }
+}
+
+/// Küçük kare dükkân simgesi (panellerde).
+struct RentacarCephesi: View {
+    let firma: FirmaOzeti?
+    let boy: CGFloat
+
+    var body: some View {
+        let o = DukkanGorseli.olcu(firma)
+        DukkanGorseli(firma: firma, genislik: o.oran >= 1 ? boy : boy * o.oran)
+            .frame(width: boy, height: boy)
+    }
+}
+
+/// Dükkân sahnesi: koyu zemin, firmanın rengiyle yanan ışık, kaldırımda gölge, ortada dükkân.
+/// Verilen çerçeveyi doldurur; üst/alt boşluk yazılara yer bırakır.
+struct DukkanSahnesi: View {
+    let firma: FirmaOzeti?
+    var ust: CGFloat = 0
+    var alt: CGFloat = 0
+    var doluluk: CGFloat = 0.92
+    @State private var gir = false
+    @State private var nefes = false
+
+    var body: some View {
+        GeometryReader { g in
+            let o = DukkanGorseli.olcu(firma)
+            let alanY = max(1, g.size.height - ust - alt)
+            let w = min(g.size.width * doluluk, alanY * o.oran)
+            let h = w / o.oran
+            let renk = firma?.renkDegeri ?? Color(OyunKatmanlari.rentacarRengi)
+            let merkezY = ust + alanY - h / 2
+
+            ZStack {
+                Color.black
+                RadialGradient(colors: [renk.opacity(0.85), renk.opacity(0.22), .clear],
+                               center: .init(x: 0.5, y: merkezY / max(g.size.height, 1)),
+                               startRadius: 0, endRadius: max(g.size.width, g.size.height) * 0.7)
+                    .scaleEffect(nefes ? 1.1 : 0.94)
+                    .opacity(nefes ? 1 : 0.8)
+                // Işık huzmeleri
+                ForEach(0..<3, id: \.self) { i in
+                    LinearGradient(colors: [.white.opacity(0.10), .clear], startPoint: .top, endPoint: .bottom)
+                        .frame(width: w * 0.16, height: g.size.height * 1.3)
+                        .rotationEffect(.degrees(Double(i - 1) * 16 + (nefes ? 3 : -3)))
+                        .position(x: g.size.width / 2 + CGFloat(i - 1) * w * 0.32, y: 0)
+                        .blendMode(.plusLighter)
+                }
+                // Kaldırım gölgesi
+                Ellipse()
+                    .fill(.black.opacity(0.8))
+                    .frame(width: w * 1.04, height: h * 0.14)
+                    .blur(radius: h * 0.05)
+                    .position(x: g.size.width / 2, y: merkezY + h * 0.48)
+                DukkanGorseli(firma: firma, genislik: w)
+                    .shadow(color: renk.opacity(0.4), radius: h * 0.12)
+                    .scaleEffect(gir ? 1 : 1.07)
+                    .opacity(gir ? 1 : 0)
+                    .position(x: g.size.width / 2, y: merkezY)
+            }
+            .frame(width: g.size.width, height: g.size.height)
+        }
+        .clipped()
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.8)) { gir = true }
+            withAnimation(.easeInOut(duration: 4).repeatForever(autoreverses: true)) { nefes = true }
+        }
     }
 }
 
@@ -620,17 +1016,17 @@ struct KiralamaUygulamasi: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12 * k) {
+                VStack(alignment: .leading, spacing: 14 * k) {
                     if let kiralama = oyun.durum?.kiralama {
                         AktifKiralamaKarti(kiralama: kiralama, oyun: oyun, k: k)
                     } else {
                         Label("Araban yok", systemImage: "car.fill")
-                            .font(.system(size: 13 * k, weight: .semibold))
+                            .font(.system(size: 14 * k, weight: .semibold))
                             .foregroundStyle(.secondary)
                     }
 
                     Text("Yakındaki şubeler")
-                        .font(.system(size: 18 * k, weight: .heavy, design: .rounded))
+                        .font(.system(size: 20 * k, weight: .heavy, design: .rounded))
                         .padding(.top, 6 * k)
 
                     if let subeler {
@@ -641,20 +1037,24 @@ struct KiralamaUygulamasi: View {
                                 kapat()
                             }
                             .transition(.move(edge: .bottom).combined(with: .opacity))
-                            .animation(.spring(response: 0.5, dampingFraction: 0.8).delay(Double(i) * 0.03),
+                            .animation(.spring(response: 0.5, dampingFraction: 0.8).delay(Double(i) * 0.04),
                                        value: subeler.count)
                         }
                     } else if let hata {
                         Text(hata).font(.system(size: 13 * k)).foregroundStyle(.secondary)
                     } else {
-                        ProgressView().frame(maxWidth: .infinity).padding(.top, 30 * k)
+                        ProgressView().tint(.white).frame(maxWidth: .infinity).padding(.top, 30 * k)
                     }
                 }
                 .padding(12 * k)
             }
+            .scrollIndicators(.hidden)
+            .background(Color.black)
             .navigationTitle("Kiralama")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Color.black, for: .navigationBar)
         }
+        .environment(\.colorScheme, .dark)
         .task {
             do {
                 let liste = try await Sunucu.subeler()
@@ -666,6 +1066,7 @@ struct KiralamaUygulamasi: View {
     }
 }
 
+/// Şube: dükkân afişli büyük kart.
 struct SubeSatiri: View {
     let sube: SubeOzeti
     @ObservedObject var oyun: OyunDeposu
@@ -674,49 +1075,57 @@ struct SubeSatiri: View {
     let kiralandi: () -> Void
 
     var body: some View {
-        HStack(spacing: 10 * k) {
-            NavigationLink {
-                SubeIlanEkrani(subeId: sube.id, oyun: oyun, kucuk: true, kiralandi: kiralandi)
-            } label: {
-                HStack(spacing: 10 * k) {
-                    RentacarCephesi(firma: sube.firma, boy: 42 * k)
+        NavigationLink {
+            SubeIlanEkrani(subeId: sube.id, oyun: oyun, kucuk: true, kiralandi: kiralandi)
+        } label: {
+            ZStack(alignment: .bottomLeading) {
+                DukkanSahnesi(firma: sube.firma, ust: 8 * k, alt: 34 * k)
+                LinearGradient(colors: [.clear, .black.opacity(0.9)], startPoint: .center, endPoint: .bottom)
+                HStack(alignment: .bottom) {
                     VStack(alignment: .leading, spacing: 2 * k) {
                         Text(sube.firma.ad)
-                            .font(.system(size: 14 * k, weight: .bold, design: .rounded))
-                            .foregroundStyle(.primary)
+                            .font(.system(size: 16 * k, weight: .black, design: .rounded))
+                            .foregroundStyle(.white)
                             .lineLimit(1)
-                        Text("\(sube.ilce) · \(Bicim.km(sube.mesafeM ?? 0))")
-                            .font(.system(size: 11 * k))
-                            .foregroundStyle(.secondary)
-                        if sube.firma.turler.contains("pay") {
-                            Text("Kazançtan pay")
-                                .font(.system(size: 9.5 * k, weight: .bold))
-                                .foregroundStyle(.orange)
-                        }
+                        Text("\(sube.ilce) · \(sube.firma.buyuk ? "Zincir" : "Yerel") · \(Bicim.km(sube.mesafeM ?? 0))")
+                            .font(.system(size: 11 * k, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.65))
+                            .lineLimit(1)
                     }
-                    Spacer(minLength: 0)
+                    Spacer(minLength: 4)
+                    if sube.firma.turler.contains("pay") {
+                        Cip(metin: "Kazançtan pay", simge: "percent", s: k * 0.85, renk: .orange)
+                    }
                 }
-                .contentShape(Rectangle())
+                .padding(10 * k)
             }
-            .buttonStyle(BasmaStili())
-
+            .frame(height: 150 * k)
+            .clipShape(RoundedRectangle(cornerRadius: 18 * k, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18 * k, style: .continuous)
+                .stroke(LinearGradient(colors: [sube.firma.renkDegeri.opacity(0.6), .white.opacity(0.05)],
+                                       startPoint: .top, endPoint: .bottom), lineWidth: 1))
+            .shadow(color: sube.firma.renkDegeri.opacity(0.25), radius: 12, y: 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(BasmaStili())
+        .overlay(alignment: .topTrailing) {
             if (sube.mesafeM ?? 0) > 80, oyun.durum?.kiralama != nil, oyun.durum?.gidis == nil {
                 Button(action: git) {
                     Image(systemName: "arrow.triangle.turn.up.right.diamond.fill")
-                        .font(.system(size: 16 * k, weight: .bold))
+                        .font(.system(size: 15 * k, weight: .bold))
                         .foregroundStyle(.white)
-                        .frame(width: 36 * k, height: 36 * k)
+                        .frame(width: 34 * k, height: 34 * k)
                         .background(Circle().fill(Color(OyunKatmanlari.rentacarRengi)))
+                        .shadow(color: .black.opacity(0.4), radius: 6, y: 3)
                 }
                 .buttonStyle(BasmaStili())
+                .padding(8 * k)
             }
         }
-        .padding(10 * k)
-        .background(RoundedRectangle(cornerRadius: 16 * k, style: .continuous).fill(.thinMaterial))
     }
 }
 
-/// Aktif kiralama: araba, kalan süre, uzatma.
+/// Aktif kiralama: araba vitrinde, kalan süre, uzatma.
 struct AktifKiralamaKarti: View {
     let kiralama: Kiralama
     @ObservedObject var oyun: OyunDeposu
@@ -725,73 +1134,88 @@ struct AktifKiralamaKarti: View {
     @State private var uzatAcik = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10 * k) {
-            HStack(spacing: 10 * k) {
-                AracSimgesi(model: kiralama.model, boy: 44 * k, renk: kiralama.renk)
+        let firma = kiralama.sube.firma
+        VStack(alignment: .leading, spacing: 0) {
+            ZStack(alignment: .bottomLeading) {
+                AracVitrini(model: kiralama.model, renk: kiralama.renk, isik: firma.renkDegeri, doluluk: 0.7)
+                LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .center, endPoint: .bottom)
                 VStack(alignment: .leading, spacing: 2 * k) {
+                    Text("Arabam".uppercased(with: Locale(identifier: "tr")))
+                        .font(.system(size: 10 * k, weight: .heavy))
+                        .tracking(1.2 * k)
+                        .foregroundStyle(firma.renkDegeri.isikli)
                     Text("\(kiralama.model.ad) · \(String(kiralama.yil))")
-                        .font(.system(size: 15 * k, weight: .bold, design: .rounded))
+                        .font(.system(size: 17 * k, weight: .black, design: .rounded))
+                        .foregroundStyle(.white)
                         .lineLimit(1)
-                    Text(kiralama.sube.firma.ad)
-                        .font(.system(size: 11 * k))
-                        .foregroundStyle(.secondary)
+                    Text(firma.ad)
+                        .font(.system(size: 11 * k, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.6))
                 }
-                Spacer(minLength: 0)
+                .padding(12 * k)
             }
-            TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                let an = ctx.date.addingTimeInterval(oyun.sunucuSimdi.timeIntervalSinceNow)
-                let kalan = oyun.gecenDakika(an, kiralama.bitis)
-                HStack {
-                    Image(systemName: "clock.fill")
-                    Text("\(Bicim.sure(kalan)) kaldı")
-                        .monospacedDigit()
-                        .contentTransition(.numericText())
-                    Spacer()
-                    if kiralama.payli {
-                        Text(verbatim: "Firma payı %\(Int((kiralama.payOrani * 100).rounded()))")
-                            .foregroundStyle(.orange)
-                    }
-                }
-                .font(.system(size: 12 * k, weight: .semibold))
-                .foregroundStyle(kalan < 120 ? Renkler.varis : .secondary)
-            }
+            .frame(height: 150 * k)
 
-            if uzatAcik {
-                let tutar = kiralama.uzatmaTutari(uzatGun)
-                let yeter = tutar <= (oyun.durum?.paraKurus ?? 0)
-                GunSecici(gun: $uzatGun, enCok: max(1, kiralama.enCokUzatma),
-                          indirim: kiralama.payli ? 0 : Indirim.oran(uzatGun, kiralama.indirimler), kucuk: true)
-                Button {
-                    Task {
-                        if await oyun.uzat(gun: uzatGun) {
-                            withAnimation(.spring) { uzatAcik = false }
+            VStack(alignment: .leading, spacing: 10 * k) {
+                TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                    let an = ctx.date.addingTimeInterval(oyun.sunucuSimdi.timeIntervalSinceNow)
+                    let kalan = oyun.gecenDakika(an, kiralama.bitis)
+                    HStack {
+                        Image(systemName: "clock.fill")
+                        Text("\(Bicim.sure(kalan)) kaldı")
+                            .monospacedDigit()
+                            .contentTransition(.numericText())
+                        Spacer()
+                        if kiralama.payli {
+                            Text(verbatim: "Firma payı %\(Int((kiralama.payOrani * 100).rounded()))")
+                                .foregroundStyle(.orange)
                         }
                     }
-                } label: {
-                    Text(kiralama.payli ? "\(uzatGun) gün uzat" : "\(uzatGun) gün uzat · \(Bicim.para(tutar))")
-                        .font(.system(size: 14 * k, weight: .heavy, design: .rounded))
-                        .foregroundStyle(.black)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 40 * k)
-                        .background(Capsule().fill(Renkler.ana))
+                    .font(.system(size: 12.5 * k, weight: .semibold))
+                    .foregroundStyle(kalan < 120 ? Renkler.varis : .secondary)
                 }
-                .buttonStyle(BasmaStili())
-                .disabled(!yeter || oyun.isleniyor || kiralama.enCokUzatma < 1)
-                .opacity(yeter ? 1 : 0.5)
-            } else if kiralama.enCokUzatma > 0 {
-                Button {
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { uzatAcik = true }
-                } label: {
-                    Label("Uzat", systemImage: "calendar.badge.plus")
-                        .font(.system(size: 13 * k, weight: .bold))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 34 * k)
-                        .background(Capsule().fill(.thinMaterial))
+
+                if uzatAcik {
+                    let tutar = kiralama.uzatmaTutari(uzatGun)
+                    let yeter = tutar <= (oyun.durum?.paraKurus ?? 0)
+                    GunSecici(gun: $uzatGun, enCok: max(1, kiralama.enCokUzatma),
+                              indirim: kiralama.payli ? 0 : Indirim.oran(uzatGun, kiralama.indirimler), kucuk: true)
+                    Button {
+                        Task {
+                            if await oyun.uzat(gun: uzatGun) {
+                                withAnimation(.spring) { uzatAcik = false }
+                            }
+                        }
+                    } label: {
+                        Text(kiralama.payli ? "\(uzatGun) gün uzat" : "\(uzatGun) gün uzat · \(Bicim.para(tutar))")
+                            .font(.system(size: 14 * k, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.black)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 40 * k)
+                            .background(Capsule().fill(Renkler.ana))
+                    }
+                    .buttonStyle(BasmaStili())
+                    .disabled(!yeter || oyun.isleniyor || kiralama.enCokUzatma < 1)
+                    .opacity(yeter ? 1 : 0.5)
+                } else if kiralama.enCokUzatma > 0 {
+                    Button {
+                        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { uzatAcik = true }
+                    } label: {
+                        Label("Uzat", systemImage: "calendar.badge.plus")
+                            .font(.system(size: 13 * k, weight: .bold))
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 36 * k)
+                            .background(Capsule().fill(.white.opacity(0.12)))
+                    }
+                    .buttonStyle(BasmaStili())
                 }
-                .buttonStyle(BasmaStili())
             }
+            .padding(12 * k)
         }
-        .padding(12 * k)
-        .background(RoundedRectangle(cornerRadius: 18 * k, style: .continuous).fill(.thinMaterial))
+        .background(Color(white: 0.09))
+        .clipShape(RoundedRectangle(cornerRadius: 20 * k, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20 * k, style: .continuous)
+            .stroke(LinearGradient(colors: [firma.renkDegeri.opacity(0.6), .white.opacity(0.05)],
+                                   startPoint: .top, endPoint: .bottom), lineWidth: 1))
     }
 }

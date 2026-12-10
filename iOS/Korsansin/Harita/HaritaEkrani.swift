@@ -69,9 +69,10 @@ struct HaritaEkrani: View {
         }
         .sheet(item: $durum.subeSayfasi) { secim in
             SubeSayfasi(subeId: secim.id, oyun: oyun, harita: durum)
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(34)
+                .presentationBackground(.black)
         }
         .onChange(of: oyun.varilanSube) { _, sube in
             guard let sube else { return }

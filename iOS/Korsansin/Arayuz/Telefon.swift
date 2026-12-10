@@ -187,7 +187,8 @@ struct Ekran: View {
                                 if d.translation.height < -20 { anaEkranaDon() }
                             })
                     }
-                    .background(Color(.systemBackground))
+                    .background(Color.black)
+                    .environment(\.colorScheme, .dark)
                     .transition(.scale(scale: 0.3, anchor: .center).combined(with: .opacity))
                 }
             }
