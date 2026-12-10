@@ -19,3 +19,8 @@ xcuserdata/
 
 # Üretilen tablo (51 MB): python -I Backend/araclar/trafik_tablosu.py ile yeniden çıkarılır
 Backend/veri/trafik_tablosu.csv
+
+# Şoför yüzleri (Storage'da; ham dosyalar büyük)
+Backend/veri/yuzler/
+Backend/araclar/yuz_otomasyonu/log/
+Backend/araclar/yuz_otomasyonu/__pycache__/

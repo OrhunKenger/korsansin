@@ -1,0 +1,29 @@
+{
+  "ust_sinir": 1000,
+  "boyut_px": 512,
+  "webp_kalite": 84,
+  "proje": "xzcfhxrduooziagpxjta",
+  "hedef_dagilim": {
+    "erkek-genc": 0.28,
+    "erkek-orta": 0.33,
+    "erkek-yasli": 0.24,
+    "kadin-genc": 0.05,
+    "kadin-orta": 0.06,
+    "kadin-yasli": 0.04
+  },
+  "yas_araligi": {
+    "genc": [
+      21,
+      34
+    ],
+    "orta": [
+      35,
+      50
+    ],
+    "yasli": [
+      51,
+      62
+    ]
+  },
+  "kacinilacak_son": 40
+}
