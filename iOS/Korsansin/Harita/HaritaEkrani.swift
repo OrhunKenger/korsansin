@@ -247,9 +247,24 @@ final class HaritaDurumu: ObservableObject {
         didSet { UserDefaults.standard.set(trafikAcik, forKey: "trafikAcik") }
     }
 
+    /// Otoyollar haritada görünsün mü (oyuncu seçer, hatırlanır; başta açık).
+    @Published var otoyolAcik: Bool = UserDefaults.standard.object(forKey: "otoyolAcik") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(otoyolAcik, forKey: "otoyolAcik") }
+    }
+
+    /// Arabanın şu an bulunduğu ilçe: oradaki yerler hep görünür.
+    @Published var arabaIlcesi: String?
+
     var seciliIlce: String? {
         if case .ilce(_, let ad) = seviye { return ad }
         return nil
+    }
+
+    /// Yerleri görünen ilçeler: arabanın ilçesi ve dokunulup açılan ilçe.
+    var gorunenIlceler: [String] {
+        var liste: [String] = []
+        for i in [arabaIlcesi, seciliIlce] { if let i, !liste.contains(i) { liste.append(i) } }
+        return liste
     }
 
     func turuDegistir(_ tur: String) {
@@ -391,6 +406,10 @@ struct HaritaGorunumu: UIViewRepresentable {
 
         private var abonelik: AnyCancellable?
         private var trafikAboneligi: AnyCancellable?
+        private var otoyolAboneligi: AnyCancellable?
+        /// Arabanın ilçesi en son nerede bakıldı (her karede değil, araba ~60 m kayınca bakılır).
+        private var ilceBakilanKonum: CLLocationCoordinate2D?
+        private let ilceBulucu = IlceBulucu()
 
         @MainActor
         init(ayarlar: HaritaAyarlari, durum: HaritaDurumu, oyun: OyunDeposu) {
@@ -398,10 +417,15 @@ struct HaritaGorunumu: UIViewRepresentable {
             self.durum = durum
             self.oyun = oyun
             super.init()
-            abonelik = durum.$seviye.combineLatest(durum.$gizliTurler)
+            abonelik = durum.$seviye.combineLatest(durum.$gizliTurler, durum.$arabaIlcesi)
                 .receive(on: RunLoop.main)
-                .sink { [weak self] _, _ in
+                .sink { [weak self] _, _, _ in
                     MainActor.assumeIsolated { self?.yerleriGuncelle() }
+                }
+            otoyolAboneligi = durum.$otoyolAcik
+                .receive(on: RunLoop.main)
+                .sink { [weak self] _ in
+                    MainActor.assumeIsolated { self?.otoyolGuncelle() }
                 }
             trafikAboneligi = oyun.$trafik.combineLatest(durum.$trafikAcik)
                 .receive(on: RunLoop.main)
@@ -425,9 +449,27 @@ struct HaritaGorunumu: UIViewRepresentable {
         @MainActor
         func yerleriGuncelle() {
             guard stilHazir, let style = harita?.style else { return }
-            OyunKatmanlari.yerleriGoster(style, ilce: durum.seciliIlce, gizli: durum.gizliTurler)
+            OyunKatmanlari.yerleriGoster(style, ilceler: durum.gorunenIlceler, gizli: durum.gizliTurler)
             OyunKatmanlari.onemlileriGoster(style, acik: true,  // Türkiye yakınlığında zaten saydam
-                                            ilce: durum.seciliIlce, gizli: durum.gizliTurler)
+                                            ilceler: durum.gorunenIlceler, gizli: durum.gizliTurler)
+        }
+
+        @MainActor
+        func otoyolGuncelle() {
+            guard stilHazir, let style = harita?.style else { return }
+            for ad in ["yol-otoyol-kenar", "yol-otoyol"] {
+                style.layer(withIdentifier: ad)?.isVisible = durum.otoyolAcik
+            }
+        }
+
+        /// Araba başka ilçeye geçtiyse oradaki yerler görünür olur.
+        @MainActor
+        private func arabaIlcesiniBak(_ konum: CLLocationCoordinate2D) {
+            if let b = ilceBakilanKonum,
+               abs(b.latitude - konum.latitude) < 0.0005, abs(b.longitude - konum.longitude) < 0.0007 { return }
+            ilceBakilanKonum = konum
+            let ilce = ilceBulucu.ilce(konum)
+            if ilce != durum.arabaIlcesi { durum.arabaIlcesi = ilce }
         }
 
         deinit { kareBaglantisi?.invalidate() }
@@ -502,6 +544,7 @@ struct HaritaGorunumu: UIViewRepresentable {
                 AracKatmani.guncelle(style, konum: konum, yon: yon)
                 sonKonum = konum
                 sonYon = yon
+                arabaIlcesiniBak(konum)
             }
             if takip && hareketli {
                 harita.setCenter(konum, animated: false)
@@ -608,6 +651,7 @@ struct HaritaGorunumu: UIViewRepresentable {
             MainActor.assumeIsolated {
                 yerleriGuncelle()
                 trafikGuncelle()
+                otoyolGuncelle()
             }
             Task { @MainActor in
                 durum.ilKutulari = kutular
@@ -797,6 +841,7 @@ enum OyunKatmanlari {
             katman.predicate = NSPredicate(format: "tur == %@ AND ilce == %@", t.tur, yokIlce)
             katman.iconImageName = NSExpression(forConstantValue: "yer-\(t.tur)")
             katman.iconScale = yakinlikla([9: 0.55, 12: 0.8, 15: 1])
+            katman.iconOpacity = yakinlikla([gecisBasi: 0, gecisSonu: 1])
             katman.iconAllowsOverlap = NSExpression(forConstantValue: true)
             katman.iconIgnoresPlacement = NSExpression(forConstantValue: true)
             style.addLayer(katman)
@@ -859,30 +904,32 @@ enum OyunKatmanlari {
     /// Hiçbir yerin ilçesi olmayan ad: yerleri gizlemek için.
     static let yokIlce = "-"
 
-    /// Yerleri sadece verilen ilçede ve gizlenmemiş türlerde gösterir; ilçe yoksa hiçbirini.
-    static func yerleriGoster(_ style: MLNStyle, ilce: String?, gizli: Set<String>) {
+    /// Yerleri sadece verilen ilçelerde ve gizlenmemiş türlerde gösterir; ilçe yoksa hiçbirini.
+    static func yerleriGoster(_ style: MLNStyle, ilceler: [String], gizli: Set<String>) {
+        let liste = ilceler.isEmpty ? [yokIlce] : ilceler
         for t in yerTurleri {
-            let gorunur = ilce != nil && !gizli.contains(t.tur)
+            let gorunur = !gizli.contains(t.tur)
             (style.layer(withIdentifier: "yer-\(t.tur)") as? MLNSymbolStyleLayer)?.predicate =
-                NSPredicate(format: "tur == %@ AND ilce == %@", t.tur, gorunur ? ilce! : yokIlce)
+                NSPredicate(format: "tur == %@ AND ilce IN %@", t.tur, gorunur ? liste : [yokIlce])
         }
         let acik = yerTurleri.map(\.tur).filter { !gizli.contains($0) }
         (style.layer(withIdentifier: "yer-adi") as? MLNSymbolStyleLayer)?.predicate =
-            NSPredicate(format: "ilce == %@ AND tur IN %@", ilce ?? yokIlce, acik)
+            NSPredicate(format: "ilce IN %@ AND tur IN %@", liste, acik)
     }
 
     /// Simge yerler: Türkiye seviyesi dışında hep görünür (gizlenmemiş türlerde);
-    /// seçili ilçedekiler zaten normal katmanda olduğu için orada tekrar çizilmez.
-    static func onemlileriGoster(_ style: MLNStyle, acik gorunur: Bool, ilce: String?, gizli: Set<String>) {
+    /// görünen ilçelerdekiler zaten normal katmanda olduğu için orada tekrar çizilmez.
+    static func onemlileriGoster(_ style: MLNStyle, acik gorunur: Bool, ilceler: [String], gizli: Set<String>) {
+        let liste = ilceler.isEmpty ? [yokIlce] : ilceler
         for t in yerTurleri {
             let p = gorunur && !gizli.contains(t.tur)
-                ? NSPredicate(format: "tur == %@ AND onemli == YES AND ilce != %@", t.tur, ilce ?? yokIlce)
+                ? NSPredicate(format: "tur == %@ AND onemli == YES AND NOT (ilce IN %@)", t.tur, liste)
                 : NSPredicate(format: "tur == %@ AND ilce == %@", t.tur, yokIlce)
             (style.layer(withIdentifier: "yer-onemli-\(t.tur)") as? MLNSymbolStyleLayer)?.predicate = p
         }
         let acik = yerTurleri.map(\.tur).filter { !gizli.contains($0) }
         (style.layer(withIdentifier: "yer-onemli-adi") as? MLNSymbolStyleLayer)?.predicate = gorunur
-            ? NSPredicate(format: "onemli == YES AND ilce != %@ AND tur IN %@", ilce ?? yokIlce, acik)
+            ? NSPredicate(format: "onemli == YES AND NOT (ilce IN %@) AND tur IN %@", liste, acik)
             : NSPredicate(format: "ilce == %@", yokIlce)
     }
 

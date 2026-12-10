@@ -10,6 +10,9 @@ struct KatmanDugmesi: View {
                 Toggle(isOn: $durum.trafikAcik) {
                     Label("Trafik", systemImage: "car.2.fill")
                 }
+                Toggle(isOn: $durum.otoyolAcik) {
+                    Label("Otoyollar", systemImage: "road.lanes")
+                }
             }
             Section("Haritada göster") {
                 ForEach(OyunKatmanlari.yerTurleri, id: \.tur) { t in
@@ -30,5 +33,6 @@ struct KatmanDugmesi: View {
         .menuActionDismissBehavior(.disabled)  // birkaç türü art arda açıp kapatabilsin
         .sensoryFeedback(.selection, trigger: durum.gizliTurler)
         .sensoryFeedback(.selection, trigger: durum.trafikAcik)
+        .sensoryFeedback(.selection, trigger: durum.otoyolAcik)
     }
 }

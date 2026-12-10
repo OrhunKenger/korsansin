@@ -12,6 +12,9 @@ struct AyarlarUygulamasi: View {
                     Toggle(isOn: $harita.trafikAcik) {
                         AyarSatiri(ad: "Trafik", simge: "car.2.fill", renk: .red, k: k)
                     }
+                    Toggle(isOn: $harita.otoyolAcik) {
+                        AyarSatiri(ad: "Otoyollar", simge: "road.lanes", renk: .orange, k: k)
+                    }
                 }
 
                 Section("Haritada göster") {
@@ -43,6 +46,7 @@ struct AyarlarUygulamasi: View {
         .environment(\.colorScheme, .dark)
         .sensoryFeedback(.selection, trigger: harita.gizliTurler)
         .sensoryFeedback(.selection, trigger: harita.trafikAcik)
+        .sensoryFeedback(.selection, trigger: harita.otoyolAcik)
     }
 
     private var surum: String {
