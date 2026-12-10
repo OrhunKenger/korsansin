@@ -30,10 +30,68 @@ struct HaritaEkrani: View {
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+
+            if let yer = durum.seciliYer {
+                VStack {
+                    Spacer()
+                    YerKarti(yer: yer) { durum.seciliYer = nil }
+                        .padding(.horizontal, 12)
+                        .padding(.bottom, 12)
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: durum.mesaj)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: durum.seviye)
+        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: durum.seciliYer)
     }
+}
+
+/// Bir yere dokununca alttan açılan cam kart: ne olduğu.
+struct YerKarti: View {
+    let yer: SeciliYer
+    let kapat: () -> Void
+
+    var body: some View {
+        let tur = OyunKatmanlari.yerTuru(yer.tur)
+        HStack(spacing: 14) {
+            ZStack {
+                Circle().fill(Color(tur?.renk ?? .systemGray))
+                Image(systemName: tur?.simge ?? "mappin")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+            .frame(width: 48, height: 48)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(yer.ad.isEmpty ? (tur?.ad ?? "") : yer.ad)
+                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .lineLimit(2)
+                Text(tur?.ad ?? "")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+
+            Button(action: kapat) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 32, height: 32)
+                    .background(.thinMaterial, in: Circle())
+            }
+        }
+        .padding(16)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous)
+            .strokeBorder(.white.opacity(0.5), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.15), radius: 20, y: 8)
+    }
+}
+
+struct SeciliYer: Equatable {
+    let ad: String
+    let tur: String
 }
 
 /// Üstteki cam başlık: hangi seviyedeyiz, geri dönüş.
@@ -82,6 +140,7 @@ enum HaritaSeviyesi: Equatable {
 final class HaritaDurumu: ObservableObject {
     @Published var seviye: HaritaSeviyesi = .turkiye
     @Published var mesaj: String?
+    @Published var seciliYer: SeciliYer?
 
     /// Haritayı bir kutuya yaklaştırır (Koordinatör bağlar).
     var kutuyaGit: ((MLNCoordinateBounds) -> Void)?
@@ -130,10 +189,13 @@ struct HaritaAyarlari {
     let sinirDogu: Double
     /// En fazla bu kadar uzaklaşılabilir (Türkiye'nin tamamı sığar).
     let enUzakYakinlik: Double
+    /// Bir yere dokununca en az bu kadar yakınlaşılır.
+    let yerYakinligi: Double
 
     static let varsayilan = HaritaAyarlari(
         acikIller: ["İstanbul"],
         ilSeviyesiYakinlik: 7.5,
+        yerYakinligi: 15,
         sinirGuney: 35.8,
         sinirBati: 25.6,
         sinirKuzey: 42.2,
@@ -234,6 +296,20 @@ struct HaritaGorunumu: UIViewRepresentable {
             guard let harita, g.state == .ended else { return }
             let nokta = g.location(in: harita)
             Task { @MainActor in
+                // Önce oyunun yerleri: dokunulan yere yakınlaş, altta ne olduğunu göster.
+                let alan = CGRect(x: nokta.x - 14, y: nokta.y - 14, width: 28, height: 28)
+                let yerKatmanlari = Set(["yer-nokta"] + OyunKatmanlari.yerTurleri.map { "yer-\($0.tur)" })
+                if harita.zoomLevel >= OyunKatmanlari.gecisSonu,
+                   let yer = harita.visibleFeatures(in: alan, styleLayerIdentifiers: yerKatmanlari).first,
+                   let tur = yer.attribute(forKey: "tur") as? String {
+                    durum.seciliYer = SeciliYer(ad: (yer.attribute(forKey: "ad") as? String) ?? "", tur: tur)
+                    harita.setCenter(yer.coordinate,
+                                     zoomLevel: max(harita.zoomLevel, ayarlar.yerYakinligi),
+                                     animated: true)
+                    return
+                }
+                durum.seciliYer = nil
+
                 switch durum.seviye {
                 case .turkiye:
                     guard let il = harita.visibleFeatures(at: nokta, styleLayerIdentifiers: ["il-dolgu"]).first,
@@ -273,17 +349,24 @@ enum OyunKatmanlari {
 
     struct YerTuru {
         let tur: String
+        let ad: String
         let simge: String
         let renk: UIColor
     }
 
     static let yerTurleri: [YerTuru] = [
-        YerTuru(tur: "karakol", simge: "shield.fill", renk: .systemIndigo),
-        YerTuru(tur: "avm", simge: "bag.fill", renk: .systemOrange),
-        YerTuru(tur: "stadyum", simge: "sportscourt.fill", renk: .systemGreen),
-        YerTuru(tur: "hastane", simge: "cross.fill", renk: .systemRed),
-        YerTuru(tur: "havalimani", simge: "airplane", renk: .systemBlue),
+        YerTuru(tur: "karakol", ad: "Polis Karakolu", simge: "shield.fill", renk: .systemIndigo),
+        YerTuru(tur: "avm", ad: "Alışveriş Merkezi", simge: "bag.fill", renk: .systemOrange),
+        YerTuru(tur: "stadyum", ad: "Stadyum", simge: "sportscourt.fill", renk: .systemGreen),
+        YerTuru(tur: "hastane", ad: "Devlet Hastanesi", simge: "cross.fill", renk: .systemRed),
+        YerTuru(tur: "havalimani", ad: "Havalimanı", simge: "airplane", renk: .systemBlue),
     ]
+
+    static func yerTuru(_ tur: String) -> YerTuru? { yerTurleri.first { $0.tur == tur } }
+
+    /// İl seviyesinde yerler küçük noktadır; bu yakınlıktan sonra simgeye dönüşür.
+    static let simgeBasi: Double = 11
+    static let simgeSonu: Double = 11.8
 
     static let yaziRengi = UIColor(red: 0.11, green: 0.11, blue: 0.12, alpha: 1)
     static let disRengi = UIColor(red: 0.925, green: 0.925, blue: 0.937, alpha: 1)
@@ -370,6 +453,32 @@ enum OyunKatmanlari {
         ilAdi.textOpacity = yakinlikla([gecisBasi: 1, gecisSonu: 0])
         style.addLayer(ilAdi)
 
+        // 5) Oyunun yerleri: İstanbul seviyesinde hepsi birden küçük renkli nokta,
+        //    ilçeye yaklaşınca simgeye dönüşür.
+        let nokta = MLNCircleStyleLayer(identifier: "yer-nokta", source: yerler)
+        var turRenk: [NSExpression: NSExpression] = [:]
+        for t in yerTurleri { turRenk[NSExpression(forConstantValue: t.tur)] = NSExpression(forConstantValue: t.renk) }
+        nokta.circleColor = NSExpression(forMLNMatchingKey: NSExpression(forKeyPath: "tur"), in: turRenk,
+                                         default: NSExpression(forConstantValue: UIColor.systemGray))
+        nokta.circleRadius = yakinlikla([gecisSonu: 2.6, simgeSonu: 4.5])
+        nokta.circleStrokeColor = NSExpression(forConstantValue: UIColor.white)
+        nokta.circleStrokeWidth = yakinlikla([gecisSonu: 0.8, simgeSonu: 1.4])
+        nokta.circleOpacity = yakinlikla([gecisBasi: 0, gecisSonu: 1, simgeBasi: 1, simgeSonu: 0])
+        nokta.circleStrokeOpacity = nokta.circleOpacity
+        style.addLayer(nokta)
+
+        for t in yerTurleri {
+            style.setImage(simgeResmi(t.simge, renk: t.renk), forName: "yer-\(t.tur)")
+            let katman = MLNSymbolStyleLayer(identifier: "yer-\(t.tur)", source: yerler)
+            katman.predicate = NSPredicate(format: "tur == %@", t.tur)
+            katman.iconImageName = NSExpression(forConstantValue: "yer-\(t.tur)")
+            katman.iconScale = yakinlikla([simgeBasi: 0.6, 14: 1])
+            katman.iconAllowsOverlap = NSExpression(forConstantValue: true)
+            katman.iconIgnoresPlacement = NSExpression(forConstantValue: true)
+            katman.iconOpacity = yakinlikla([simgeBasi: 0, simgeSonu: 1])
+            style.addLayer(katman)
+        }
+
         let ilceAdi = MLNSymbolStyleLayer(identifier: "ilce-adi", source: ilceAdlari)
         ilceAdi.text = NSExpression(forKeyPath: "ad")
         ilceAdi.textFontNames = NSExpression(forConstantValue: ["Noto Sans Bold"])
@@ -378,20 +487,8 @@ enum OyunKatmanlari {
         ilceAdi.textHaloColor = NSExpression(forConstantValue: UIColor.white.withAlphaComponent(0.85))
         ilceAdi.textHaloWidth = NSExpression(forConstantValue: 1.4)
         ilceAdi.textOpacity = yakinlikla([gecisBasi: 0, gecisSonu: 1, 12.5: 1, 13.5: 0])
+        ilceAdi.textAllowsOverlap = NSExpression(forConstantValue: true)
         style.addLayer(ilceAdi)
-
-        // 5) Oyunun yerleri: İstanbul seviyesinde hepsi birden görünür.
-        for t in yerTurleri {
-            style.setImage(simgeResmi(t.simge, renk: t.renk), forName: "yer-\(t.tur)")
-            let katman = MLNSymbolStyleLayer(identifier: "yer-\(t.tur)", source: yerler)
-            katman.predicate = NSPredicate(format: "tur == %@", t.tur)
-            katman.iconImageName = NSExpression(forConstantValue: "yer-\(t.tur)")
-            katman.iconScale = yakinlikla([gecisSonu: 0.5, 11: 0.75, 14: 1])
-            katman.iconAllowsOverlap = NSExpression(forConstantValue: true)
-            katman.iconIgnoresPlacement = NSExpression(forConstantValue: true)
-            katman.iconOpacity = yakinlikla([gecisBasi: 0, gecisSonu: 1])
-            style.addLayer(katman)
-        }
 
         let yerAdi = MLNSymbolStyleLayer(identifier: "yer-adi", source: yerler)
         yerAdi.text = NSExpression(forKeyPath: "ad")
