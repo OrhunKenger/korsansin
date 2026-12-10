@@ -1,0 +1,156 @@
+[
+ {
+  "enlem": 40.8773803710938,
+  "boylam": 29.2510986328125,
+  "en_dusuk_akis": 0.31,
+  "nokta": 6,
+  "ad": "Adnan Kahveci Caddesi, Kaynarca Mahallesi, Pendik"
+ },
+ {
+  "enlem": 40.9707641601563,
+  "boylam": 29.0972900390625,
+  "en_dusuk_akis": 0.34,
+  "nokta": 5,
+  "ad": "Cemil Akdoğan Sokağı, Şenesenevler, Kadıköy"
+ },
+ {
+  "enlem": 41.0421752929688,
+  "boylam": 28.8116455078125,
+  "en_dusuk_akis": 0.38,
+  "nokta": 6,
+  "ad": "1507. Sokak, 15 Temmuz Mahallesi, Bağcılar"
+ },
+ {
+  "enlem": 40.9927368164063,
+  "boylam": 29.1632080078125,
+  "en_dusuk_akis": 0.39,
+  "nokta": 5,
+  "ad": "Kumru Sokağı, Yeni Çamlıca Mahallesi, Ataşehir"
+ },
+ {
+  "enlem": 40.8993530273438,
+  "boylam": 29.2181396484375,
+  "en_dusuk_akis": 0.41,
+  "nokta": 4,
+  "ad": "Topselvi Caddesi, Topselvi Mahalesi, Kartal"
+ },
+ {
+  "enlem": 41.0861206054688,
+  "boylam": 29.0972900390625,
+  "en_dusuk_akis": 0.41,
+  "nokta": 2,
+  "ad": "Kavacık Kavşağı, Rüzgarlıbahçe Mahallesi, Beykoz"
+ },
+ {
+  "enlem": 41.1026000976563,
+  "boylam": 28.9984130859375,
+  "en_dusuk_akis": 0.41,
+  "nokta": 6,
+  "ad": "Huzur Mahallesi, Sarıyer"
+ },
+ {
+  "enlem": 40.9542846679688,
+  "boylam": 29.1192626953125,
+  "en_dusuk_akis": 0.42,
+  "nokta": 4,
+  "ad": "Sakız Gülü Sokak, Aydınevler Mahallesi, Maltepe"
+ },
+ {
+  "enlem": 41.0531616210938,
+  "boylam": 28.7127685546875,
+  "en_dusuk_akis": 0.43,
+  "nokta": 3,
+  "ad": "İstanbul Yolu Caddesi, Tahtakale Mahallesi, Avcılar"
+ },
+ {
+  "enlem": 40.9982299804688,
+  "boylam": 29.1302490234375,
+  "en_dusuk_akis": 0.44,
+  "nokta": 7,
+  "ad": "TEM Yan Yol, Tatlısu Mahallesi, Ümraniye"
+ },
+ {
+  "enlem": 41.0366821289063,
+  "boylam": 29.0423583984375,
+  "en_dusuk_akis": 0.44,
+  "nokta": 3,
+  "ad": "Nevnihal Sokağı, Kuzguncuk Mahallesi, Üsküdar"
+ },
+ {
+  "enlem": 41.0256958007813,
+  "boylam": 29.1192626953125,
+  "en_dusuk_akis": 0.44,
+  "nokta": 2,
+  "ad": "Toya Sokağı, Yamanevler Mahallesi, Ümraniye"
+ },
+ {
+  "enlem": 40.8554077148438,
+  "boylam": 29.2840576171875,
+  "en_dusuk_akis": 0.46,
+  "nokta": 2,
+  "ad": "Sahil Bulvarı, Güzelyalı Mahallesi, Pendik"
+ },
+ {
+  "enlem": 40.9817504882813,
+  "boylam": 29.1961669921875,
+  "en_dusuk_akis": 0.46,
+  "nokta": 2,
+  "ad": "Ferhatpaşa Mahallesi, Ataşehir"
+ },
+ {
+  "enlem": 41.0641479492188,
+  "boylam": 28.9984130859375,
+  "en_dusuk_akis": 0.46,
+  "nokta": 4,
+  "ad": "Mevlüt Pehlivan Sokağı, Osmanbey, Şişli"
+ },
+ {
+  "enlem": 41.0476684570313,
+  "boylam": 28.6798095703125,
+  "en_dusuk_akis": 0.46,
+  "nokta": 1,
+  "ad": "Ardıçlı Mahallesi, Esenyurt"
+ },
+ {
+  "enlem": 40.9927368164063,
+  "boylam": 28.8336181640625,
+  "en_dusuk_akis": 0.47,
+  "nokta": 1,
+  "ad": "Dumlupınar Caddesi, Fevzi Çakmak Mahallesi"
+ },
+ {
+  "enlem": 41.0641479492188,
+  "boylam": 28.8336181640625,
+  "en_dusuk_akis": 0.47,
+  "nokta": 1,
+  "ad": "2. Çevre Yolu, Göztepe Mahallesi, Bağcılar"
+ },
+ {
+  "enlem": 41.0861206054688,
+  "boylam": 29.0203857421875,
+  "en_dusuk_akis": 0.47,
+  "nokta": 2,
+  "ad": "Ebulula Mardin Caddesi, Levent Mahallesi, Beşiktaş"
+ },
+ {
+  "enlem": 40.9213256835938,
+  "boylam": 29.1522216796875,
+  "en_dusuk_akis": 0.48,
+  "nokta": 2,
+  "ad": "Kardeş Sokağı, Cevizli Mahallesi, Maltepe"
+ },
+ {
+  "enlem": 41.0641479492188,
+  "boylam": 28.8006591796875,
+  "en_dusuk_akis": 0.49,
+  "nokta": 1,
+  "ad": "O-3 Kuzey Yanyolu, İkitelli OSB Mahallesi, Başakşehir"
+ },
+ {
+  "enlem": 41.0476684570313,
+  "boylam": 28.9434814453125,
+  "en_dusuk_akis": 0.49,
+  "nokta": 1,
+  "ad": "Halıcıoğlu Okmeydanı Caddesi, Sütlüce Mahallesi, Beyoğlu"
+ }
+]

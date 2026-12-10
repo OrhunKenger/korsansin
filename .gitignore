@@ -24,3 +24,4 @@ Backend/veri/trafik_tablosu.csv
 Backend/veri/yuzler/
 Backend/araclar/yuz_otomasyonu/log/
 Backend/araclar/yuz_otomasyonu/__pycache__/
+Backend/veri/ilceler/ham/

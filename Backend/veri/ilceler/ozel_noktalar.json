@@ -1,0 +1,18 @@
+[
+ {
+  "ad": "İstanbul Havalimanı",
+  "ilce": "Arnavutköy",
+  "enlem": 41.262,
+  "boylam": 28.742,
+  "cevirme": 5,
+  "neden": "korsan taksinin en çok çalıştığı yer; giriş-çıkış yolları sabit çevirme noktası"
+ },
+ {
+  "ad": "Sabiha Gökçen Havalimanı",
+  "ilce": "Pendik",
+  "enlem": 40.8986,
+  "boylam": 29.3092,
+  "cevirme": 5,
+  "neden": "havalimanı giriş-çıkışı sabit çevirme noktası"
+ }
+]
