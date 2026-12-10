@@ -26,7 +26,7 @@ enum Sunucu {
         case soforAta = "sofor_ata"
         case istenCikar = "isten_cikar"
         case zamCevap = "zam_cevap"
-        case soforlerim
+        case soforlerim, sirketim
         case raporGoruldu = "rapor_goruldu"
     }
 
@@ -99,6 +99,10 @@ enum Sunucu {
         g.isTuru = isTuru
         g.maasKurus = maasKurus
         return try await cagir(g)
+    }
+
+    static func sirketim() async throws -> SirketimVerisi {
+        try await cagir(Govde(islem: Islem.sirketim.rawValue))
     }
 
     static func soforlerim() async throws -> SoforListesi {

@@ -985,31 +985,26 @@ async function sirketim(oyuncu: Oyuncu, bugun: number, v: Awaited<ReturnType<typ
         sofor: k.sofor_id ? { id: k.sofor_id, ad: soforAdi.get(k.sofor_id) ?? "" } : null,
         yakit_l: k.kullanan === "oyuncu" ? oyuncu.yakit_l : (k.yakit_l ?? 0),
         sube: sube ? subeOzeti(v, sube) : null,
-        toplam: toplamlar.get(k.id) ?? { yolculuk: 0, kazanc: 0 },
-        gunler: [...(gunler.get(k.id)?.values() ?? [])].sort((x, y) => y.gun - x.gun),
+        toplam: { yolculuk: toplamlar.get(k.id)?.yolculuk ?? 0, kazanc: Math.round(toplamlar.get(k.id)?.kazanc ?? 0) },
+        gunler: [...(gunler.get(k.id)?.values() ?? [])].sort((x, y) => y.gun - x.gun)
+          .map((g) => ({ ...g, gelir: Math.round(g.gelir), masraf: Math.round(g.masraf), kazanc: Math.round(g.kazanc) })),
       };
     }),
-    soforler: (soforler.data ?? []).filter((s) => s.durum !== "ayrildi" || (s.ayrilma_gunu ?? 0) >= bugun - a.gun_sayisi)
-      .map((s) => ({
-        id: s.id,
-        ad: s.ad,
-        yas: s.yas,
-        is_turu: s.is_turu,
-        maas_kurus: s.maas_kurus,
-        durum: s.durum,
-        kiralama_id: s.kiralama_id,
+    soforler: await Promise.all((soforler.data ?? []).filter((s) => s.durum !== "ayrildi" || (s.ayrilma_gunu ?? 0) >= bugun - a.gun_sayisi)
+      .map(async (s) => ({
+        ...(await soforOzeti(db, s)),
         plaka: s.kiralama_id ? kiraBul.get(s.kiralama_id)?.plaka ?? null : null,
         defter: (defter.data ?? []).filter((d) => d.sofor_id === s.id).map((d) => ({
           gun: d.gun,
           yolculuk: d.yolculuk,
-          gelir: Number(d.gelir) + Number(d.bahsis),
-          masraf: Number(d.yakit) + Number(d.hasar) + Number(d.ceza) + Number(d.firma_payi) + Number(d.kira),
-          maas: Number(d.maas),
-          oyuncu_payi: Number(d.oyuncu_payi),
-          sofor_payi: Number(d.sofor_payi),
+          gelir: Math.round(Number(d.gelir) + Number(d.bahsis)),
+          masraf: Math.round(Number(d.yakit) + Number(d.hasar) + Number(d.ceza) + Number(d.firma_payi) + Number(d.kira)),
+          maas: Math.round(Number(d.maas)),
+          oyuncu_payi: Math.round(Number(d.oyuncu_payi)),
+          sofor_payi: Math.round(Number(d.sofor_payi)),
           kapandi: d.kapandi,
         })),
-      })),
+      }))),
     yolculuklar: benim,
   };
 }
