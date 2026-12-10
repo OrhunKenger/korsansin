@@ -14,7 +14,6 @@ enum Sunucu {
     enum Islem: String {
         case durum, kabul, ret, trafik, subeler, kirala, uzat
         case yakitAl = "yakit_al"
-        case yolcuyuAl = "yolcuyu_al"
         case parayiAl = "parayi_al"
         case subeIlanlari = "sube_ilanlari"
         case subeyeGit = "subeye_git"

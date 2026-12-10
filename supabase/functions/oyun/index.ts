@@ -421,6 +421,36 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
   const model: Model | undefined = kiralama ? v.modeller.get(kiralama.model_id) : undefined;
   const egri = model ? tuketimEgrisi(model, ayar) : null;
 
+  // Araba yolcuya vardıysa yolcu kendiliğinden alınır; alış anı arabanın vardığı an (Orhun, 10.12).
+  if (y && y.durum === "yolcuya_gidiliyor") {
+    const varis = new Date(new Date(y.kabul_an).getTime() + oyunDakikasiMs(y.alisa_rota.sure_dk, ayar.zaman));
+    if (simdi.getTime() + TOLERANS_MS >= varis.getTime()) {
+      const alisAni = varis > simdi ? simdi : varis;
+      // Yolcuyla yolculuk alış anında başlar: süre ve trafik o saate göre.
+      const yolculukRota = egri
+        ? await yenidenZamanla(db, y.yolculuk_rota, oyunZamani(new Date(oyuncu.baslangic), alisAni, ayar.zaman), ayar, egri)
+        : y.yolculuk_rota;
+      // Aynı anda gelen iki istekten yalnız biri alır; diğeri güncel hâli okur.
+      const { data, error } = await db.from("yolculuklar").update({
+        ...gecis(y.durum, y.gecmis, ["yolcu_arabada", "goturuluyor"], alisAni),
+        alis_an: alisAni.toISOString(),
+        yolculuk_rota: yolculukRota,
+      }).eq("id", y.id).eq("durum", "yolcuya_gidiliyor").select("*").maybeSingle();
+      if (error) throw error;
+      if (data) {
+        y = data as Yolculuk;
+        oyuncu = await oyuncuGuncelle(oyuncu.id, {
+          arac_enlem: y.alis.enlem,
+          arac_boylam: y.alis.boylam,
+          yakit_l: Math.max(0, oyuncu.yakit_l - (y.alisa_rota.yakit_l ?? 0)),
+        });
+      } else {
+        y = await aktifYolculuk(oyuncu.id);
+        oyuncu = (await oyuncuGetir(kullaniciId, ayar, simdi));
+      }
+    }
+  }
+
   switch (islem) {
     case "durum": {
       if (!y && egri && !oyuncu.gidis && simdi >= new Date(oyuncu.sonraki_teklif_an)) {
@@ -470,21 +500,11 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       break;
     }
     case "yolcuyu_al": {
-      if (!y || y.durum !== "yolcuya_gidiliyor") throw new OyunHatasi("Alınacak yolcu yok.");
-      const varis = new Date(y.kabul_an).getTime() + oyunDakikasiMs(y.alisa_rota.sure_dk, ayar.zaman);
-      if (simdi.getTime() + TOLERANS_MS < varis) throw new OyunHatasi("Araba henüz yolcuya varmadı.");
-      // Yolcuyla yolculuk şimdi başlıyor: süre ve trafik bu saate göre (yolcu geç alınmış olabilir).
-      const yolculukRota = egri ? await yenidenZamanla(db, y.yolculuk_rota, z, ayar, egri) : y.yolculuk_rota;
-      y = await yolculukGuncelle(y, "yolcuya_gidiliyor", {
-        ...gecis(y.durum, y.gecmis, ["yolcu_arabada", "goturuluyor"], simdi),
-        alis_an: simdi.toISOString(),
-        yolculuk_rota: yolculukRota,
-      });
-      oyuncu = await oyuncuGuncelle(oyuncu.id, {
-        arac_enlem: y.alis.enlem,
-        arac_boylam: y.alis.boylam,
-        yakit_l: Math.max(0, oyuncu.yakit_l - (y.alisa_rota.yakit_l ?? 0)),
-      });
+      // Yolcu artık kendiliğinden alınıyor (aşağıdaki yolcuyuAl); eski sürüm uygulamalar için zararsız.
+      if (!y || (y.durum !== "yolcuya_gidiliyor" && y.durum !== "goturuluyor")) {
+        throw new OyunHatasi("Alınacak yolcu yok.");
+      }
+      if (y.durum === "yolcuya_gidiliyor") throw new OyunHatasi("Araba henüz yolcuya varmadı.");
       break;
     }
     case "parayi_al": {

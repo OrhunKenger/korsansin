@@ -135,7 +135,9 @@ final class OyunDeposu: ObservableObject {
             } else if d.kiralama == nil {
                 gerekli = false  // arabasızken yolcu gelmez
             } else if let y = d.yolculuk {
-                gerekli = y.durum == "teklif" && simdi > y.teklifBitis  // teklif düştü
+                gerekli = (y.durum == "teklif" && simdi > y.teklifBitis)  // teklif düştü
+                    // Yolcuya varıldı: sunucu yolcuyu kendiliğinden alır, yolculuğun yeni rotası gelir.
+                    || (y.durum == "yolcuya_gidiliyor" && gecenDakika(y.kabulAn, simdi) >= y.alisaRota.sureDk)
             } else {
                 gerekli = simdi >= d.sonrakiTeklifAn  // yeni yolcu zamanı
             }
@@ -156,7 +158,6 @@ final class OyunDeposu: ObservableObject {
 
     func kabulEt() async { await calistir(.kabul) }
     func reddet() async { await calistir(.ret) }
-    func yolcuyuAl() async { await calistir(.yolcuyuAl) }
 
     /// Yakıt alır (tutar kuruş ya da depoyu doldur); başarılıysa true.
     @discardableResult

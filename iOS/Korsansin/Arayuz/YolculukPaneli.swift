@@ -40,12 +40,11 @@ struct YolculukPaneli: View {
                     .foregroundStyle(.secondary)
                 }
 
-                AnaTus(baslik: bilgi.tusBasligi, acik: bilgi.vardi && !oyun.isleniyor) {
-                    Task {
-                        if bilgi.yolcuArabada { await oyun.parayiAl() } else { await oyun.yolcuyuAl() }
-                    }
+                // Yolcu kendiliğinden alınır; tek tuş yolculuk bitince "Parayı Al".
+                AnaTus(baslik: "Parayı Al", acik: bilgi.yolcuArabada && bilgi.vardi && !oyun.isleniyor) {
+                    Task { await oyun.parayiAl() }
                 }
-                .sensoryFeedback(.impact(weight: .heavy), trigger: bilgi.vardi)
+                .sensoryFeedback(.impact(weight: .heavy), trigger: bilgi.yolcuArabada && bilgi.vardi)
             }
             .padding(18)
             .cam(RoundedRectangle(cornerRadius: 34, style: .continuous))
@@ -59,7 +58,6 @@ struct YolculukPaneli: View {
         let kalanDk: Double
         let vardi: Bool
         let yolcuArabada: Bool
-        let tusBasligi: String
 
         @MainActor
         init(asama: OyunDeposu.Asama, yolculuk y: Yolculuk, oyun: OyunDeposu, an: Date) {
@@ -72,7 +70,6 @@ struct YolculukPaneli: View {
                 kalanDk = max(0, y.yolculukRota.sureDk - gecen)
                 vardi = { if case .varildi = asama { return true } else { return false } }()
                 baslik = vardi ? "Varıldı" : "Yolcuyla gidiliyor"
-                tusBasligi = "Parayı Al"
             default:
                 yolcuArabada = false
                 hedef = y.alis
@@ -80,8 +77,7 @@ struct YolculukPaneli: View {
                 oran = y.alisaRota.sureDk > 0 ? min(1, gecen / y.alisaRota.sureDk) : 1
                 kalanDk = max(0, y.alisaRota.sureDk - gecen)
                 vardi = { if case .yolcuyaVarildi = asama { return true } else { return false } }()
-                baslik = vardi ? "Yolcu seni bekliyor" : "Yolcuya gidiliyor"
-                tusBasligi = "Yolcuyu Al"
+                baslik = vardi ? "Yolcu biniyor" : "Yolcuya gidiliyor"
             }
         }
     }
