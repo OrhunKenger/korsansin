@@ -22,7 +22,7 @@ import { type Ayarlar, ayarlariKur } from "./ayarlar.ts";
 import {
   filo, mesafeM, type Model, modelOzeti, subeOzeti, toplamTutar, tuketimEgrisi, veri, yakinSubeler,
 } from "./kiralama.ts";
-import { type Rota, rotaBul } from "./rota.ts";
+import { type Rota, rotaBul, yenidenZamanla } from "./rota.ts";
 import {
   adayBul, ayril, cvOzeti, type FiloBaglami, type FiloDurumu, filoyuIlerlet, gununAdaylari, ilanBasvurulari,
   iseAl, type IsIlani, SoforHatasi, soforOzeti,
@@ -339,10 +339,6 @@ async function trafik(oyuncu: Oyuncu, simdi: Date, ayar: Ayarlar) {
 }
 
 /** Yolculuğun toplam yakıtı (yolcuya gidiş + yolcuyla gidiş); eski kayıtlarda 0. */
-function yolculukYakiti(y: Yolculuk): number {
-  return (y.alisa_rota.yakit_l ?? 0) + (y.yolculuk_rota.yakit_l ?? 0);
-}
-
 /** Oyuncu bu şubenin önünde mi (gidiş sürmüyorsa ve yakındaysa). */
 function subede(o: Oyuncu, s: { enlem: number; boylam: number }, ayar: Ayarlar): boolean {
   return !o.gidis && mesafeM(o.arac_enlem, o.arac_boylam, s.enlem, s.boylam) <= ayar.kiralama.varis_toleransi_m;
@@ -451,10 +447,16 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
     }
     case "kabul": {
       if (!y || y.durum !== "teklif") throw new OyunHatasi("Kabul edilecek teklif yok.");
-      if (oyuncu.yakit_l < yolculukYakiti(y)) throw new OyunHatasi("Yakıt bu yolculuğa yetmiyor.");
+      if (!egri) throw new OyunHatasi("Araban yok.");
+      // Yolcuya gidiş şimdi başlıyor: süre ve trafik bu saate göre (teklif saatler önce gelmiş olabilir).
+      const alisaRota = await yenidenZamanla(db, y.alisa_rota, z, ayar, egri);
+      if (oyuncu.yakit_l < (alisaRota.yakit_l ?? 0) + (y.yolculuk_rota.yakit_l ?? 0)) {
+        throw new OyunHatasi("Yakıt bu yolculuğa yetmiyor.");
+      }
       y = await yolculukGuncelle(y, "teklif", {
         ...gecis(y.durum, y.gecmis, ["yolcuya_gidiliyor"], simdi),
         kabul_an: simdi.toISOString(),
+        alisa_rota: alisaRota,
       });
       break;
     }
@@ -471,9 +473,12 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       if (!y || y.durum !== "yolcuya_gidiliyor") throw new OyunHatasi("Alınacak yolcu yok.");
       const varis = new Date(y.kabul_an).getTime() + oyunDakikasiMs(y.alisa_rota.sure_dk, ayar.zaman);
       if (simdi.getTime() + TOLERANS_MS < varis) throw new OyunHatasi("Araba henüz yolcuya varmadı.");
+      // Yolcuyla yolculuk şimdi başlıyor: süre ve trafik bu saate göre (yolcu geç alınmış olabilir).
+      const yolculukRota = egri ? await yenidenZamanla(db, y.yolculuk_rota, z, ayar, egri) : y.yolculuk_rota;
       y = await yolculukGuncelle(y, "yolcuya_gidiliyor", {
         ...gecis(y.durum, y.gecmis, ["yolcu_arabada", "goturuluyor"], simdi),
         alis_an: simdi.toISOString(),
+        yolculuk_rota: yolculukRota,
       });
       oyuncu = await oyuncuGuncelle(oyuncu.id, {
         arac_enlem: y.alis.enlem,

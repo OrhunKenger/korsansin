@@ -95,12 +95,47 @@ export async function rotaBul(
   db: SupabaseClient, baslangic: Nokta, varis: Nokta, simdi: OyunZamani, ayar: Ayarlar,
   egri: [number, number][],
 ): Promise<Rota> {
-  const a = ayar.rota;
-  const r = await osrm(baslangic, varis, a);
+  const r = await osrm(baslangic, varis, ayar.rota);
   const noktalar: Nokta[] = r.geometry.coordinates.map(([b, e]: number[]) => [e, b]);
   const mesafeler: number[] = r.legs[0].annotation.distance;
   const osrmSureleri: number[] = r.legs[0].annotation.duration;
+  const z = await zamanla(db, noktalar, mesafeler, (i) => {
+    const os = osrmSureleri[i];
+    return os > 0 ? (mesafeler[i] / 1000) / (os / 3600) : undefined;
+  }, simdi, ayar, egri);
+  return { noktalar, ...z, mesafe_m: Number(r.distance) };
+}
 
+/** İki nokta arası metre (kuş uçuşu; rota parçaları kısa olduğu için yeterli). */
+function metre(a: Nokta, b: Nokta): number {
+  const R = 6_371_000, r = Math.PI / 180;
+  const de = (b[0] - a[0]) * r, db = (b[1] - a[1]) * r;
+  const h = Math.sin(de / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(db / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+/** Aynı yolu verilen oyun anına göre yeniden zamanlar: süre, trafik ve yakıt o saatin trafiğiyle.
+ *  Teklif ile yolculuğun başlaması arasında saatler geçebilir (gece 3'te akşam trafiği hatası, 10.12). */
+export async function yenidenZamanla(
+  db: SupabaseClient, rota: Rota, simdi: OyunZamani, ayar: Ayarlar, egri: [number, number][],
+): Promise<Rota> {
+  const n = rota.noktalar;
+  if (n.length < 2) return rota;
+  const mesafeler = n.slice(1).map((p, i) => metre(n[i], p));
+  // Trafik verisi olmayan parçada eski hız (OSRM'den gelmişti) korunur.
+  const z = await zamanla(db, n, mesafeler, (i) => {
+    const dk = rota.sureler?.[i] ?? 0;
+    return dk > 0 ? (mesafeler[i] / 1000) / (dk / 60) : undefined;
+  }, simdi, ayar, egri);
+  return { ...rota, ...z };
+}
+
+/** Parça parça süre/trafik/yakıt: oyun saatine göre İBB trafik hızı, yoksa yedek hız. */
+async function zamanla(
+  db: SupabaseClient, noktalar: Nokta[], mesafeler: number[], yedekHiz: (i: number) => number | undefined,
+  simdi: OyunZamani, ayar: Ayarlar, egri: [number, number][],
+): Promise<Pick<Rota, "sureler" | "oranlar" | "sure_dk" | "yakit_l">> {
+  const a = ayar.rota;
   const kareler = mesafeler.map((_, i) =>
     geohash((noktalar[i][0] + noktalar[i + 1][0]) / 2, (noktalar[i][1] + noktalar[i + 1][1]) / 2)
   );
@@ -122,10 +157,7 @@ export async function rotaBul(
     const kayit = hizlar.get(`${kareler[i]}|${an.haftaninGunu}|${an.saat}`);
     let hiz = kayit?.[0];
     oranlar.push(kayit && kayit[1] > 0 ? Math.round(Math.min(1, kayit[0] / kayit[1]) * 100) / 100 : 1);
-    if (hiz === undefined) {
-      const os = osrmSureleri[i];
-      hiz = os > 0 ? (mesafe / 1000) / (os / 3600) : a.en_dusuk_hiz;
-    }
+    if (hiz === undefined) hiz = yedekHiz(i) ?? a.en_dusuk_hiz;
     hiz = Math.min(a.en_yuksek_hiz, Math.max(a.en_dusuk_hiz, hiz));
     const dk = (mesafe / 1000) / hiz * 60;
     sureler.push(dk);
@@ -139,10 +171,8 @@ export async function rotaBul(
   });
 
   return {
-    noktalar,
     sureler,
     oranlar,
-    mesafe_m: Number(r.distance),
     sure_dk: sureler.reduce((x, y) => x + y, 0),
     yakit_l: Math.round(yakit * 1000) / 1000,
   };
