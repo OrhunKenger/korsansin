@@ -89,9 +89,11 @@ async function trafikHizlari(
   return new Map(Object.entries((data ?? {}) as Record<string, [number, number]>));
 }
 
-/** baslangic/varis: [enlem, boylam]. simdi: yolculuğun başladığı oyun anı. */
+/** baslangic/varis: [enlem, boylam]. simdi: yolculuğun başladığı oyun anı.
+ *  egri: arabanın hıza göre tüketimi (kiralama.ts → tuketimEgrisi). */
 export async function rotaBul(
   db: SupabaseClient, baslangic: Nokta, varis: Nokta, simdi: OyunZamani, ayar: Ayarlar,
+  egri: [number, number][],
 ): Promise<Rota> {
   const a = ayar.rota;
   const r = await osrm(baslangic, varis, a);
@@ -127,7 +129,7 @@ export async function rotaBul(
     hiz = Math.min(a.en_yuksek_hiz, Math.max(a.en_dusuk_hiz, hiz));
     const dk = (mesafe / 1000) / hiz * 60;
     sureler.push(dk);
-    yakit += (mesafe / 1000) * yuzKmTuketim(hiz, ayar.arac.tuketim) / 100;
+    yakit += (mesafe / 1000) * yuzKmTuketim(hiz, egri) / 100;
     // Oyun saatini dakika dakika ilerlet (küsurat birikir).
     kalanDk += dk;
     if (kalanDk >= 1) {

@@ -42,9 +42,9 @@ async function yerler(db: SupabaseClient, a: Ayarlar["teklif"]): Promise<Yer[]> 
 
 const sec = <T>(dizi: T[]): T => dizi[Math.floor(Math.random() * dizi.length)];
 
-/** arac: arabanın konumu. simdi: teklifin geldiği oyun anı. */
+/** arac: arabanın konumu. simdi: teklifin geldiği oyun anı. egri: arabanın tüketim eğrisi. */
 export async function teklifUret(
-  db: SupabaseClient, arac: Nokta, simdi: OyunZamani, ayar: Ayarlar,
+  db: SupabaseClient, arac: Nokta, simdi: OyunZamani, ayar: Ayarlar, egri: [number, number][],
 ): Promise<Teklif> {
   const a = ayar.teklif;
   const hepsi = await yerler(db, a);
@@ -58,9 +58,9 @@ export async function teklifUret(
   });
   const varis = sec(adaylar);
 
-  const alisa = await rotaBul(db, arac, [alis.enlem, alis.boylam], simdi, ayar);
+  const alisa = await rotaBul(db, arac, [alis.enlem, alis.boylam], simdi, ayar, egri);
   const yolculuk = await rotaBul(
-    db, [alis.enlem, alis.boylam], [varis.enlem, varis.boylam], ileri(simdi, alisa.sure_dk), ayar,
+    db, [alis.enlem, alis.boylam], [varis.enlem, varis.boylam], ileri(simdi, alisa.sure_dk), ayar, egri,
   );
   return {
     yolcu_adi: `${sec(a.adlar)} ${sec(a.soyadlar)}`,

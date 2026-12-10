@@ -18,7 +18,7 @@ def main() -> None:
     veri = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     satirlar = [(o["properties"]["ad"], o["properties"]["tur"],
                  o["geometry"]["coordinates"][1], o["geometry"]["coordinates"][0])
-                for o in veri["features"] if o["properties"].get("ad")]
+                for o in veri["features"] if o["properties"].get("ad") and o["properties"]["tur"] != "rentacar"]
     sifre = (Path.home() / ".supabase-korsansin-db").read_text().strip()
     with psycopg.connect(host=SUNUCU, port=5432, dbname="postgres", user=f"postgres.{PROJE}",
                          password=sifre, sslmode="require") as bag, bag.cursor() as c:

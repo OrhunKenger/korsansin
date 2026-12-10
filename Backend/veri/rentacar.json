@@ -1,0 +1,3872 @@
+{
+ "firmalar": [
+  {
+   "id": 1,
+   "ad": "Boğaz Kiralama",
+   "buyuk": true,
+   "renk": "#1F5FBF",
+   "fiyat_carpani": 1.3,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.33,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    0,
+    4
+   ],
+   "filo_araligi": [
+    8,
+    14
+   ]
+  },
+  {
+   "id": 2,
+   "ad": "Pusula Rent a Car",
+   "buyuk": true,
+   "renk": "#E4572E",
+   "fiyat_carpani": 1.16,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.31,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    0,
+    4
+   ],
+   "filo_araligi": [
+    8,
+    14
+   ]
+  },
+  {
+   "id": 3,
+   "ad": "Çınar Filo",
+   "buyuk": true,
+   "renk": "#2E8B57",
+   "fiyat_carpani": 1.16,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.34,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    0,
+    4
+   ],
+   "filo_araligi": [
+    8,
+    14
+   ]
+  },
+  {
+   "id": 4,
+   "ad": "Lale Oto Kiralama",
+   "buyuk": true,
+   "renk": "#C2185B",
+   "fiyat_carpani": 1.21,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.33,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    0,
+    4
+   ],
+   "filo_araligi": [
+    8,
+    14
+   ]
+  },
+  {
+   "id": 5,
+   "ad": "Mavi Yol",
+   "buyuk": true,
+   "renk": "#0097A7",
+   "fiyat_carpani": 1.24,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.32,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    0,
+    4
+   ],
+   "filo_araligi": [
+    8,
+    14
+   ]
+  },
+  {
+   "id": 6,
+   "ad": "Köprü Kiralama",
+   "buyuk": true,
+   "renk": "#6A4C93",
+   "fiyat_carpani": 1.14,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.31,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    0,
+    4
+   ],
+   "filo_araligi": [
+    8,
+    14
+   ]
+  },
+  {
+   "id": 7,
+   "ad": "Galata Filo",
+   "buyuk": true,
+   "renk": "#B8860B",
+   "fiyat_carpani": 1.13,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.33,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    0,
+    4
+   ],
+   "filo_araligi": [
+    8,
+    14
+   ]
+  },
+  {
+   "id": 8,
+   "ad": "Yıldız Rent a Car",
+   "buyuk": true,
+   "renk": "#37474F",
+   "fiyat_carpani": 1.3,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.31,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    0,
+    4
+   ],
+   "filo_araligi": [
+    8,
+    14
+   ]
+  },
+  {
+   "id": 9,
+   "ad": "Özkan Araç Kiralama",
+   "buyuk": false,
+   "renk": "#EF6C00",
+   "fiyat_carpani": 0.8,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.26,
+   "turler": [
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 10,
+   "ad": "Eksen Rent a Car",
+   "buyuk": false,
+   "renk": "#00695C",
+   "fiyat_carpani": 0.89,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 11,
+   "ad": "Sinan Oto",
+   "buyuk": false,
+   "renk": "#4E342E",
+   "fiyat_carpani": 0.95,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 12,
+   "ad": "Uçar Araç Kiralama",
+   "buyuk": false,
+   "renk": "#8D6E63",
+   "fiyat_carpani": 0.94,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 13,
+   "ad": "Güneş Oto",
+   "buyuk": false,
+   "renk": "#00695C",
+   "fiyat_carpani": 0.81,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 14,
+   "ad": "Özkan Oto Kiralama",
+   "buyuk": false,
+   "renk": "#7B1FA2",
+   "fiyat_carpani": 0.88,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.28,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 15,
+   "ad": "Ataşehir Oto Kiralama",
+   "buyuk": false,
+   "renk": "#9E9D24",
+   "fiyat_carpani": 0.86,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.29,
+   "turler": [
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 16,
+   "ad": "Avcılar Oto Kiralama",
+   "buyuk": false,
+   "renk": "#D84315",
+   "fiyat_carpani": 0.81,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 17,
+   "ad": "Erkan Rent a Car",
+   "buyuk": false,
+   "renk": "#283593",
+   "fiyat_carpani": 0.75,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 18,
+   "ad": "Coşkun Oto",
+   "buyuk": false,
+   "renk": "#8D6E63",
+   "fiyat_carpani": 0.87,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.28,
+   "turler": [
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 19,
+   "ad": "Ercan Rent a Car",
+   "buyuk": false,
+   "renk": "#1565C0",
+   "fiyat_carpani": 0.9,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 20,
+   "ad": "Bahçelievler Oto Kiralama",
+   "buyuk": false,
+   "renk": "#00695C",
+   "fiyat_carpani": 0.78,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.28,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 21,
+   "ad": "Korkmaz Araç Kiralama",
+   "buyuk": false,
+   "renk": "#00838F",
+   "fiyat_carpani": 0.76,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.29,
+   "turler": [
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 22,
+   "ad": "Şahin Rent a Car",
+   "buyuk": false,
+   "renk": "#4E342E",
+   "fiyat_carpani": 0.78,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 23,
+   "ad": "Avcı Oto Kiralama",
+   "buyuk": false,
+   "renk": "#283593",
+   "fiyat_carpani": 0.87,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.25,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 24,
+   "ad": "Kılıç Rent a Car",
+   "buyuk": false,
+   "renk": "#00838F",
+   "fiyat_carpani": 0.93,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.25,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 25,
+   "ad": "Gökhan Oto",
+   "buyuk": false,
+   "renk": "#9E9D24",
+   "fiyat_carpani": 0.94,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 26,
+   "ad": "Bayrampaşa Oto",
+   "buyuk": false,
+   "renk": "#D84315",
+   "fiyat_carpani": 0.76,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 27,
+   "ad": "Ferhat Rent a Car",
+   "buyuk": false,
+   "renk": "#D84315",
+   "fiyat_carpani": 0.95,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 28,
+   "ad": "Cem Araç Kiralama",
+   "buyuk": false,
+   "renk": "#8D6E63",
+   "fiyat_carpani": 0.79,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.25,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 29,
+   "ad": "Bayrampaşa Rent a Car",
+   "buyuk": false,
+   "renk": "#4E342E",
+   "fiyat_carpani": 0.85,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 30,
+   "ad": "Doruk Oto",
+   "buyuk": false,
+   "renk": "#EF6C00",
+   "fiyat_carpani": 0.91,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.28,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 31,
+   "ad": "Selim Rent a Car",
+   "buyuk": false,
+   "renk": "#7B1FA2",
+   "fiyat_carpani": 0.89,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 32,
+   "ad": "Hakan Araç Kiralama",
+   "buyuk": false,
+   "renk": "#9E9D24",
+   "fiyat_carpani": 0.92,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.25,
+   "turler": [
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 33,
+   "ad": "Karaca Rent a Car",
+   "buyuk": false,
+   "renk": "#8D6E63",
+   "fiyat_carpani": 0.84,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 34,
+   "ad": "Martıkuşu Oto Kiralama",
+   "buyuk": false,
+   "renk": "#D84315",
+   "fiyat_carpani": 0.77,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 35,
+   "ad": "Başakşehir Araç Kiralama",
+   "buyuk": false,
+   "renk": "#00838F",
+   "fiyat_carpani": 0.76,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 36,
+   "ad": "Tez Rent a Car",
+   "buyuk": false,
+   "renk": "#7B1FA2",
+   "fiyat_carpani": 0.86,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 37,
+   "ad": "Şahin Oto",
+   "buyuk": false,
+   "renk": "#6D4C41",
+   "fiyat_carpani": 0.86,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.27,
+   "turler": [
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 38,
+   "ad": "Tuncay Oto",
+   "buyuk": false,
+   "renk": "#9E9D24",
+   "fiyat_carpani": 0.87,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.25,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 39,
+   "ad": "Korkmaz Oto Kiralama",
+   "buyuk": false,
+   "renk": "#8D6E63",
+   "fiyat_carpani": 0.87,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.25,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 40,
+   "ad": "Beylikdüzü Araç Kiralama",
+   "buyuk": false,
+   "renk": "#5D4037",
+   "fiyat_carpani": 0.92,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 41,
+   "ad": "Dostlar Araç Kiralama",
+   "buyuk": false,
+   "renk": "#D84315",
+   "fiyat_carpani": 0.8,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 42,
+   "ad": "Şimşek Oto",
+   "buyuk": false,
+   "renk": "#283593",
+   "fiyat_carpani": 0.83,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.29,
+   "turler": [
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 43,
+   "ad": "Kemal Oto",
+   "buyuk": false,
+   "renk": "#455A64",
+   "fiyat_carpani": 0.89,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 44,
+   "ad": "Demir Oto Kiralama",
+   "buyuk": false,
+   "renk": "#AD1457",
+   "fiyat_carpani": 0.88,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.25,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 45,
+   "ad": "Taş Oto",
+   "buyuk": false,
+   "renk": "#EF6C00",
+   "fiyat_carpani": 0.78,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 46,
+   "ad": "Beşiktaş Rent a Car",
+   "buyuk": false,
+   "renk": "#00695C",
+   "fiyat_carpani": 0.78,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 47,
+   "ad": "Gündoğdu Oto Kiralama",
+   "buyuk": false,
+   "renk": "#9E9D24",
+   "fiyat_carpani": 0.95,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 48,
+   "ad": "Uçar Oto Kiralama",
+   "buyuk": false,
+   "renk": "#2E7D32",
+   "fiyat_carpani": 0.9,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 49,
+   "ad": "Yavuz Oto Kiralama",
+   "buyuk": false,
+   "renk": "#4E342E",
+   "fiyat_carpani": 0.83,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 50,
+   "ad": "Martıkuşu Oto",
+   "buyuk": false,
+   "renk": "#6D4C41",
+   "fiyat_carpani": 0.89,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 51,
+   "ad": "Liman Araç Kiralama",
+   "buyuk": false,
+   "renk": "#9E9D24",
+   "fiyat_carpani": 0.75,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 52,
+   "ad": "Hakan Oto Kiralama",
+   "buyuk": false,
+   "renk": "#00838F",
+   "fiyat_carpani": 0.88,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 53,
+   "ad": "Esenler Oto",
+   "buyuk": false,
+   "renk": "#D84315",
+   "fiyat_carpani": 0.76,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.25,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 54,
+   "ad": "Koç Rent a Car",
+   "buyuk": false,
+   "renk": "#4E342E",
+   "fiyat_carpani": 0.89,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 55,
+   "ad": "Umut Oto",
+   "buyuk": false,
+   "renk": "#7B1FA2",
+   "fiyat_carpani": 0.86,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 56,
+   "ad": "Serkan Oto",
+   "buyuk": false,
+   "renk": "#8D6E63",
+   "fiyat_carpani": 0.91,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.3,
+   "turler": [
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 57,
+   "ad": "Ateş Araç Kiralama",
+   "buyuk": false,
+   "renk": "#00838F",
+   "fiyat_carpani": 0.89,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.26,
+   "turler": [
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 58,
+   "ad": "Kılıç Oto",
+   "buyuk": false,
+   "renk": "#8D6E63",
+   "fiyat_carpani": 0.79,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.28,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 59,
+   "ad": "Kara Rent a Car",
+   "buyuk": false,
+   "renk": "#6D4C41",
+   "fiyat_carpani": 0.95,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 60,
+   "ad": "Okan Oto Kiralama",
+   "buyuk": false,
+   "renk": "#00838F",
+   "fiyat_carpani": 0.88,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 61,
+   "ad": "Anahtar Rent a Car",
+   "buyuk": false,
+   "renk": "#8D6E63",
+   "fiyat_carpani": 0.76,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.25,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 62,
+   "ad": "Kardelen Araç Kiralama",
+   "buyuk": false,
+   "renk": "#6D4C41",
+   "fiyat_carpani": 0.77,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 63,
+   "ad": "Murat Araç Kiralama",
+   "buyuk": false,
+   "renk": "#1565C0",
+   "fiyat_carpani": 0.85,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.25,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 64,
+   "ad": "Okan Oto",
+   "buyuk": false,
+   "renk": "#455A64",
+   "fiyat_carpani": 0.85,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.25,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 65,
+   "ad": "Güneş Rent a Car",
+   "buyuk": false,
+   "renk": "#1565C0",
+   "fiyat_carpani": 0.84,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 66,
+   "ad": "Gaziosmanpaşa Oto",
+   "buyuk": false,
+   "renk": "#8D6E63",
+   "fiyat_carpani": 0.82,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 67,
+   "ad": "Güngören Araç Kiralama",
+   "buyuk": false,
+   "renk": "#7B1FA2",
+   "fiyat_carpani": 0.85,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.28,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 68,
+   "ad": "Ateş Rent a Car",
+   "buyuk": false,
+   "renk": "#283593",
+   "fiyat_carpani": 0.84,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.3,
+   "turler": [
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 69,
+   "ad": "Tuncay Rent a Car",
+   "buyuk": false,
+   "renk": "#AD1457",
+   "fiyat_carpani": 0.8,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.25,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 70,
+   "ad": "Ekspres Oto Kiralama",
+   "buyuk": false,
+   "renk": "#00838F",
+   "fiyat_carpani": 0.89,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 71,
+   "ad": "Polat Araç Kiralama",
+   "buyuk": false,
+   "renk": "#4E342E",
+   "fiyat_carpani": 0.82,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 72,
+   "ad": "Kadıköy Araç Kiralama",
+   "buyuk": false,
+   "renk": "#7B1FA2",
+   "fiyat_carpani": 0.81,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 73,
+   "ad": "Ercan Araç Kiralama",
+   "buyuk": false,
+   "renk": "#4E342E",
+   "fiyat_carpani": 0.88,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 74,
+   "ad": "Uysal Rent a Car",
+   "buyuk": false,
+   "renk": "#1565C0",
+   "fiyat_carpani": 0.88,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 75,
+   "ad": "Doruk Oto Kiralama",
+   "buyuk": false,
+   "renk": "#AD1457",
+   "fiyat_carpani": 0.79,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 76,
+   "ad": "Coşkun Oto Kiralama",
+   "buyuk": false,
+   "renk": "#6D4C41",
+   "fiyat_carpani": 0.82,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.25,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 77,
+   "ad": "Ekinci Oto Kiralama",
+   "buyuk": false,
+   "renk": "#455A64",
+   "fiyat_carpani": 0.79,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.28,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 78,
+   "ad": "Liman Oto",
+   "buyuk": false,
+   "renk": "#4E342E",
+   "fiyat_carpani": 0.91,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.28,
+   "turler": [
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 79,
+   "ad": "Arslan Oto Kiralama",
+   "buyuk": false,
+   "renk": "#1565C0",
+   "fiyat_carpani": 0.82,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.28,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 80,
+   "ad": "Bayram Araç Kiralama",
+   "buyuk": false,
+   "renk": "#00838F",
+   "fiyat_carpani": 0.78,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 81,
+   "ad": "Doruk Rent a Car",
+   "buyuk": false,
+   "renk": "#8D6E63",
+   "fiyat_carpani": 0.94,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.29,
+   "turler": [
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 82,
+   "ad": "Cengiz Rent a Car",
+   "buyuk": false,
+   "renk": "#00695C",
+   "fiyat_carpani": 0.81,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 83,
+   "ad": "Orhan Rent a Car",
+   "buyuk": false,
+   "renk": "#AD1457",
+   "fiyat_carpani": 0.92,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 84,
+   "ad": "Duman Oto Kiralama",
+   "buyuk": false,
+   "renk": "#2E7D32",
+   "fiyat_carpani": 0.78,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 85,
+   "ad": "Teker Rent a Car",
+   "buyuk": false,
+   "renk": "#6D4C41",
+   "fiyat_carpani": 0.94,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.28,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 86,
+   "ad": "Bereket Araç Kiralama",
+   "buyuk": false,
+   "renk": "#D84315",
+   "fiyat_carpani": 0.76,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 87,
+   "ad": "Pendik Rent a Car",
+   "buyuk": false,
+   "renk": "#EF6C00",
+   "fiyat_carpani": 0.94,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.28,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 88,
+   "ad": "Hakan Oto",
+   "buyuk": false,
+   "renk": "#2E7D32",
+   "fiyat_carpani": 0.83,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.28,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 89,
+   "ad": "Ova Oto Kiralama",
+   "buyuk": false,
+   "renk": "#2E7D32",
+   "fiyat_carpani": 0.83,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 90,
+   "ad": "Kocabaş Oto",
+   "buyuk": false,
+   "renk": "#00838F",
+   "fiyat_carpani": 0.82,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 91,
+   "ad": "Halil Rent a Car",
+   "buyuk": false,
+   "renk": "#8D6E63",
+   "fiyat_carpani": 0.86,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 92,
+   "ad": "Yılmaz Araç Kiralama",
+   "buyuk": false,
+   "renk": "#9E9D24",
+   "fiyat_carpani": 0.93,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 93,
+   "ad": "Ateş Oto Kiralama",
+   "buyuk": false,
+   "renk": "#1565C0",
+   "fiyat_carpani": 0.79,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 94,
+   "ad": "Sarıyer Rent a Car",
+   "buyuk": false,
+   "renk": "#2E7D32",
+   "fiyat_carpani": 0.78,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 95,
+   "ad": "Tunç Oto",
+   "buyuk": false,
+   "renk": "#00838F",
+   "fiyat_carpani": 0.86,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 96,
+   "ad": "Altun Oto",
+   "buyuk": false,
+   "renk": "#00838F",
+   "fiyat_carpani": 0.77,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 97,
+   "ad": "Korkmaz Oto",
+   "buyuk": false,
+   "renk": "#283593",
+   "fiyat_carpani": 0.75,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 98,
+   "ad": "Kervan Oto",
+   "buyuk": false,
+   "renk": "#7B1FA2",
+   "fiyat_carpani": 0.77,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 99,
+   "ad": "Aydın Rent a Car",
+   "buyuk": false,
+   "renk": "#283593",
+   "fiyat_carpani": 0.81,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 100,
+   "ad": "Sezer Oto",
+   "buyuk": false,
+   "renk": "#5D4037",
+   "fiyat_carpani": 0.85,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 101,
+   "ad": "Keskin Oto",
+   "buyuk": false,
+   "renk": "#2E7D32",
+   "fiyat_carpani": 0.86,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.25,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 102,
+   "ad": "Sultanbeyli Araç Kiralama",
+   "buyuk": false,
+   "renk": "#00695C",
+   "fiyat_carpani": 0.91,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.28,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 103,
+   "ad": "Sezer Araç Kiralama",
+   "buyuk": false,
+   "renk": "#8D6E63",
+   "fiyat_carpani": 0.86,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 104,
+   "ad": "Arslan Oto",
+   "buyuk": false,
+   "renk": "#00695C",
+   "fiyat_carpani": 0.78,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.28,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 105,
+   "ad": "Martıkuşu Rent a Car",
+   "buyuk": false,
+   "renk": "#AD1457",
+   "fiyat_carpani": 0.94,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 106,
+   "ad": "Sultangazi Oto",
+   "buyuk": false,
+   "renk": "#8D6E63",
+   "fiyat_carpani": 0.84,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.28,
+   "turler": [
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 107,
+   "ad": "Ercan Oto Kiralama",
+   "buyuk": false,
+   "renk": "#2E7D32",
+   "fiyat_carpani": 0.88,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 108,
+   "ad": "Akın Rent a Car",
+   "buyuk": false,
+   "renk": "#00838F",
+   "fiyat_carpani": 0.9,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 109,
+   "ad": "Serkan Araç Kiralama",
+   "buyuk": false,
+   "renk": "#9E9D24",
+   "fiyat_carpani": 0.8,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 110,
+   "ad": "Huzur Oto Kiralama",
+   "buyuk": false,
+   "renk": "#9E9D24",
+   "fiyat_carpani": 0.91,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 111,
+   "ad": "Tuzla Rent a Car",
+   "buyuk": false,
+   "renk": "#8D6E63",
+   "fiyat_carpani": 0.91,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 112,
+   "ad": "Ekspres Araç Kiralama",
+   "buyuk": false,
+   "renk": "#5D4037",
+   "fiyat_carpani": 0.76,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 113,
+   "ad": "Murat Oto",
+   "buyuk": false,
+   "renk": "#1565C0",
+   "fiyat_carpani": 0.82,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 114,
+   "ad": "Zeytinburnu Rent a Car",
+   "buyuk": false,
+   "renk": "#8D6E63",
+   "fiyat_carpani": 0.76,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.29,
+   "turler": [
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 115,
+   "ad": "Zeytinburnu Araç Kiralama",
+   "buyuk": false,
+   "renk": "#00695C",
+   "fiyat_carpani": 0.82,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 116,
+   "ad": "Çatalca Oto Kiralama",
+   "buyuk": false,
+   "renk": "#283593",
+   "fiyat_carpani": 0.85,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 117,
+   "ad": "Huzur Oto",
+   "buyuk": false,
+   "renk": "#D84315",
+   "fiyat_carpani": 0.95,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 118,
+   "ad": "Sinan Oto Kiralama",
+   "buyuk": false,
+   "renk": "#9E9D24",
+   "fiyat_carpani": 0.91,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.28,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 119,
+   "ad": "Sinan Rent a Car",
+   "buyuk": false,
+   "renk": "#1565C0",
+   "fiyat_carpani": 0.86,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 120,
+   "ad": "Sarı Rent a Car",
+   "buyuk": false,
+   "renk": "#D84315",
+   "fiyat_carpani": 0.95,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 121,
+   "ad": "Çekmeköy Araç Kiralama",
+   "buyuk": false,
+   "renk": "#00838F",
+   "fiyat_carpani": 0.9,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 122,
+   "ad": "Çekmeköy Oto Kiralama",
+   "buyuk": false,
+   "renk": "#6D4C41",
+   "fiyat_carpani": 0.81,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 123,
+   "ad": "Ümraniye Oto",
+   "buyuk": false,
+   "renk": "#5D4037",
+   "fiyat_carpani": 0.77,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 124,
+   "ad": "Çetin Oto Kiralama",
+   "buyuk": false,
+   "renk": "#7B1FA2",
+   "fiyat_carpani": 0.92,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.28,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 125,
+   "ad": "Cengiz Oto",
+   "buyuk": false,
+   "renk": "#AD1457",
+   "fiyat_carpani": 0.84,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.27,
+   "turler": [
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 126,
+   "ad": "Üsküdar Oto Kiralama",
+   "buyuk": false,
+   "renk": "#5D4037",
+   "fiyat_carpani": 0.95,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.3,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 127,
+   "ad": "Okan Araç Kiralama",
+   "buyuk": false,
+   "renk": "#455A64",
+   "fiyat_carpani": 0.81,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 128,
+   "ad": "Rota Oto Kiralama",
+   "buyuk": false,
+   "renk": "#2E7D32",
+   "fiyat_carpani": 0.89,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 129,
+   "ad": "Şile Araç Kiralama",
+   "buyuk": false,
+   "renk": "#5D4037",
+   "fiyat_carpani": 0.93,
+   "korsana_goz_yumar": true,
+   "pay_orani": 0.26,
+   "turler": [
+    "sabit",
+    "pay"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 130,
+   "ad": "Tuncay Oto Kiralama",
+   "buyuk": false,
+   "renk": "#455A64",
+   "fiyat_carpani": 0.78,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 131,
+   "ad": "Şahin Araç Kiralama",
+   "buyuk": false,
+   "renk": "#6D4C41",
+   "fiyat_carpani": 0.89,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.29,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 132,
+   "ad": "Levent Oto Kiralama",
+   "buyuk": false,
+   "renk": "#D84315",
+   "fiyat_carpani": 0.91,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.28,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": 133,
+   "ad": "Şişli Araç Kiralama",
+   "buyuk": false,
+   "renk": "#7B1FA2",
+   "fiyat_carpani": 0.86,
+   "korsana_goz_yumar": false,
+   "pay_orani": 0.27,
+   "turler": [
+    "sabit"
+   ],
+   "yas_araligi": [
+    5,
+    15
+   ],
+   "filo_araligi": [
+    3,
+    6
+   ]
+  }
+ ],
+ "subeler": [
+  {
+   "id": 1,
+   "firma_id": 9,
+   "ilce": "Arnavutköy",
+   "enlem": 41.274885,
+   "boylam": 28.752645
+  },
+  {
+   "id": 2,
+   "firma_id": 10,
+   "ilce": "Arnavutköy",
+   "enlem": 41.182437,
+   "boylam": 28.74559
+  },
+  {
+   "id": 3,
+   "firma_id": 11,
+   "ilce": "Arnavutköy",
+   "enlem": 41.190443,
+   "boylam": 28.731418
+  },
+  {
+   "id": 4,
+   "firma_id": 12,
+   "ilce": "Arnavutköy",
+   "enlem": 41.145917,
+   "boylam": 28.621179
+  },
+  {
+   "id": 5,
+   "firma_id": 1,
+   "ilce": "Ataşehir",
+   "enlem": 40.991381,
+   "boylam": 29.089241
+  },
+  {
+   "id": 6,
+   "firma_id": 3,
+   "ilce": "Ataşehir",
+   "enlem": 40.976364,
+   "boylam": 29.098849
+  },
+  {
+   "id": 7,
+   "firma_id": 6,
+   "ilce": "Ataşehir",
+   "enlem": 40.99605,
+   "boylam": 29.103221
+  },
+  {
+   "id": 8,
+   "firma_id": 13,
+   "ilce": "Ataşehir",
+   "enlem": 40.991946,
+   "boylam": 29.151656
+  },
+  {
+   "id": 9,
+   "firma_id": 14,
+   "ilce": "Ataşehir",
+   "enlem": 40.998191,
+   "boylam": 29.082582
+  },
+  {
+   "id": 10,
+   "firma_id": 15,
+   "ilce": "Ataşehir",
+   "enlem": 40.984506,
+   "boylam": 29.130782
+  },
+  {
+   "id": 11,
+   "firma_id": 16,
+   "ilce": "Avcılar",
+   "enlem": 41.06078,
+   "boylam": 28.717544
+  },
+  {
+   "id": 12,
+   "firma_id": 17,
+   "ilce": "Avcılar",
+   "enlem": 40.981842,
+   "boylam": 28.71264
+  },
+  {
+   "id": 13,
+   "firma_id": 18,
+   "ilce": "Avcılar",
+   "enlem": 40.980567,
+   "boylam": 28.732622
+  },
+  {
+   "id": 14,
+   "firma_id": 19,
+   "ilce": "Avcılar",
+   "enlem": 40.984385,
+   "boylam": 28.705009
+  },
+  {
+   "id": 15,
+   "firma_id": 20,
+   "ilce": "Bahçelievler",
+   "enlem": 41.01007,
+   "boylam": 28.836077
+  },
+  {
+   "id": 16,
+   "firma_id": 21,
+   "ilce": "Bahçelievler",
+   "enlem": 40.994629,
+   "boylam": 28.837746
+  },
+  {
+   "id": 17,
+   "firma_id": 22,
+   "ilce": "Bahçelievler",
+   "enlem": 41.020179,
+   "boylam": 28.846964
+  },
+  {
+   "id": 18,
+   "firma_id": 1,
+   "ilce": "Bakırköy",
+   "enlem": 40.967639,
+   "boylam": 28.799939
+  },
+  {
+   "id": 19,
+   "firma_id": 4,
+   "ilce": "Bakırköy",
+   "enlem": 40.957214,
+   "boylam": 28.826789
+  },
+  {
+   "id": 20,
+   "firma_id": 23,
+   "ilce": "Bakırköy",
+   "enlem": 40.9869,
+   "boylam": 28.842976
+  },
+  {
+   "id": 21,
+   "firma_id": 24,
+   "ilce": "Bakırköy",
+   "enlem": 40.983081,
+   "boylam": 28.850755
+  },
+  {
+   "id": 22,
+   "firma_id": 25,
+   "ilce": "Bakırköy",
+   "enlem": 40.983502,
+   "boylam": 28.881587
+  },
+  {
+   "id": 23,
+   "firma_id": 26,
+   "ilce": "Bayrampaşa",
+   "enlem": 41.066644,
+   "boylam": 28.886206
+  },
+  {
+   "id": 24,
+   "firma_id": 27,
+   "ilce": "Bayrampaşa",
+   "enlem": 41.036353,
+   "boylam": 28.913587
+  },
+  {
+   "id": 25,
+   "firma_id": 28,
+   "ilce": "Bayrampaşa",
+   "enlem": 41.05231,
+   "boylam": 28.892658
+  },
+  {
+   "id": 26,
+   "firma_id": 29,
+   "ilce": "Bayrampaşa",
+   "enlem": 41.037934,
+   "boylam": 28.899961
+  },
+  {
+   "id": 27,
+   "firma_id": 30,
+   "ilce": "Bağcılar",
+   "enlem": 41.03425,
+   "boylam": 28.854259
+  },
+  {
+   "id": 28,
+   "firma_id": 31,
+   "ilce": "Bağcılar",
+   "enlem": 41.029287,
+   "boylam": 28.822337
+  },
+  {
+   "id": 29,
+   "firma_id": 32,
+   "ilce": "Bağcılar",
+   "enlem": 41.0591,
+   "boylam": 28.829163
+  },
+  {
+   "id": 30,
+   "firma_id": 33,
+   "ilce": "Bağcılar",
+   "enlem": 41.048369,
+   "boylam": 28.812252
+  },
+  {
+   "id": 31,
+   "firma_id": 1,
+   "ilce": "Başakşehir",
+   "enlem": 41.111152,
+   "boylam": 28.780117
+  },
+  {
+   "id": 32,
+   "firma_id": 2,
+   "ilce": "Başakşehir",
+   "enlem": 41.109907,
+   "boylam": 28.799938
+  },
+  {
+   "id": 33,
+   "firma_id": 5,
+   "ilce": "Başakşehir",
+   "enlem": 41.069327,
+   "boylam": 28.681907
+  },
+  {
+   "id": 34,
+   "firma_id": 34,
+   "ilce": "Başakşehir",
+   "enlem": 41.101973,
+   "boylam": 28.808599
+  },
+  {
+   "id": 35,
+   "firma_id": 35,
+   "ilce": "Başakşehir",
+   "enlem": 41.068688,
+   "boylam": 28.807513
+  },
+  {
+   "id": 36,
+   "firma_id": 36,
+   "ilce": "Başakşehir",
+   "enlem": 41.118881,
+   "boylam": 28.810808
+  },
+  {
+   "id": 37,
+   "firma_id": 37,
+   "ilce": "Beykoz",
+   "enlem": 41.092191,
+   "boylam": 29.078838
+  },
+  {
+   "id": 38,
+   "firma_id": 38,
+   "ilce": "Beykoz",
+   "enlem": 41.090022,
+   "boylam": 29.101066
+  },
+  {
+   "id": 39,
+   "firma_id": 39,
+   "ilce": "Beykoz",
+   "enlem": 41.107562,
+   "boylam": 29.107208
+  },
+  {
+   "id": 40,
+   "firma_id": 1,
+   "ilce": "Beylikdüzü",
+   "enlem": 41.010042,
+   "boylam": 28.639161
+  },
+  {
+   "id": 41,
+   "firma_id": 3,
+   "ilce": "Beylikdüzü",
+   "enlem": 41.008949,
+   "boylam": 28.650412
+  },
+  {
+   "id": 42,
+   "firma_id": 6,
+   "ilce": "Beylikdüzü",
+   "enlem": 40.9823,
+   "boylam": 28.653884
+  },
+  {
+   "id": 43,
+   "firma_id": 40,
+   "ilce": "Beylikdüzü",
+   "enlem": 40.980567,
+   "boylam": 28.668258
+  },
+  {
+   "id": 44,
+   "firma_id": 41,
+   "ilce": "Beylikdüzü",
+   "enlem": 40.99252,
+   "boylam": 28.59769
+  },
+  {
+   "id": 45,
+   "firma_id": 42,
+   "ilce": "Beylikdüzü",
+   "enlem": 41.003265,
+   "boylam": 28.639872
+  },
+  {
+   "id": 46,
+   "firma_id": 43,
+   "ilce": "Beyoğlu",
+   "enlem": 41.03176,
+   "boylam": 28.981165
+  },
+  {
+   "id": 47,
+   "firma_id": 44,
+   "ilce": "Beyoğlu",
+   "enlem": 41.043469,
+   "boylam": 28.948052
+  },
+  {
+   "id": 48,
+   "firma_id": 45,
+   "ilce": "Beyoğlu",
+   "enlem": 41.038212,
+   "boylam": 28.980987
+  },
+  {
+   "id": 49,
+   "firma_id": 2,
+   "ilce": "Beşiktaş",
+   "enlem": 41.075066,
+   "boylam": 29.026507
+  },
+  {
+   "id": 50,
+   "firma_id": 4,
+   "ilce": "Beşiktaş",
+   "enlem": 41.045418,
+   "boylam": 29.018204
+  },
+  {
+   "id": 51,
+   "firma_id": 8,
+   "ilce": "Beşiktaş",
+   "enlem": 41.055197,
+   "boylam": 29.011641
+  },
+  {
+   "id": 52,
+   "firma_id": 46,
+   "ilce": "Beşiktaş",
+   "enlem": 41.067199,
+   "boylam": 29.02369
+  },
+  {
+   "id": 53,
+   "firma_id": 47,
+   "ilce": "Beşiktaş",
+   "enlem": 41.048474,
+   "boylam": 29.009507
+  },
+  {
+   "id": 54,
+   "firma_id": 48,
+   "ilce": "Büyükçekmece",
+   "enlem": 41.020995,
+   "boylam": 28.575896
+  },
+  {
+   "id": 55,
+   "firma_id": 49,
+   "ilce": "Büyükçekmece",
+   "enlem": 41.018482,
+   "boylam": 28.619803
+  },
+  {
+   "id": 56,
+   "firma_id": 50,
+   "ilce": "Büyükçekmece",
+   "enlem": 41.011746,
+   "boylam": 28.506077
+  },
+  {
+   "id": 57,
+   "firma_id": 51,
+   "ilce": "Büyükçekmece",
+   "enlem": 41.025338,
+   "boylam": 28.623236
+  },
+  {
+   "id": 58,
+   "firma_id": 52,
+   "ilce": "Esenler",
+   "enlem": 41.037012,
+   "boylam": 28.880721
+  },
+  {
+   "id": 59,
+   "firma_id": 53,
+   "ilce": "Esenler",
+   "enlem": 41.050839,
+   "boylam": 28.881244
+  },
+  {
+   "id": 60,
+   "firma_id": 54,
+   "ilce": "Esenler",
+   "enlem": 41.052937,
+   "boylam": 28.871623
+  },
+  {
+   "id": 61,
+   "firma_id": 2,
+   "ilce": "Esenyurt",
+   "enlem": 41.024442,
+   "boylam": 28.689271
+  },
+  {
+   "id": 62,
+   "firma_id": 4,
+   "ilce": "Esenyurt",
+   "enlem": 41.01615,
+   "boylam": 28.680481
+  },
+  {
+   "id": 63,
+   "firma_id": 7,
+   "ilce": "Esenyurt",
+   "enlem": 41.051729,
+   "boylam": 28.656693
+  },
+  {
+   "id": 64,
+   "firma_id": 55,
+   "ilce": "Esenyurt",
+   "enlem": 41.042899,
+   "boylam": 28.683414
+  },
+  {
+   "id": 65,
+   "firma_id": 56,
+   "ilce": "Esenyurt",
+   "enlem": 41.02982,
+   "boylam": 28.657953
+  },
+  {
+   "id": 66,
+   "firma_id": 57,
+   "ilce": "Eyüpsultan",
+   "enlem": 41.083789,
+   "boylam": 28.925926
+  },
+  {
+   "id": 67,
+   "firma_id": 58,
+   "ilce": "Eyüpsultan",
+   "enlem": 41.053668,
+   "boylam": 28.917056
+  },
+  {
+   "id": 68,
+   "firma_id": 59,
+   "ilce": "Eyüpsultan",
+   "enlem": 41.07886,
+   "boylam": 28.93423
+  },
+  {
+   "id": 69,
+   "firma_id": 60,
+   "ilce": "Fatih",
+   "enlem": 41.009688,
+   "boylam": 28.978493
+  },
+  {
+   "id": 70,
+   "firma_id": 61,
+   "ilce": "Fatih",
+   "enlem": 40.99501,
+   "boylam": 28.924541
+  },
+  {
+   "id": 71,
+   "firma_id": 62,
+   "ilce": "Fatih",
+   "enlem": 41.008494,
+   "boylam": 28.95933
+  },
+  {
+   "id": 72,
+   "firma_id": 63,
+   "ilce": "Fatih",
+   "enlem": 41.007073,
+   "boylam": 28.935932
+  },
+  {
+   "id": 73,
+   "firma_id": 64,
+   "ilce": "Gaziosmanpaşa",
+   "enlem": 41.086916,
+   "boylam": 28.913292
+  },
+  {
+   "id": 74,
+   "firma_id": 65,
+   "ilce": "Gaziosmanpaşa",
+   "enlem": 41.059711,
+   "boylam": 28.933153
+  },
+  {
+   "id": 75,
+   "firma_id": 66,
+   "ilce": "Gaziosmanpaşa",
+   "enlem": 41.062677,
+   "boylam": 28.913218
+  },
+  {
+   "id": 76,
+   "firma_id": 67,
+   "ilce": "Güngören",
+   "enlem": 41.014685,
+   "boylam": 28.894332
+  },
+  {
+   "id": 77,
+   "firma_id": 68,
+   "ilce": "Güngören",
+   "enlem": 41.008529,
+   "boylam": 28.882768
+  },
+  {
+   "id": 78,
+   "firma_id": 69,
+   "ilce": "Güngören",
+   "enlem": 41.020841,
+   "boylam": 28.879542
+  },
+  {
+   "id": 79,
+   "firma_id": 70,
+   "ilce": "Güngören",
+   "enlem": 41.027685,
+   "boylam": 28.872545
+  },
+  {
+   "id": 80,
+   "firma_id": 1,
+   "ilce": "Kadıköy",
+   "enlem": 40.986933,
+   "boylam": 29.031677
+  },
+  {
+   "id": 81,
+   "firma_id": 3,
+   "ilce": "Kadıköy",
+   "enlem": 40.977161,
+   "boylam": 29.065283
+  },
+  {
+   "id": 82,
+   "firma_id": 7,
+   "ilce": "Kadıköy",
+   "enlem": 41.005338,
+   "boylam": 29.040503
+  },
+  {
+   "id": 83,
+   "firma_id": 71,
+   "ilce": "Kadıköy",
+   "enlem": 40.977283,
+   "boylam": 29.053798
+  },
+  {
+   "id": 84,
+   "firma_id": 72,
+   "ilce": "Kadıköy",
+   "enlem": 40.984531,
+   "boylam": 29.075651
+  },
+  {
+   "id": 85,
+   "firma_id": 73,
+   "ilce": "Kadıköy",
+   "enlem": 40.976673,
+   "boylam": 29.082323
+  },
+  {
+   "id": 86,
+   "firma_id": 1,
+   "ilce": "Kartal",
+   "enlem": 40.887081,
+   "boylam": 29.18223
+  },
+  {
+   "id": 87,
+   "firma_id": 2,
+   "ilce": "Kartal",
+   "enlem": 40.913566,
+   "boylam": 29.175193
+  },
+  {
+   "id": 88,
+   "firma_id": 5,
+   "ilce": "Kartal",
+   "enlem": 40.914002,
+   "boylam": 29.201686
+  },
+  {
+   "id": 89,
+   "firma_id": 74,
+   "ilce": "Kartal",
+   "enlem": 40.909978,
+   "boylam": 29.219907
+  },
+  {
+   "id": 90,
+   "firma_id": 75,
+   "ilce": "Kartal",
+   "enlem": 40.901365,
+   "boylam": 29.2001
+  },
+  {
+   "id": 91,
+   "firma_id": 76,
+   "ilce": "Kartal",
+   "enlem": 40.884325,
+   "boylam": 29.203679
+  },
+  {
+   "id": 92,
+   "firma_id": 77,
+   "ilce": "Kâğıthane",
+   "enlem": 41.082055,
+   "boylam": 29.006067
+  },
+  {
+   "id": 93,
+   "firma_id": 78,
+   "ilce": "Kâğıthane",
+   "enlem": 41.085705,
+   "boylam": 28.995864
+  },
+  {
+   "id": 94,
+   "firma_id": 79,
+   "ilce": "Kâğıthane",
+   "enlem": 41.080874,
+   "boylam": 28.975413
+  },
+  {
+   "id": 95,
+   "firma_id": 80,
+   "ilce": "Küçükçekmece",
+   "enlem": 40.997652,
+   "boylam": 28.776477
+  },
+  {
+   "id": 96,
+   "firma_id": 81,
+   "ilce": "Küçükçekmece",
+   "enlem": 41.053222,
+   "boylam": 28.77558
+  },
+  {
+   "id": 97,
+   "firma_id": 82,
+   "ilce": "Küçükçekmece",
+   "enlem": 41.055637,
+   "boylam": 28.790111
+  },
+  {
+   "id": 98,
+   "firma_id": 83,
+   "ilce": "Küçükçekmece",
+   "enlem": 41.05437,
+   "boylam": 28.79952
+  },
+  {
+   "id": 99,
+   "firma_id": 1,
+   "ilce": "Maltepe",
+   "enlem": 40.919682,
+   "boylam": 29.171434
+  },
+  {
+   "id": 100,
+   "firma_id": 3,
+   "ilce": "Maltepe",
+   "enlem": 40.956727,
+   "boylam": 29.117457
+  },
+  {
+   "id": 101,
+   "firma_id": 6,
+   "ilce": "Maltepe",
+   "enlem": 40.922249,
+   "boylam": 29.139148
+  },
+  {
+   "id": 102,
+   "firma_id": 84,
+   "ilce": "Maltepe",
+   "enlem": 40.933806,
+   "boylam": 29.133131
+  },
+  {
+   "id": 103,
+   "firma_id": 85,
+   "ilce": "Maltepe",
+   "enlem": 40.921352,
+   "boylam": 29.157683
+  },
+  {
+   "id": 104,
+   "firma_id": 86,
+   "ilce": "Maltepe",
+   "enlem": 40.926222,
+   "boylam": 29.164694
+  },
+  {
+   "id": 105,
+   "firma_id": 2,
+   "ilce": "Pendik",
+   "enlem": 40.919056,
+   "boylam": 29.308343
+  },
+  {
+   "id": 106,
+   "firma_id": 3,
+   "ilce": "Pendik",
+   "enlem": 40.926107,
+   "boylam": 29.316815
+  },
+  {
+   "id": 107,
+   "firma_id": 6,
+   "ilce": "Pendik",
+   "enlem": 40.881393,
+   "boylam": 29.23783
+  },
+  {
+   "id": 108,
+   "firma_id": 87,
+   "ilce": "Pendik",
+   "enlem": 40.886936,
+   "boylam": 29.244437
+  },
+  {
+   "id": 109,
+   "firma_id": 88,
+   "ilce": "Pendik",
+   "enlem": 40.876894,
+   "boylam": 29.262693
+  },
+  {
+   "id": 110,
+   "firma_id": 89,
+   "ilce": "Pendik",
+   "enlem": 40.930451,
+   "boylam": 29.307486
+  },
+  {
+   "id": 111,
+   "firma_id": 90,
+   "ilce": "Sancaktepe",
+   "enlem": 40.962286,
+   "boylam": 29.227149
+  },
+  {
+   "id": 112,
+   "firma_id": 91,
+   "ilce": "Sancaktepe",
+   "enlem": 40.990519,
+   "boylam": 29.222265
+  },
+  {
+   "id": 113,
+   "firma_id": 92,
+   "ilce": "Sancaktepe",
+   "enlem": 40.990975,
+   "boylam": 29.232802
+  },
+  {
+   "id": 114,
+   "firma_id": 93,
+   "ilce": "Sancaktepe",
+   "enlem": 41.004994,
+   "boylam": 29.191351
+  },
+  {
+   "id": 115,
+   "firma_id": 1,
+   "ilce": "Sarıyer",
+   "enlem": 41.110168,
+   "boylam": 28.993674
+  },
+  {
+   "id": 116,
+   "firma_id": 4,
+   "ilce": "Sarıyer",
+   "enlem": 41.156,
+   "boylam": 29.028992
+  },
+  {
+   "id": 117,
+   "firma_id": 5,
+   "ilce": "Sarıyer",
+   "enlem": 41.168516,
+   "boylam": 29.050746
+  },
+  {
+   "id": 118,
+   "firma_id": 94,
+   "ilce": "Sarıyer",
+   "enlem": 41.114296,
+   "boylam": 29.051974
+  },
+  {
+   "id": 119,
+   "firma_id": 95,
+   "ilce": "Sarıyer",
+   "enlem": 41.108305,
+   "boylam": 29.007097
+  },
+  {
+   "id": 120,
+   "firma_id": 96,
+   "ilce": "Sarıyer",
+   "enlem": 41.100461,
+   "boylam": 28.993601
+  },
+  {
+   "id": 121,
+   "firma_id": 97,
+   "ilce": "Silivri",
+   "enlem": 41.097238,
+   "boylam": 28.163699
+  },
+  {
+   "id": 122,
+   "firma_id": 98,
+   "ilce": "Silivri",
+   "enlem": 41.08715,
+   "boylam": 28.15747
+  },
+  {
+   "id": 123,
+   "firma_id": 99,
+   "ilce": "Silivri",
+   "enlem": 41.061091,
+   "boylam": 28.345704
+  },
+  {
+   "id": 124,
+   "firma_id": 100,
+   "ilce": "Silivri",
+   "enlem": 41.160663,
+   "boylam": 28.190996
+  },
+  {
+   "id": 125,
+   "firma_id": 101,
+   "ilce": "Sultanbeyli",
+   "enlem": 40.964101,
+   "boylam": 29.27307
+  },
+  {
+   "id": 126,
+   "firma_id": 102,
+   "ilce": "Sultanbeyli",
+   "enlem": 40.965048,
+   "boylam": 29.264808
+  },
+  {
+   "id": 127,
+   "firma_id": 103,
+   "ilce": "Sultanbeyli",
+   "enlem": 40.970768,
+   "boylam": 29.273498
+  },
+  {
+   "id": 128,
+   "firma_id": 104,
+   "ilce": "Sultanbeyli",
+   "enlem": 40.971469,
+   "boylam": 29.262356
+  },
+  {
+   "id": 129,
+   "firma_id": 105,
+   "ilce": "Sultangazi",
+   "enlem": 41.103799,
+   "boylam": 28.905922
+  },
+  {
+   "id": 130,
+   "firma_id": 106,
+   "ilce": "Sultangazi",
+   "enlem": 41.105882,
+   "boylam": 28.87181
+  },
+  {
+   "id": 131,
+   "firma_id": 107,
+   "ilce": "Sultangazi",
+   "enlem": 41.112053,
+   "boylam": 28.863897
+  },
+  {
+   "id": 132,
+   "firma_id": 108,
+   "ilce": "Sultangazi",
+   "enlem": 41.111522,
+   "boylam": 28.879264
+  },
+  {
+   "id": 133,
+   "firma_id": 109,
+   "ilce": "Tuzla",
+   "enlem": 40.816797,
+   "boylam": 29.296723
+  },
+  {
+   "id": 134,
+   "firma_id": 110,
+   "ilce": "Tuzla",
+   "enlem": 40.872991,
+   "boylam": 29.349203
+  },
+  {
+   "id": 135,
+   "firma_id": 111,
+   "ilce": "Tuzla",
+   "enlem": 40.887402,
+   "boylam": 29.344312
+  },
+  {
+   "id": 136,
+   "firma_id": 112,
+   "ilce": "Zeytinburnu",
+   "enlem": 41.018477,
+   "boylam": 28.910908
+  },
+  {
+   "id": 137,
+   "firma_id": 113,
+   "ilce": "Zeytinburnu",
+   "enlem": 40.997323,
+   "boylam": 28.910728
+  },
+  {
+   "id": 138,
+   "firma_id": 114,
+   "ilce": "Zeytinburnu",
+   "enlem": 40.989287,
+   "boylam": 28.911573
+  },
+  {
+   "id": 139,
+   "firma_id": 115,
+   "ilce": "Zeytinburnu",
+   "enlem": 40.99464,
+   "boylam": 28.899117
+  },
+  {
+   "id": 140,
+   "firma_id": 116,
+   "ilce": "Çatalca",
+   "enlem": 41.13726,
+   "boylam": 28.455004
+  },
+  {
+   "id": 141,
+   "firma_id": 117,
+   "ilce": "Çatalca",
+   "enlem": 41.231126,
+   "boylam": 28.500916
+  },
+  {
+   "id": 142,
+   "firma_id": 118,
+   "ilce": "Çatalca",
+   "enlem": 41.150941,
+   "boylam": 28.457028
+  },
+  {
+   "id": 143,
+   "firma_id": 119,
+   "ilce": "Çatalca",
+   "enlem": 41.161303,
+   "boylam": 28.457208
+  },
+  {
+   "id": 144,
+   "firma_id": 120,
+   "ilce": "Çekmeköy",
+   "enlem": 41.034158,
+   "boylam": 29.229152
+  },
+  {
+   "id": 145,
+   "firma_id": 121,
+   "ilce": "Çekmeköy",
+   "enlem": 41.021589,
+   "boylam": 29.201295
+  },
+  {
+   "id": 146,
+   "firma_id": 122,
+   "ilce": "Çekmeköy",
+   "enlem": 41.044328,
+   "boylam": 29.236063
+  },
+  {
+   "id": 147,
+   "firma_id": 2,
+   "ilce": "Ümraniye",
+   "enlem": 41.019761,
+   "boylam": 29.104973
+  },
+  {
+   "id": 148,
+   "firma_id": 5,
+   "ilce": "Ümraniye",
+   "enlem": 41.022929,
+   "boylam": 29.133142
+  },
+  {
+   "id": 149,
+   "firma_id": 8,
+   "ilce": "Ümraniye",
+   "enlem": 41.048142,
+   "boylam": 29.103847
+  },
+  {
+   "id": 150,
+   "firma_id": 123,
+   "ilce": "Ümraniye",
+   "enlem": 41.035994,
+   "boylam": 29.102695
+  },
+  {
+   "id": 151,
+   "firma_id": 124,
+   "ilce": "Ümraniye",
+   "enlem": 41.026198,
+   "boylam": 29.102105
+  },
+  {
+   "id": 152,
+   "firma_id": 2,
+   "ilce": "Üsküdar",
+   "enlem": 41.022014,
+   "boylam": 29.016675
+  },
+  {
+   "id": 153,
+   "firma_id": 4,
+   "ilce": "Üsküdar",
+   "enlem": 41.002137,
+   "boylam": 29.019192
+  },
+  {
+   "id": 154,
+   "firma_id": 7,
+   "ilce": "Üsküdar",
+   "enlem": 41.009025,
+   "boylam": 29.063647
+  },
+  {
+   "id": 155,
+   "firma_id": 125,
+   "ilce": "Üsküdar",
+   "enlem": 40.996653,
+   "boylam": 29.071332
+  },
+  {
+   "id": 156,
+   "firma_id": 126,
+   "ilce": "Üsküdar",
+   "enlem": 41.010355,
+   "boylam": 29.030151
+  },
+  {
+   "id": 157,
+   "firma_id": 127,
+   "ilce": "Şile",
+   "enlem": 41.174567,
+   "boylam": 29.609582
+  },
+  {
+   "id": 158,
+   "firma_id": 128,
+   "ilce": "Şile",
+   "enlem": 41.134502,
+   "boylam": 29.845835
+  },
+  {
+   "id": 159,
+   "firma_id": 129,
+   "ilce": "Şile",
+   "enlem": 41.169456,
+   "boylam": 29.615321
+  },
+  {
+   "id": 160,
+   "firma_id": 130,
+   "ilce": "Şile",
+   "enlem": 41.161894,
+   "boylam": 29.578651
+  },
+  {
+   "id": 161,
+   "firma_id": 1,
+   "ilce": "Şişli",
+   "enlem": 41.073112,
+   "boylam": 28.993426
+  },
+  {
+   "id": 162,
+   "firma_id": 3,
+   "ilce": "Şişli",
+   "enlem": 41.067564,
+   "boylam": 29.002013
+  },
+  {
+   "id": 163,
+   "firma_id": 5,
+   "ilce": "Şişli",
+   "enlem": 41.063233,
+   "boylam": 28.980025
+  },
+  {
+   "id": 164,
+   "firma_id": 131,
+   "ilce": "Şişli",
+   "enlem": 41.051835,
+   "boylam": 28.990613
+  },
+  {
+   "id": 165,
+   "firma_id": 132,
+   "ilce": "Şişli",
+   "enlem": 41.058155,
+   "boylam": 28.987315
+  },
+  {
+   "id": 166,
+   "firma_id": 133,
+   "ilce": "Şişli",
+   "enlem": 41.074501,
+   "boylam": 29.011574
+  }
+ ]
+}
