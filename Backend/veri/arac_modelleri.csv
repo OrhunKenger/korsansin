@@ -1,62 +1,62 @@
 id,ad,gercek,kategori,sinif,yakit,hibrit,depo,karma,konfor,dayaniklilik,ilk,son,genel_tl,p05_tl,p615_tl,kaynak,tahmini
-1,Fiyat Egeo,Fiat Egea Sedan 1.3 Multijet,ikinci_el,ekonomi,motorin,0,45,4.4,3,4,2015,2026,893000,960000,785000,https://gecmisi.com.tr/fiat-egea-fiyat-gecmisi,0
-2,Fiyat Egeo Kros,Fiat Egea Cross 1.6 Multijet,ikinci_el,orta,motorin,0,47,4.9,3,4,2020,2026,1200000,,,https://gecmisi.com.tr/fiat-egea-cross-fiyat-gecmisi,0
-3,Fiyat Linya,Fiat Linea 1.3 Multijet,ikinci_el,ekonomi,motorin,0,45,4.7,3,3,2007,2016,484000,,590000,https://gecmisi.com.tr/fiat-linea-fiyat-gecmisi,0
-4,Fiyat Albeo,Fiat Albea 1.3 Multijet,ikinci_el,ekonomi,motorin,0,48,4.9,2,3,2002,2012,306000,,,https://gecmisi.com.tr/fiat-albea-fiyat-gecmisi,0
-5,Fiyat Paliyo,Fiat Palio 1.4,ikinci_el,ekonomi,benzin,0,48,7.0,2,3,2002,2012,271000,,,https://gecmisi.com.tr/fiat-palio-fiyat-gecmisi,0
+1,Fiyat Egea,Fiat Egea Sedan 1.3 Multijet,ikinci_el,ekonomi,motorin,0,45,4.4,3,4,2015,2026,893000,960000,785000,https://gecmisi.com.tr/fiat-egea-fiyat-gecmisi,0
+2,Fiyat Egea Kros,Fiat Egea Cross 1.6 Multijet,ikinci_el,orta,motorin,0,47,4.9,3,4,2020,2026,1200000,,,https://gecmisi.com.tr/fiat-egea-cross-fiyat-gecmisi,0
+3,Fiyat Linia,Fiat Linea 1.3 Multijet,ikinci_el,ekonomi,motorin,0,45,4.7,3,3,2007,2016,484000,,590000,https://gecmisi.com.tr/fiat-linea-fiyat-gecmisi,0
+4,Fiyat Albia,Fiat Albea 1.3 Multijet,ikinci_el,ekonomi,motorin,0,48,4.9,2,3,2002,2012,306000,,,https://gecmisi.com.tr/fiat-albea-fiyat-gecmisi,0
+5,Fiyat Palyo,Fiat Palio 1.4,ikinci_el,ekonomi,benzin,0,48,7.0,2,3,2002,2012,271000,,,https://gecmisi.com.tr/fiat-palio-fiyat-gecmisi,0
 6,Fiyat Doblu,Fiat Doblo 1.3 Multijet,ikinci_el,ekonomi,motorin,0,60,5.6,2,4,2010,2026,733000,,,https://aytechoto.com/piyasa/fiat/doblo_combi,0
-7,Fiyat Fiyorino,Fiat Fiorino 1.3 Multijet,ikinci_el,ekonomi,motorin,0,45,4.6,2,4,2008,2024,654000,,,https://aytechoto.com/piyasa/fiat/fiorino_combi,0
-8,Ronalt Klio,Renault Clio 1.5 dCi,ikinci_el,ekonomi,motorin,0,45,3.8,3,4,2012,2026,828000,1229000,850000,https://gecmisi.com.tr/renault-clio-fiyat-gecmisi,0
-9,Ronalt Simbol,Renault Symbol 1.5 dCi,ikinci_el,ekonomi,motorin,0,50,4.2,2,4,2013,2020,514000,,665000,https://gecmisi.com.tr/renault-symbol-fiyat-gecmisi,0
-10,Ronalt Megan Sedan,Renault Megane Sedan 1.5 dCi,ikinci_el,orta,motorin,0,50,4.1,4,4,2016,2025,989000,1469000,1150000,https://gecmisi.com.tr/renault-megane-fiyat-gecmisi,0
-11,Ronalt Flüans,Renault Fluence 1.5 dCi,ikinci_el,orta,motorin,0,60,4.4,3,4,2010,2016,697000,,805000,https://gecmisi.com.tr/renault-fluence-fiyat-gecmisi,0
-12,Ronalt Kangu,Renault Kangoo 1.5 dCi,ikinci_el,ekonomi,motorin,0,60,5.3,2,4,2009,2022,539000,,,Fiyat bulunamadı; Doblo Cargo ortalaması (aytechoto) esas alındı,1
-13,Ronalt Kaptur,Renault Captur 1.5 dCi,ikinci_el,orta,motorin,0,45,4.0,3,4,2014,2026,1228000,,,https://gecmisi.com.tr/renault-captur-fiyat-gecmisi,0
-14,Daçya Sandaro,Dacia Sandero 1.5 dCi,ikinci_el,ekonomi,motorin,0,50,4.0,2,4,2013,2026,772000,,,https://gecmisi.com.tr/dacia-sandero-fiyat-gecmisi,0
-15,Daçya Daster,Dacia Duster 1.5 dCi,ikinci_el,orta,motorin,0,50,4.9,3,4,2012,2026,1088000,1250000,1055000,https://gecmisi.com.tr/dacia-duster-fiyat-gecmisi,0
-16,Daçya Lohan,Dacia Logan 1.5 dCi,ikinci_el,ekonomi,motorin,0,50,4.0,2,4,2013,2026,415000,,,https://gecmisi.com.tr/dacia-logan-fiyat-gecmisi,0
-17,Daçya Lodji,Dacia Lodgy 1.5 dCi,ikinci_el,ekonomi,motorin,0,50,4.6,2,4,2013,2021,721000,,,https://gecmisi.com.tr/dacia-lodgy-fiyat-gecmisi,0
-18,Toyata Korola,Toyota Corolla 1.4 D-4D,ikinci_el,orta,motorin,0,50,4.3,4,5,2013,2026,1033000,1525000,1295000,https://gecmisi.com.tr/toyota-corolla-fiyat-gecmisi,0
-19,Toyata Oris,Toyota Auris 1.4 D-4D,ikinci_el,orta,motorin,0,50,4.1,3,5,2013,2018,857000,,,https://gecmisi.com.tr/toyota-auris-fiyat-gecmisi,0
-20,Toyata Yariş,Toyota Yaris 1.33,ikinci_el,ekonomi,benzin,0,42,5.6,3,5,2012,2026,759000,,,https://gecmisi.com.tr/toyota-yaris-fiyat-gecmisi,0
-21,Toyata Si-Eçar,Toyota C-HR 1.8 hibrit,ikinci_el,orta,benzin,1,43,4.4,4,5,2017,2026,1749000,,,https://gecmisi.com.tr/toyota-c-hr-fiyat-gecmisi,0
+7,Fiyat Fiorina,Fiat Fiorino 1.3 Multijet,ikinci_el,ekonomi,motorin,0,45,4.6,2,4,2008,2024,654000,,,https://aytechoto.com/piyasa/fiat/fiorino_combi,0
+8,Renolt Klio,Renault Clio 1.5 dCi,ikinci_el,ekonomi,motorin,0,45,3.8,3,4,2012,2026,828000,1229000,850000,https://gecmisi.com.tr/renault-clio-fiyat-gecmisi,0
+9,Renolt Simbol,Renault Symbol 1.5 dCi,ikinci_el,ekonomi,motorin,0,50,4.2,2,4,2013,2020,514000,,665000,https://gecmisi.com.tr/renault-symbol-fiyat-gecmisi,0
+10,Renolt Megan Sedan,Renault Megane Sedan 1.5 dCi,ikinci_el,orta,motorin,0,50,4.1,4,4,2016,2025,989000,1469000,1150000,https://gecmisi.com.tr/renault-megane-fiyat-gecmisi,0
+11,Renolt Fluens,Renault Fluence 1.5 dCi,ikinci_el,orta,motorin,0,60,4.4,3,4,2010,2016,697000,,805000,https://gecmisi.com.tr/renault-fluence-fiyat-gecmisi,0
+12,Renolt Kangu,Renault Kangoo 1.5 dCi,ikinci_el,ekonomi,motorin,0,60,5.3,2,4,2009,2022,539000,,,Fiyat bulunamadı; Doblo Cargo ortalaması (aytechoto) esas alındı,1
+13,Renolt Kaptur,Renault Captur 1.5 dCi,ikinci_el,orta,motorin,0,45,4.0,3,4,2014,2026,1228000,,,https://gecmisi.com.tr/renault-captur-fiyat-gecmisi,0
+14,Dachia Sandera,Dacia Sandero 1.5 dCi,ikinci_el,ekonomi,motorin,0,50,4.0,2,4,2013,2026,772000,,,https://gecmisi.com.tr/dacia-sandero-fiyat-gecmisi,0
+15,Dachia Daster,Dacia Duster 1.5 dCi,ikinci_el,orta,motorin,0,50,4.9,3,4,2012,2026,1088000,1250000,1055000,https://gecmisi.com.tr/dacia-duster-fiyat-gecmisi,0
+16,Dachia Logen,Dacia Logan 1.5 dCi,ikinci_el,ekonomi,motorin,0,50,4.0,2,4,2013,2026,415000,,,https://gecmisi.com.tr/dacia-logan-fiyat-gecmisi,0
+17,Dachia Lodgi,Dacia Lodgy 1.5 dCi,ikinci_el,ekonomi,motorin,0,50,4.6,2,4,2013,2021,721000,,,https://gecmisi.com.tr/dacia-lodgy-fiyat-gecmisi,0
+18,Toyata Korolla,Toyota Corolla 1.4 D-4D,ikinci_el,orta,motorin,0,50,4.3,4,5,2013,2026,1033000,1525000,1295000,https://gecmisi.com.tr/toyota-corolla-fiyat-gecmisi,0
+19,Toyata Auriz,Toyota Auris 1.4 D-4D,ikinci_el,orta,motorin,0,50,4.1,3,5,2013,2018,857000,,,https://gecmisi.com.tr/toyota-auris-fiyat-gecmisi,0
+20,Toyata Yariz,Toyota Yaris 1.33,ikinci_el,ekonomi,benzin,0,42,5.6,3,5,2012,2026,759000,,,https://gecmisi.com.tr/toyota-yaris-fiyat-gecmisi,0
+21,Toyata C-HP,Toyota C-HR 1.8 hibrit,ikinci_el,orta,benzin,1,43,4.4,4,5,2017,2026,1749000,,,https://gecmisi.com.tr/toyota-c-hr-fiyat-gecmisi,0
 22,Hyondai Aksent Era,Hyundai Accent Era 1.5 CRDi,ikinci_el,ekonomi,motorin,0,45,5.0,2,4,2006,2012,495000,,,https://gecmisi.com.tr/hyundai-accent-era-fiyat-gecmisi,0
 23,Hyondai Aksent Blu,Hyundai Accent Blue 1.6 CRDi,ikinci_el,ekonomi,motorin,0,43,4.3,3,4,2011,2018,758000,,,https://gecmisi.com.tr/hyundai-accent-blue-fiyat-gecmisi,0
-24,Hyondai i-20,Hyundai i20 1.4,ikinci_el,ekonomi,benzin,0,45,6.0,3,4,2012,2026,1022000,1315000,1025000,https://gecmisi.com.tr/hyundai-i20-fiyat-gecmisi,0
-25,Hyondai i-30,Hyundai i30 1.6 CRDi,ikinci_el,orta,motorin,0,50,4.3,3,4,2012,2026,943000,,,https://gecmisi.com.tr/hyundai-i30-fiyat-gecmisi,0
+24,Hyondai i20,Hyundai i20 1.4,ikinci_el,ekonomi,benzin,0,45,6.0,3,4,2012,2026,1022000,1315000,1025000,https://gecmisi.com.tr/hyundai-i20-fiyat-gecmisi,0
+25,Hyondai i30,Hyundai i30 1.6 CRDi,ikinci_el,orta,motorin,0,50,4.3,3,4,2012,2026,943000,,,https://gecmisi.com.tr/hyundai-i30-fiyat-gecmisi,0
 26,Hyondai Elandra,Hyundai Elantra 1.6,ikinci_el,orta,benzin,0,50,6.6,3,4,2012,2026,941000,,,https://gecmisi.com.tr/hyundai-elantra-fiyat-gecmisi,0
 27,Hyondai Tukson,Hyundai Tucson 1.6 CRDi,ikinci_el,orta,motorin,0,54,5.4,4,4,2015,2026,1902000,,,https://gecmisi.com.tr/hyundai-tucson-fiyat-gecmisi,0
-28,Folksvagen Pola,Volkswagen Polo 1.4 TDI,ikinci_el,ekonomi,motorin,0,40,3.9,3,4,2010,2025,811000,1375000,1010000,https://gecmisi.com.tr/volkswagen-polo-fiyat-gecmisi,0
-29,Folksvagen Gulf,Volkswagen Golf 1.6 TDI,ikinci_el,orta,motorin,0,50,4.2,4,4,2010,2026,1125000,1795000,1350000,https://gecmisi.com.tr/volkswagen-golf-fiyat-gecmisi,0
-30,Folksvagen Ceta,Volkswagen Jetta 1.6 TDI,ikinci_el,orta,motorin,0,55,4.4,4,4,2011,2021,904000,,1200000,https://gecmisi.com.tr/volkswagen-jetta-fiyat-gecmisi,0
-31,Folksvagen Pasat,Volkswagen Passat 1.6 TDI,ikinci_el,orta,motorin,0,66,4.4,5,4,2011,2022,1404000,1929000,1650000,https://gecmisi.com.tr/volkswagen-passat-fiyat-gecmisi,0
-32,Folksvagen Kaddi,Volkswagen Caddy 1.6 TDI,ikinci_el,ekonomi,motorin,0,55,5.4,2,4,2010,2026,1053000,,,https://aytechoto.com/piyasa/volkswagen/caddy,0
-33,Folksvagen Tiguvan,Volkswagen Tiguan 1.4 TSI,ikinci_el,orta,benzin,0,58,6.6,4,4,2010,2026,1902000,2680000,1800000,https://gecmisi.com.tr/volkswagen-tiguan-fiyat-gecmisi,0
+28,Volksvagen Pola,Volkswagen Polo 1.4 TDI,ikinci_el,ekonomi,motorin,0,40,3.9,3,4,2010,2025,811000,1375000,1010000,https://gecmisi.com.tr/volkswagen-polo-fiyat-gecmisi,0
+29,Volksvagen Gulf,Volkswagen Golf 1.6 TDI,ikinci_el,orta,motorin,0,50,4.2,4,4,2010,2026,1125000,1795000,1350000,https://gecmisi.com.tr/volkswagen-golf-fiyat-gecmisi,0
+30,Volksvagen Jeta,Volkswagen Jetta 1.6 TDI,ikinci_el,orta,motorin,0,55,4.4,4,4,2011,2021,904000,,1200000,https://gecmisi.com.tr/volkswagen-jetta-fiyat-gecmisi,0
+31,Volksvagen Pasat,Volkswagen Passat 1.6 TDI,ikinci_el,orta,motorin,0,66,4.4,5,4,2011,2022,1404000,1929000,1650000,https://gecmisi.com.tr/volkswagen-passat-fiyat-gecmisi,0
+32,Volksvagen Kaddy,Volkswagen Caddy 1.6 TDI,ikinci_el,ekonomi,motorin,0,55,5.4,2,4,2010,2026,1053000,,,https://aytechoto.com/piyasa/volkswagen/caddy,0
+33,Volksvagen Tiguon,Volkswagen Tiguan 1.4 TSI,ikinci_el,orta,benzin,0,58,6.6,4,4,2010,2026,1902000,2680000,1800000,https://gecmisi.com.tr/volkswagen-tiguan-fiyat-gecmisi,0
 34,Fort Fokus,Ford Focus 1.6 TDCi,ikinci_el,orta,motorin,0,52,4.3,3,4,2011,2025,915000,1655000,1150000,https://gecmisi.com.tr/ford-focus-fiyat-gecmisi,0
-35,Fort Fiyesta,Ford Fiesta 1.4 TDCi,ikinci_el,ekonomi,motorin,0,42,4.2,3,3,2010,2023,551000,998000,875000,https://gecmisi.com.tr/ford-fiesta-fiyat-gecmisi,0
-36,Fort Kuryer,Ford Courier 1.5 TDCi,ikinci_el,ekonomi,motorin,0,48,4.6,2,4,2014,2026,986000,,,https://aytechoto.com/piyasa/ford/tourneo_courier,0
-37,Fort Konekt,Ford Connect 1.5 TDCi,ikinci_el,ekonomi,motorin,0,60,5.3,2,4,2014,2026,623000,,,https://aytechoto.com/piyasa/ford/tourneo_connect,0
+35,Fort Fiesto,Ford Fiesta 1.4 TDCi,ikinci_el,ekonomi,motorin,0,42,4.2,3,3,2010,2023,551000,998000,875000,https://gecmisi.com.tr/ford-fiesta-fiyat-gecmisi,0
+36,Fort Kurier,Ford Courier 1.5 TDCi,ikinci_el,ekonomi,motorin,0,48,4.6,2,4,2014,2026,986000,,,https://aytechoto.com/piyasa/ford/tourneo_courier,0
+37,Fort Konnect,Ford Connect 1.5 TDCi,ikinci_el,ekonomi,motorin,0,60,5.3,2,4,2014,2026,623000,,,https://aytechoto.com/piyasa/ford/tourneo_connect,0
 38,Fort Kuka,Ford Kuga 1.5 TDCi,ikinci_el,orta,motorin,0,60,5.0,4,4,2013,2026,1556000,,,https://gecmisi.com.tr/ford-kuga-fiyat-gecmisi,0
 39,Opal Astro,Opel Astra 1.6 CDTI,ikinci_el,orta,motorin,0,52,4.1,3,4,2010,2026,694000,1625000,945000,https://gecmisi.com.tr/opel-astra-fiyat-gecmisi,0
 40,Opal Korsa,Opel Corsa 1.3 CDTI,ikinci_el,ekonomi,motorin,0,45,3.9,3,3,2010,2026,704000,1300000,950000,https://gecmisi.com.tr/opel-corsa-fiyat-gecmisi,0
-41,Opal İnsinya,Opel Insignia 1.6 CDTI,ikinci_el,orta,motorin,0,70,4.6,4,4,2010,2022,1003000,,,https://gecmisi.com.tr/opel-insignia-fiyat-gecmisi,0
-42,Opal Kombu,Opel Combo 1.3 CDTI,ikinci_el,ekonomi,motorin,0,60,5.2,2,4,2012,2026,559000,,,Fiyat bulunamadı; Peugeot Partner ortalaması (aytechoto) esas alındı,1
-43,Handa Sivik,Honda Civic 1.6 Eco (fabrika LPG'li),ikinci_el,orta,lpg,0,45,7.5,4,5,2012,2025,1116000,1800000,1483000,https://gecmisi.com.tr/honda-civic-fiyat-gecmisi,0
-44,Handa Siti,Honda City 1.5,ikinci_el,ekonomi,benzin,0,40,5.8,3,5,2021,2025,1024000,,,https://gecmisi.com.tr/honda-city-fiyat-gecmisi,0
-45,Pejo 310,Peugeot 301 1.6 HDi,ikinci_el,ekonomi,motorin,0,50,4.1,2,3,2013,2023,627000,,,https://gecmisi.com.tr/peugeot-301-fiyat-gecmisi,0
-46,Pejo 380,Peugeot 308 1.6 HDi,ikinci_el,orta,motorin,0,53,4.0,3,3,2012,2026,930000,,,https://gecmisi.com.tr/peugeot-308-fiyat-gecmisi,0
-47,Pejo 3080,Peugeot 3008 1.5 BlueHDi,ikinci_el,orta,motorin,0,53,4.6,4,4,2013,2026,1802000,2075000,1595000,https://gecmisi.com.tr/peugeot-3008-fiyat-gecmisi,0
-48,Pejo Partnır,Peugeot Partner 1.6 HDi,ikinci_el,ekonomi,motorin,0,60,5.3,2,4,2010,2026,559000,,,https://aytechoto.com/piyasa/peugeot/partner,0
-49,Sitroen Si-Elize,Citroen C-Elysee 1.6 HDi,ikinci_el,ekonomi,motorin,0,50,4.1,2,3,2013,2023,688000,,,https://gecmisi.com.tr/citroen-c-elyse-fiyat-gecmisi,0
-50,Sitroen Si3,Citroen C3 1.2,ikinci_el,ekonomi,benzin,0,45,5.6,3,3,2012,2026,753000,,,https://gecmisi.com.tr/citroen-c3-fiyat-gecmisi,0
-51,Sitroen Berlingu,Citroen Berlingo 1.6 HDi,ikinci_el,ekonomi,motorin,0,60,5.4,2,4,2010,2026,1015000,,,https://aytechoto.com/piyasa/citroen/berlingo,0
-52,Skuda Oktavya,Skoda Octavia 1.6 TDI,ikinci_el,orta,motorin,0,50,4.1,4,4,2011,2026,1237000,1629000,1230000,https://gecmisi.com.tr/skoda-octavia-fiyat-gecmisi,0
+41,Opal Insigna,Opel Insignia 1.6 CDTI,ikinci_el,orta,motorin,0,70,4.6,4,4,2010,2022,1003000,,,https://gecmisi.com.tr/opel-insignia-fiyat-gecmisi,0
+42,Opal Kombo,Opel Combo 1.3 CDTI,ikinci_el,ekonomi,motorin,0,60,5.2,2,4,2012,2026,559000,,,Fiyat bulunamadı; Peugeot Partner ortalaması (aytechoto) esas alındı,1
+43,Handa Sivic,Honda Civic 1.6 Eco (fabrika LPG'li),ikinci_el,orta,lpg,0,45,7.5,4,5,2012,2025,1116000,1800000,1483000,https://gecmisi.com.tr/honda-civic-fiyat-gecmisi,0
+44,Handa Citi,Honda City 1.5,ikinci_el,ekonomi,benzin,0,40,5.8,3,5,2021,2025,1024000,,,https://gecmisi.com.tr/honda-city-fiyat-gecmisi,0
+45,Peugot 302,Peugeot 301 1.6 HDi,ikinci_el,ekonomi,motorin,0,50,4.1,2,3,2013,2023,627000,,,https://gecmisi.com.tr/peugeot-301-fiyat-gecmisi,0
+46,Peugot 309,Peugeot 308 1.6 HDi,ikinci_el,orta,motorin,0,53,4.0,3,3,2012,2026,930000,,,https://gecmisi.com.tr/peugeot-308-fiyat-gecmisi,0
+47,Peugot 3009,Peugeot 3008 1.5 BlueHDi,ikinci_el,orta,motorin,0,53,4.6,4,4,2013,2026,1802000,2075000,1595000,https://gecmisi.com.tr/peugeot-3008-fiyat-gecmisi,0
+48,Peugot Partnar,Peugeot Partner 1.6 HDi,ikinci_el,ekonomi,motorin,0,60,5.3,2,4,2010,2026,559000,,,https://aytechoto.com/piyasa/peugeot/partner,0
+49,Citroan C-Elize,Citroen C-Elysee 1.6 HDi,ikinci_el,ekonomi,motorin,0,50,4.1,2,3,2013,2023,688000,,,https://gecmisi.com.tr/citroen-c-elyse-fiyat-gecmisi,0
+50,Citroan C-3,Citroen C3 1.2,ikinci_el,ekonomi,benzin,0,45,5.6,3,3,2012,2026,753000,,,https://gecmisi.com.tr/citroen-c3-fiyat-gecmisi,0
+51,Citroan Berlingu,Citroen Berlingo 1.6 HDi,ikinci_el,ekonomi,motorin,0,60,5.4,2,4,2010,2026,1015000,,,https://aytechoto.com/piyasa/citroen/berlingo,0
+52,Skuda Oktavia,Skoda Octavia 1.6 TDI,ikinci_el,orta,motorin,0,50,4.1,4,4,2011,2026,1237000,1629000,1230000,https://gecmisi.com.tr/skoda-octavia-fiyat-gecmisi,0
 53,Skuda Süperb,Skoda Superb 1.6 TDI,ikinci_el,orta,motorin,0,66,4.4,5,4,2012,2026,1871000,2483000,1649000,https://gecmisi.com.tr/skoda-superb-fiyat-gecmisi,0
-54,Nisan Kaşkay,Nissan Qashqai 1.5 dCi,ikinci_el,orta,motorin,0,55,4.4,4,4,2012,2026,1495000,2163000,1450000,https://gecmisi.com.tr/nissan-qashqai-fiyat-gecmisi,0
-55,Nisan Cuke,Nissan Juke 1.5 dCi,ikinci_el,orta,motorin,0,46,4.2,3,4,2012,2026,1094000,,,https://gecmisi.com.tr/nissan-juke-fiyat-gecmisi,0
-56,Kea Riyo,Kia Rio 1.4 CRDi,ikinci_el,ekonomi,motorin,0,45,4.0,3,4,2012,2022,692000,,,https://gecmisi.com.tr/kia-rio-fiyat-gecmisi,0
-57,Kea Sid,Kia Ceed 1.6 CRDi,ikinci_el,orta,motorin,0,50,4.2,3,4,2012,2026,911000,,,https://gecmisi.com.tr/kia-ceed-fiyat-gecmisi,0
-58,Kea Sportaj,Kia Sportage 1.6 CRDi,ikinci_el,orta,motorin,0,54,5.3,4,4,2012,2026,1503000,,,https://gecmisi.com.tr/kia-sportage-fiyat-gecmisi,0
+54,Nisan Kashkai,Nissan Qashqai 1.5 dCi,ikinci_el,orta,motorin,0,55,4.4,4,4,2012,2026,1495000,2163000,1450000,https://gecmisi.com.tr/nissan-qashqai-fiyat-gecmisi,0
+55,Nisan Juko,Nissan Juke 1.5 dCi,ikinci_el,orta,motorin,0,46,4.2,3,4,2012,2026,1094000,,,https://gecmisi.com.tr/nissan-juke-fiyat-gecmisi,0
+56,Kio Riyo,Kia Rio 1.4 CRDi,ikinci_el,ekonomi,motorin,0,45,4.0,3,4,2012,2022,692000,,,https://gecmisi.com.tr/kia-rio-fiyat-gecmisi,0
+57,Kio Ceid,Kia Ceed 1.6 CRDi,ikinci_el,orta,motorin,0,50,4.2,3,4,2012,2026,911000,,,https://gecmisi.com.tr/kia-ceed-fiyat-gecmisi,0
+58,Kio Sportaj,Kia Sportage 1.6 CRDi,ikinci_el,orta,motorin,0,54,5.3,4,4,2012,2026,1503000,,,https://gecmisi.com.tr/kia-sportage-fiyat-gecmisi,0
 59,Siat Leyon,Seat Leon 1.6 TDI,ikinci_el,orta,motorin,0,50,4.1,3,4,2012,2026,1166000,1715000,1298000,https://gecmisi.com.tr/seat-leon-fiyat-gecmisi,0
 60,Siat Ibisa,Seat Ibiza 1.4 TDI,ikinci_el,ekonomi,motorin,0,40,3.8,3,3,2012,2026,822000,,,https://gecmisi.com.tr/seat-ibiza-fiyat-gecmisi,0
 61,Tog T11X,Togg T10X V1 RWD,sifir,orta,elektrik,0,52.4,16.9,4,4,2023,2026,2106000,,,https://gecmisi.com.tr/togg-t10x-fiyat-gecmisi,0
@@ -68,27 +68,27 @@ id,ad,gercek,kategori,sinif,yakit,hibrit,depo,karma,konfor,dayaniklilik,ilk,son,
 67,BWD Ato 2,BYD Atto 2,sifir,ekonomi,elektrik,0,45.1,14.9,3,4,2025,2026,1786000,,,https://gecmisi.com.tr/byd-atto-2-fiyat-gecmisi,0
 68,MJ4,MG4,sifir,ekonomi,elektrik,0,51,16.0,3,3,2023,2026,1496000,,,https://gecmisi.com.tr/mg-mg4-fiyat-gecmisi,0
 69,MJ ZX,MG ZS 1.5,sifir,ekonomi,benzin,0,50,6.9,3,3,2022,2026,1381000,,,https://gecmisi.com.tr/mg-zs-fiyat-gecmisi,0
-70,Çeri Tigo 7 Pro,Chery Tiggo 7 Pro 1.6 turbo,sifir,orta,benzin,0,51,7.2,4,3,2024,2026,1649000,,,https://gecmisi.com.tr/chery-tiggo-7-pro-fiyat-gecmisi,0
-71,Çeri Tigo 8 Pro,Chery Tiggo 8 Pro 1.6 turbo,sifir,orta,benzin,0,55,7.5,4,3,2024,2026,1781000,,,https://gecmisi.com.tr/chery-tiggo-8-pro-fiyat-gecmisi,0
-72,Pejo 2080,Peugeot 2008 1.2 turbo,sifir,orta,benzin,0,44,5.8,3,4,2020,2026,1559000,,,https://gecmisi.com.tr/peugeot-2008-fiyat-gecmisi,0
-73,Folksvagen Taygo,Volkswagen Taigo 1.0 TSI,sifir,orta,benzin,0,40,5.6,3,4,2022,2026,1652000,,,https://gecmisi.com.tr/volkswagen-taigo-fiyat-gecmisi,0
-74,Folksvagen Ti-Rok,Volkswagen T-Roc 1.5 TSI,sifir,orta,benzin,0,50,6.0,4,4,2018,2026,1954000,,,https://gecmisi.com.tr/volkswagen-t-roc-fiyat-gecmisi,0
-75,Ronalt Ostral,Renault Austral 1.2 E-Tech hibrit,sifir,orta,benzin,1,55,4.7,4,4,2023,2026,2235000,,,https://gecmisi.com.tr/renault-austral-fiyat-gecmisi,0
-76,Ronalt Talyant,Renault Taliant 1.0 turbo,sifir,ekonomi,benzin,0,50,5.5,3,4,2021,2026,938000,,,https://gecmisi.com.tr/renault-taliant-fiyat-gecmisi,0
-77,Daçya Cogır,Dacia Jogger 1.0 ECO-G (fabrika LPG'li),sifir,ekonomi,lpg,0,40,7.8,3,4,2022,2026,1161000,,,https://gecmisi.com.tr/dacia-jogger-fiyat-gecmisi,0
+70,Cheri Tigo 7 Pro,Chery Tiggo 7 Pro 1.6 turbo,sifir,orta,benzin,0,51,7.2,4,3,2024,2026,1649000,,,https://gecmisi.com.tr/chery-tiggo-7-pro-fiyat-gecmisi,0
+71,Cheri Tigo 8 Pro,Chery Tiggo 8 Pro 1.6 turbo,sifir,orta,benzin,0,55,7.5,4,3,2024,2026,1781000,,,https://gecmisi.com.tr/chery-tiggo-8-pro-fiyat-gecmisi,0
+72,Peugot 2009,Peugeot 2008 1.2 turbo,sifir,orta,benzin,0,44,5.8,3,4,2020,2026,1559000,,,https://gecmisi.com.tr/peugeot-2008-fiyat-gecmisi,0
+73,Volksvagen Taygo,Volkswagen Taigo 1.0 TSI,sifir,orta,benzin,0,40,5.6,3,4,2022,2026,1652000,,,https://gecmisi.com.tr/volkswagen-taigo-fiyat-gecmisi,0
+74,Volksvagen T-Rok,Volkswagen T-Roc 1.5 TSI,sifir,orta,benzin,0,50,6.0,4,4,2018,2026,1954000,,,https://gecmisi.com.tr/volkswagen-t-roc-fiyat-gecmisi,0
+75,Renolt Ostral,Renault Austral 1.2 E-Tech hibrit,sifir,orta,benzin,1,55,4.7,4,4,2023,2026,2235000,,,https://gecmisi.com.tr/renault-austral-fiyat-gecmisi,0
+76,Renolt Talyant,Renault Taliant 1.0 turbo,sifir,ekonomi,benzin,0,50,5.5,3,4,2021,2026,938000,,,https://gecmisi.com.tr/renault-taliant-fiyat-gecmisi,0
+77,Dachia Joger,Dacia Jogger 1.0 ECO-G (fabrika LPG'li),sifir,ekonomi,lpg,0,40,7.8,3,4,2022,2026,1161000,,,https://gecmisi.com.tr/dacia-jogger-fiyat-gecmisi,0
 78,Hyondai Bayun,Hyundai Bayon 1.0 T-GDI,sifir,ekonomi,benzin,0,40,5.4,3,4,2021,2026,1436000,,,https://gecmisi.com.tr/hyundai-bayon-fiyat-gecmisi,0
-79,Kea Stonik,Kia Stonic 1.0 T-GDI,sifir,ekonomi,benzin,0,45,5.5,3,4,2018,2026,1349000,,,https://gecmisi.com.tr/kia-stonic-fiyat-gecmisi,0
-80,Sitroen Si4X,Citroen C4 X 1.2 turbo,sifir,orta,benzin,0,50,5.8,4,3,2023,2026,1511000,,,https://gecmisi.com.tr/citroen-c4-x-fiyat-gecmisi,0
+79,Kio Stonik,Kia Stonic 1.0 T-GDI,sifir,ekonomi,benzin,0,45,5.5,3,4,2018,2026,1349000,,,https://gecmisi.com.tr/kia-stonic-fiyat-gecmisi,0
+80,Citroan C4X,Citroen C4 X 1.2 turbo,sifir,orta,benzin,0,50,5.8,4,3,2023,2026,1511000,,,https://gecmisi.com.tr/citroen-c4-x-fiyat-gecmisi,0
 81,Opal Moka,Opel Mokka 1.2 turbo,sifir,orta,benzin,0,44,5.7,3,3,2021,2026,1366000,,,https://gecmisi.com.tr/opel-mokka-fiyat-gecmisi,0
 82,Skuda Kamik,Skoda Kamiq 1.0 TSI,sifir,orta,benzin,0,50,5.5,3,4,2020,2026,1680000,,,https://gecmisi.com.tr/skoda-kamiq-fiyat-gecmisi,0
 83,Kupra Formantor,Cupra Formentor 1.5 TSI,sifir,orta,benzin,0,55,6.2,4,4,2021,2026,2446000,,,https://gecmisi.com.tr/cupra-formentor-fiyat-gecmisi,0
-84,Fiyat 650,Fiat 600 1.2 hibrit,sifir,ekonomi,benzin,1,44,5.0,3,3,2024,2026,1531000,,,https://gecmisi.com.tr/fiat-600-fiyat-gecmisi,0
-85,Toyata Korola Kros,Toyota Corolla Cross 1.8 hibrit,sifir,orta,benzin,1,36,4.9,4,5,2023,2026,2407000,,,https://gecmisi.com.tr/toyota-corolla-cross-fiyat-gecmisi,0
+84,Fiyat 601,Fiat 600 1.2 hibrit,sifir,ekonomi,benzin,1,44,5.0,3,3,2024,2026,1531000,,,https://gecmisi.com.tr/fiat-600-fiyat-gecmisi,0
+85,Toyata Korolla Kros,Toyota Corolla Cross 1.8 hibrit,sifir,orta,benzin,1,36,4.9,4,5,2023,2026,2407000,,,https://gecmisi.com.tr/toyota-corolla-cross-fiyat-gecmisi,0
 86,BMV 320i,BMW 320i 1.6,luks,luks,benzin,0,57,6.3,5,4,2012,2026,1660000,3600000,1883000,https://gecmisi.com.tr/bmw-3-serisi-fiyat-gecmisi,0
 87,BMV 520i,BMW 520i 1.6,luks,luks,benzin,0,68,6.6,5,4,2014,2026,2275000,4290000,2535000,https://gecmisi.com.tr/bmw-5-serisi-fiyat-gecmisi,0
 88,BMV 730Ld,BMW 730Ld,luks,luks,motorin,0,78,6.0,5,4,2016,2026,4212000,,,https://gecmisi.com.tr/bmw-7-serisi-fiyat-gecmisi,0
 89,BMV X5,BMW X5 3.0 dizel,luks,luks,motorin,0,80,7.2,5,4,2014,2026,1983000,,,https://gecmisi.com.tr/bmw-x5-fiyat-gecmisi,0
-90,Mersedes Ce 200,Mercedes C 200,luks,luks,benzin,0,66,6.6,5,4,2014,2026,2186000,3900000,2090000,https://gecmisi.com.tr/mercedes-benz-c-serisi-fiyat-gecmisi,0
+90,Mersedes C 200,Mercedes C 200,luks,luks,benzin,0,66,6.6,5,4,2014,2026,2186000,3900000,2090000,https://gecmisi.com.tr/mercedes-benz-c-serisi-fiyat-gecmisi,0
 91,Mersedes E 200 d,Mercedes E 200 d,luks,luks,motorin,0,66,5.0,5,5,2016,2026,2965000,5750000,3200000,https://gecmisi.com.tr/mercedes-benz-e-serisi-fiyat-gecmisi,0
 92,Mersedes S 350 d,Mercedes S 350 d,luks,luks,motorin,0,76,6.5,5,4,2014,2026,6680000,,,https://gecmisi.com.tr/mercedes-benz-s-serisi-fiyat-gecmisi,0
 93,Aodi A3 Sedan,Audi A3 Sedan 1.5,luks,luks,benzin,0,50,5.6,4,4,2014,2026,1534000,2390000,1540000,https://gecmisi.com.tr/audi-a3-fiyat-gecmisi,0
@@ -96,6 +96,6 @@ id,ad,gercek,kategori,sinif,yakit,hibrit,depo,karma,konfor,dayaniklilik,ilk,son,
 95,Aodi A6,Audi A6 2.0 TDI,luks,luks,motorin,0,73,5.0,5,4,2012,2026,3145000,,,https://gecmisi.com.tr/audi-a6-fiyat-gecmisi,0
 96,Valvo XS60,Volvo XC60 2.0 hafif hibrit,luks,luks,benzin,1,71,7.5,5,5,2017,2026,3641000,,,https://gecmisi.com.tr/volvo-xc60-fiyat-gecmisi,0
 97,Valvo XS90,Volvo XC90 2.0 hafif hibrit,luks,luks,benzin,1,71,8.3,5,5,2016,2026,5258000,,,https://gecmisi.com.tr/volvo-xc90-fiyat-gecmisi,0
-98,Ranç Rover Sport,Range Rover Sport 3.0 dizel,luks,luks,motorin,0,80,8.0,5,3,2014,2026,3493000,,,https://gecmisi.com.tr/land-rover-range-rover-sport-fiyat-gecmisi,0
-99,Porşe Kayen,Porsche Cayenne 3.0,luks,luks,benzin,0,75,10.5,5,4,2014,2026,4592000,,,https://gecmisi.com.tr/porsche-cayenne-fiyat-gecmisi,0
-100,Porşe Taykan,Porsche Taycan,luks,luks,elektrik,0,89,20.5,5,4,2020,2026,8817000,,,https://gecmisi.com.tr/porsche-taycan-fiyat-gecmisi,0
+98,Ronge Rover Sport,Range Rover Sport 3.0 dizel,luks,luks,motorin,0,80,8.0,5,3,2014,2026,3493000,,,https://gecmisi.com.tr/land-rover-range-rover-sport-fiyat-gecmisi,0
+99,Porshe Cayene,Porsche Cayenne 3.0,luks,luks,benzin,0,75,10.5,5,4,2014,2026,4592000,,,https://gecmisi.com.tr/porsche-cayenne-fiyat-gecmisi,0
+100,Porshe Taykan,Porsche Taycan,luks,luks,elektrik,0,89,20.5,5,4,2020,2026,8817000,,,https://gecmisi.com.tr/porsche-taycan-fiyat-gecmisi,0
