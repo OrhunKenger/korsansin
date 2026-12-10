@@ -283,7 +283,7 @@ struct HaritaAyarlari {
         enUzakYakinlik: 4.4,
         yerYakinligi: 15,
         aracBaslangic: CLLocationCoordinate2D(latitude: 40.9903, longitude: 29.0290),
-        aracYakinligi: 15.5,
+        aracYakinligi: 14.5,
         takipYakinligi: 14.5
     )
 }
