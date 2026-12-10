@@ -448,45 +448,53 @@ struct YuvarlakTus: ButtonStyle {
     }
 }
 
-// MARK: - Dükkân cephesi (Gemini görselleri gelene kadar çizim)
+// MARK: - Dükkân cephesi
 
-/// Rent a car dükkânı: tabelada firma rengi; zincir firmalar modern cam cephe, yereller sade.
-/// `rentacar-buyuk` / `rentacar-kucuk` görselleri eklenince bunların yerine geçecek.
+/// Rent a car dükkânı: zincir firmalar modern cam cephe, yereller eski dükkân (Gemini görselleri).
+/// Tabeladaki firma adı kodla, firmanın rengiyle yazılır.
 struct RentacarCephesi: View {
     let firma: FirmaOzeti?
     let boy: CGFloat
 
+    /// Görselin en-boy oranı ve tabelanın görsel içindeki yeri (oran: x, y, genişlik, yükseklik).
+    private struct Olcu {
+        let ad: String
+        let oran: CGFloat
+        let tabela: CGRect
+        let zemin: Color
+    }
+
+    private static let buyuk = Olcu(ad: "rentacar-buyuk", oran: 2188.0 / 1014.0,
+                                    tabela: CGRect(x: 0.3144, y: 0.0957, width: 0.3716, height: 0.1943),
+                                    zemin: Color(red: 254 / 255, green: 254 / 255, blue: 254 / 255))
+    private static let kucuk = Olcu(ad: "rentacar-kucuk", oran: 1613.0 / 1430.0,
+                                    tabela: CGRect(x: 0.2244, y: 0.1846, width: 0.5542, height: 0.1077),
+                                    zemin: Color(red: 245 / 255, green: 241 / 255, blue: 229 / 255))
+
     var body: some View {
-        let renk = firma?.renkDegeri ?? Color(red: 0.0, green: 0.62, blue: 0.62)
-        let buyuk = firma?.buyuk ?? true
-        ZStack(alignment: .top) {
-            RoundedRectangle(cornerRadius: boy * 0.2, style: .continuous)
-                .fill(buyuk ? Color(white: 0.93) : Color(red: 0.90, green: 0.86, blue: 0.78))
-            VStack(spacing: boy * 0.06) {
-                // Tabela
-                RoundedRectangle(cornerRadius: boy * 0.06, style: .continuous)
-                    .fill(renk)
-                    .frame(height: boy * 0.26)
-                    .overlay {
-                        Image(systemName: "key.fill")
-                            .font(.system(size: boy * 0.14, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
-                // Vitrin ve kapı
-                HStack(spacing: boy * 0.05) {
-                    RoundedRectangle(cornerRadius: boy * 0.04)
-                        .fill(LinearGradient(colors: [Color(red: 0.55, green: 0.75, blue: 0.90),
-                                                      Color(red: 0.30, green: 0.50, blue: 0.70)],
-                                             startPoint: .topLeading, endPoint: .bottomTrailing))
-                    RoundedRectangle(cornerRadius: boy * 0.03)
-                        .fill(buyuk ? renk.opacity(0.75) : Color(red: 0.45, green: 0.32, blue: 0.22))
-                        .frame(width: boy * 0.22)
-                }
-            }
-            .padding(boy * 0.1)
+        let o = (firma?.buyuk ?? true) ? Self.buyuk : Self.kucuk
+        // Kare alana sığdır.
+        let g = o.oran >= 1 ? boy : boy * o.oran
+        let y = o.oran >= 1 ? boy / o.oran : boy
+        let t = o.tabela
+
+        ZStack(alignment: .topLeading) {
+            Image(o.ad)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: g, height: y)
+
+            Text(firma?.ad ?? "Rent a Car")
+                .font(.system(size: y * t.height * 0.55, weight: .black, design: .rounded))
+                .foregroundStyle(firma?.renkDegeri ?? Color(OyunKatmanlari.rentacarRengi))
+                .lineLimit(1)
+                .minimumScaleFactor(0.3)
+                .padding(.horizontal, g * t.width * 0.06)
+                .frame(width: g * t.width, height: y * t.height)
+                .offset(x: g * t.minX, y: y * t.minY)
         }
+        .frame(width: g, height: y)
         .frame(width: boy, height: boy)
-        .shadow(color: .black.opacity(0.15), radius: 3, y: 2)
     }
 }
 
