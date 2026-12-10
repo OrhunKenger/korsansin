@@ -1,6 +1,9 @@
 import SwiftUI
 
 // iOS 27 cam dili: yeni sistemde Liquid Glass (.glassEffect), eskisinde buzlu cam.
+// Cam zemin dokunmayı kendisi yakalamaz: contentShape olmadan tuşun boş yerine
+// (yazının dışına) basınca dokunma alttaki haritaya geçiyordu. Bütün cam yüzeyler
+// artık şekillerinin tamamıyla dokunma alır; kartın boş yerine basmak da haritaya gitmez.
 
 extension View {
     /// Yüzen cam yüzey.
@@ -8,10 +11,12 @@ extension View {
     func cam<S: Shape>(_ sekil: S, etkilesimli: Bool = false) -> some View {
         if #available(iOS 26.0, *) {
             self.glassEffect(etkilesimli ? .regular.interactive() : .regular, in: sekil)
+                .contentShape(sekil)
         } else {
             self.background(.ultraThinMaterial, in: sekil)
                 .overlay(sekil.stroke(.white.opacity(0.55), lineWidth: 0.5))
                 .shadow(color: .black.opacity(0.12), radius: 14, y: 5)
+                .contentShape(sekil)
         }
     }
 
@@ -20,10 +25,12 @@ extension View {
     func renkliCam<S: Shape>(_ sekil: S, renk: Color) -> some View {
         if #available(iOS 26.0, *) {
             self.glassEffect(.regular.tint(renk).interactive(), in: sekil)
+                .contentShape(sekil)
         } else {
             self.background(renk.gradient, in: sekil)
                 .overlay(sekil.stroke(.white.opacity(0.35), lineWidth: 0.5))
                 .shadow(color: renk.opacity(0.35), radius: 12, y: 5)
+                .contentShape(sekil)
         }
     }
 }
