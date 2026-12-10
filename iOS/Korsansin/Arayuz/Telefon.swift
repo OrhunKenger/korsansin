@@ -169,6 +169,8 @@ struct Ekran: View {
                             switch u {
                             case "Kiralama":
                                 KiralamaUygulamasi(oyun: oyun, harita: harita, k: k, kapat: kapat)
+                            case "Ayarlar":
+                                AyarlarUygulamasi(harita: harita, k: k)
                             default:
                                 EmptyView()
                             }
@@ -209,9 +211,12 @@ struct TelefonUygulamasi: Identifiable {
     var yazi: String? = nil
 
     /// İçi yapılmış uygulamalar; diğerleri şimdilik sadece simge.
-    static let acilabilir: Set<String> = ["Kiralama"]
+    static let acilabilir: Set<String> = ["Kiralama", "Ayarlar"]
 
     static let ekran: [TelefonUygulamasi] = [
+        .init(id: "ŞAG", simge: "car.fill",
+              renkler: [Color(red: 1.0, green: 0.84, blue: 0.20), Color(red: 1.0, green: 0.66, blue: 0.0)],
+              yazi: "ŞAG"),
         .init(id: "Kiralama", simge: "key.fill",
               renkler: [Color(red: 0.10, green: 0.78, blue: 0.74), Color(red: 0.0, green: 0.52, blue: 0.52)]),
         .init(id: "Banka", simge: "building.columns.fill",
@@ -223,9 +228,8 @@ struct TelefonUygulamasi: Identifiable {
     ]
 
     static let rihtim: [TelefonUygulamasi] = [
-        .init(id: "ŞAG", simge: "car.fill",
-              renkler: [Color(red: 1.0, green: 0.84, blue: 0.20), Color(red: 1.0, green: 0.66, blue: 0.0)],
-              yazi: "ŞAG"),
+        .init(id: "Ayarlar", simge: "gearshape.fill",
+              renkler: [Color(white: 0.62), Color(white: 0.38)]),
         .init(id: "Mesajlar", simge: "bubble.left.fill",
               renkler: [Color(red: 0.22, green: 0.84, blue: 0.78), Color(red: 0.04, green: 0.58, blue: 0.60)]),
         .init(id: "İnternet", simge: "globe",
