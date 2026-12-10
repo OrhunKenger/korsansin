@@ -84,10 +84,11 @@ struct TeklifKarti: View {
         .sensoryFeedback(.impact(weight: .medium), trigger: yolculuk.id)
         .animation(.spring(response: 0.45, dampingFraction: 0.85), value: yakitYeter)
         .sheet(isPresented: $yakitKartiAcik) {
-            YakitKarti(oyun: oyun)
-                .presentationDetents([.height(380)])
+            TumYakitlarKarti(oyun: oyun)
+                .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(34)
+                .presentationBackground(.black)
         }
     }
 
