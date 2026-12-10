@@ -200,8 +200,17 @@ function gidisAni(g: Gidis, simdi: Date, ayar: Ayarlar) {
 }
 
 /** Şoförlü ve boştaki arabalar: haritada yürütmek için konum, yakıt, şoför ve süren yolculuk. */
-async function filoOzeti(f: FiloDurumu) {
+async function filoOzeti(f: FiloDurumu, ayar: Ayarlar, bugun: number) {
   const v = await veri(db);
+  // Şoförlerin bugünkü defteri (haritadaki kartta).
+  const soforIdleri = f.kiralamalar.map((k) => k.sofor_id).filter(Boolean) as string[];
+  const bugunku = new Map<string, { yolculuk: number; gelir: number }>();
+  if (soforIdleri.length) {
+    const { data, error } = await db.from("sofor_gunleri").select("sofor_id, yolculuk, gelir")
+      .in("sofor_id", soforIdleri).eq("gun", bugun);
+    if (error) throw error;
+    for (const d of data ?? []) bugunku.set(d.sofor_id, { yolculuk: d.yolculuk, gelir: Number(d.gelir) });
+  }
   return await Promise.all(f.kiralamalar.map(async (k) => {
     const model = v.modeller.get(k.model_id)!;
     const sube = v.subeler.get(k.sube_id)!;
@@ -221,12 +230,15 @@ async function filoOzeti(f: FiloDurumu) {
       baslangic: k.baslangic,
       bitis: k.bitis,
       sube: subeOzeti(v, sube),
+      indirimler: ayar.kiralama.indirimler, // uzatma fiyatı için
+      en_cok_gun: ayar.kiralama.en_cok_gun,
       kullanan: k.kullanan,
       enlem: k.enlem,
       boylam: k.boylam,
       yakit_l: k.yakit_l ?? 0,
       sonraki_is_an: k.sonraki_is_an,
       sofor: s ? await soforOzeti(db, s) : null,
+      bugun: s ? bugunku.get(s.id) ?? { yolculuk: 0, gelir: 0 } : null,
       yolculuk: !y ? null : {
         id: y.id,
         yolcu_adi: y.yolcu_adi,
@@ -297,7 +309,7 @@ async function yanit(oyuncu: Oyuncu, yolculuk: Yolculuk | null, kiralama: Kirala
       rota: oyuncu.gidis.rota,
       baslangic_an: oyuncu.gidis.baslangic_an,
     },
-    filo: await filoOzeti(filo),
+    filo: await filoOzeti(filo, ayar, z.gun),
     filo_sonraki_an: filoSonrakiAn(filo),
     soforler: await Promise.all(filo.soforler.map((s) => soforOzeti(db, s))),
     gun_raporu: oyuncu.gun_raporu ?? null,

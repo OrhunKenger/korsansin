@@ -581,6 +581,8 @@ struct KiralamaFormu: View {
     let kiralandi: () -> Void
     @State private var gun = 1
     @State private var onay = 0
+    /// Arabası olan oyuncu: yeni arabayı kendisi mi sürecek, boşta mı bekleyecek.
+    @State private var kullanim = "ben"
 
     private var s: CGFloat { kucuk ? 0.8 : 1 }
 
@@ -659,14 +661,20 @@ struct KiralamaFormu: View {
                         }
 
                         if degisim {
-                            Text("Mevcut kiralama biter, kalan gün iade edilmez")
-                                .font(kucuk ? .caption2 : .caption)
-                                .foregroundStyle(.orange)
+                            Picker("", selection: $kullanim) {
+                                Text("Ben süreceğim").tag("ben")
+                                Text("Boşta beklesin").tag("bos")
+                            }
+                            .pickerStyle(.segmented)
+                            .disabled(!oyun.arabaDegisebilir)
+                            .onAppear { if !oyun.arabaDegisebilir { kullanim = "bos" } }
+                            .sensoryFeedback(.selection, trigger: kullanim)
                         }
 
                         AnaTus(baslik: yeter ? "Kirala" : "Paran yetmiyor", acik: yeter && !oyun.isleniyor) {
                             Task {
-                                if await oyun.kirala(subeId: bilgi.sube.id, ilanNo: ilan.no, gun: gun, yerinde: bilgi.yerinde) {
+                                if await oyun.kirala(subeId: bilgi.sube.id, ilanNo: ilan.no, gun: gun,
+                                                     yerinde: bilgi.yerinde, kullanim: degisim ? kullanim : "ben") {
                                     onay += 1
                                     kiralandi()
                                 }
@@ -1024,6 +1032,10 @@ struct KiralamaUygulamasi: View {
                             .font(.system(size: 14 * k, weight: .semibold))
                             .foregroundStyle(.secondary)
                     }
+                    ForEach(oyun.durum?.filoListesi ?? []) { arac in
+                        AktifKiralamaKarti(kiralama: arac, oyun: oyun, k: k)
+                            .transition(.scale(scale: 0.9).combined(with: .opacity))
+                    }
 
                     Text("Yakındaki şubeler")
                         .font(.system(size: 20 * k, weight: .heavy, design: .rounded))
@@ -1125,13 +1137,21 @@ struct SubeSatiri: View {
     }
 }
 
-/// Aktif kiralama: araba vitrinde, kalan süre, uzatma.
+/// Aktif kiralama: araba vitrinde, kalan süre, uzatma. Filodaki araba için şoför ya da boşta.
 struct AktifKiralamaKarti: View {
     let kiralama: Kiralama
     @ObservedObject var oyun: OyunDeposu
     let k: CGFloat
     @State private var uzatGun = 1
     @State private var uzatAcik = false
+
+    private var baslik: String {
+        switch kiralama.kullanan {
+        case "sofor": return "Şoför · \(kiralama.sofor?.ad ?? "")"
+        case "bos": return "Boşta"
+        default: return "Arabam"
+        }
+    }
 
     var body: some View {
         let firma = kiralama.sube.firma
@@ -1140,7 +1160,7 @@ struct AktifKiralamaKarti: View {
                 AracVitrini(model: kiralama.model, renk: kiralama.renk, isik: firma.renkDegeri, doluluk: 0.7)
                 LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .center, endPoint: .bottom)
                 VStack(alignment: .leading, spacing: 2 * k) {
-                    Text("Arabam".uppercased(with: Locale(identifier: "tr")))
+                    Text(baslik.uppercased(with: Locale(identifier: "tr")))
                         .font(.system(size: 10 * k, weight: .heavy))
                         .tracking(1.2 * k)
                         .foregroundStyle(firma.renkDegeri.isikli)
@@ -1155,6 +1175,13 @@ struct AktifKiralamaKarti: View {
                 .padding(12 * k)
             }
             .frame(height: 150 * k)
+            .overlay(alignment: .topTrailing) {
+                if let s = kiralama.sofor {
+                    YuzResmi(adres: s.yuz, ad: s.ad, boyut: 40 * k)
+                        .shadow(color: .black.opacity(0.5), radius: 6, y: 3)
+                        .padding(10 * k)
+                }
+            }
 
             VStack(alignment: .leading, spacing: 10 * k) {
                 TimelineView(.periodic(from: .now, by: 1)) { ctx in
@@ -1182,7 +1209,7 @@ struct AktifKiralamaKarti: View {
                               indirim: kiralama.payli ? 0 : Indirim.oran(uzatGun, kiralama.indirimler), kucuk: true)
                     Button {
                         Task {
-                            if await oyun.uzat(gun: uzatGun) {
+                            if await oyun.uzat(gun: uzatGun, kiralamaId: kiralama.kullanan == nil ? nil : kiralama.id) {
                                 withAnimation(.spring) { uzatAcik = false }
                             }
                         }
@@ -1208,6 +1235,24 @@ struct AktifKiralamaKarti: View {
                             .background(Capsule().fill(.white.opacity(0.12)))
                     }
                     .buttonStyle(BasmaStili())
+                }
+
+                if kiralama.bosta {
+                    HStack(spacing: 8 * k) {
+                        KartTusu(baslik: "Ben süreyim", simge: "steeringwheel", vurgu: true,
+                                 acik: oyun.arabaDegisebilir && !oyun.isleniyor, k: k) {
+                            Task { await oyun.arabayaGec(kiralama.id) }
+                        }
+                        if let bekleyenler = oyun.durum?.bekleyenSoforler, !bekleyenler.isEmpty {
+                            Menu {
+                                ForEach(bekleyenler) { s in
+                                    Button(s.ad) { Task { await oyun.soforAta(s.id, kiralamaId: kiralama.id) } }
+                                }
+                            } label: {
+                                KartTusuEtiketi(baslik: "Şoför ata", simge: "person.badge.plus", k: k)
+                            }
+                        }
+                    }
                 }
             }
             .padding(12 * k)

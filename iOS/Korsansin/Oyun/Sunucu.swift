@@ -19,6 +19,16 @@ enum Sunucu {
         case subeIlanlari = "sube_ilanlari"
         case subeyeGit = "subeye_git"
         case gidisiBirak = "gidisi_birak"
+        case arabayaGec = "arabaya_gec"
+        case isArayanlar = "is_arayanlar"
+        case ilanVer = "ilan_ver"
+        case ilanlarim
+        case iseAl = "ise_al"
+        case soforAta = "sofor_ata"
+        case istenCikar = "isten_cikar"
+        case zamCevap = "zam_cevap"
+        case soforlerim
+        case raporGoruldu = "rapor_goruldu"
     }
 
     struct Hata: LocalizedError {
@@ -55,12 +65,74 @@ enum Sunucu {
         try await cagir(Govde(islem: Islem.subeIlanlari.rawValue, subeId: subeId))
     }
 
-    static func kirala(subeId: Int, ilanNo: Int, gun: Int, yerinde: Bool) async throws -> OyunDurumu {
-        try await cagir(Govde(islem: Islem.kirala.rawValue, subeId: subeId, ilanNo: ilanNo, gun: gun, yerinde: yerinde))
+    /// kullanim: "ben" (oyuncu yeni arabaya geçer, eskisi boşta kalır) ya da "bos" (yeni araba boşta bekler).
+    static func kirala(subeId: Int, ilanNo: Int, gun: Int, yerinde: Bool, kullanim: String) async throws -> OyunDurumu {
+        var g = Govde(islem: Islem.kirala.rawValue, subeId: subeId, ilanNo: ilanNo, gun: gun, yerinde: yerinde)
+        g.kullanim = kullanim
+        return try await cagir(g)
     }
 
-    static func uzat(gun: Int) async throws -> OyunDurumu {
-        try await cagir(Govde(islem: Islem.uzat.rawValue, gun: gun))
+    /// kiralamaId yoksa oyuncunun sürdüğü araba.
+    static func uzat(gun: Int, kiralamaId: String? = nil) async throws -> OyunDurumu {
+        var g = Govde(islem: Islem.uzat.rawValue, gun: gun)
+        g.kiralamaId = kiralamaId
+        return try await cagir(g)
+    }
+
+    static func arabayaGec(_ kiralamaId: String) async throws -> OyunDurumu {
+        var g = Govde(islem: Islem.arabayaGec.rawValue)
+        g.kiralamaId = kiralamaId
+        return try await cagir(g)
+    }
+
+    // MARK: Şoförler
+
+    static func isArayanlar() async throws -> AdayListesi {
+        try await cagir(Govde(islem: Islem.isArayanlar.rawValue))
+    }
+
+    static func ilanlarim() async throws -> IlanListesi {
+        try await cagir(Govde(islem: Islem.ilanlarim.rawValue))
+    }
+
+    static func ilanVer(isTuru: String, maasKurus: Int) async throws -> IlanListesi {
+        var g = Govde(islem: Islem.ilanVer.rawValue)
+        g.isTuru = isTuru
+        g.maasKurus = maasKurus
+        return try await cagir(g)
+    }
+
+    static func soforlerim() async throws -> SoforListesi {
+        try await cagir(Govde(islem: Islem.soforlerim.rawValue))
+    }
+
+    /// Adayı işe alır; kiralamaId verilirse o boştaki arabaya koyar.
+    static func iseAl(anahtar: String, kiralamaId: String?) async throws -> OyunDurumu {
+        var g = Govde(islem: Islem.iseAl.rawValue)
+        g.anahtar = anahtar
+        g.kiralamaId = kiralamaId
+        return try await cagir(g)
+    }
+
+    /// Şoförü boştaki arabaya koyar; kiralamaId nil ise arabadan alır.
+    static func soforAta(soforId: String, kiralamaId: String?) async throws -> OyunDurumu {
+        var g = Govde(islem: Islem.soforAta.rawValue)
+        g.soforId = soforId
+        g.kiralamaId = kiralamaId
+        return try await cagir(g)
+    }
+
+    static func istenCikar(_ soforId: String) async throws -> OyunDurumu {
+        var g = Govde(islem: Islem.istenCikar.rawValue)
+        g.soforId = soforId
+        return try await cagir(g)
+    }
+
+    static func zamCevap(soforId: String, kabul: Bool) async throws -> OyunDurumu {
+        var g = Govde(islem: Islem.zamCevap.rawValue)
+        g.soforId = soforId
+        g.kabul = kabul
+        return try await cagir(g)
     }
 
     static func subeyeGit(_ subeId: Int) async throws -> OyunDurumu {
@@ -75,12 +147,23 @@ enum Sunucu {
         var ilanNo: Int?
         var gun: Int?
         var yerinde: Bool?
+        var kullanim: String?
+        var kiralamaId: String?
+        var anahtar: String?
+        var soforId: String?
+        var kabul: Bool?
+        var isTuru: String?
+        var maasKurus: Int?
 
         enum CodingKeys: String, CodingKey {
-            case islem, doldur, gun, yerinde
+            case islem, doldur, gun, yerinde, kullanim, anahtar, kabul
             case tutarKurus = "tutar_kurus"
             case subeId = "sube_id"
             case ilanNo = "ilan_no"
+            case kiralamaId = "kiralama_id"
+            case soforId = "sofor_id"
+            case isTuru = "is_turu"
+            case maasKurus = "maas_kurus"
         }
     }
 

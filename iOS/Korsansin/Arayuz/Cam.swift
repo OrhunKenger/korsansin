@@ -46,6 +46,7 @@ struct BasmaStili: ButtonStyle {
 
 enum Renkler {
     static let ana = Color(red: 1.0, green: 0.76, blue: 0.03)  // korsan sarısı
+    static let anaUI = UIColor(red: 1.0, green: 0.76, blue: 0.03, alpha: 1)
     static let para = Color(red: 0.20, green: 0.78, blue: 0.35)
     static let alis = Color(red: 0.20, green: 0.78, blue: 0.35)
     static let varis = Color(red: 1.0, green: 0.27, blue: 0.23)

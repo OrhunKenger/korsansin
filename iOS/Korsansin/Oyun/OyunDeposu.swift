@@ -126,7 +126,7 @@ final class OyunDeposu: ObservableObject {
     private func gerekirseYenile() async {
         guard !isleniyor, Date() >= sonrakiDeneme else { return }
         let simdi = sunucuSimdi
-        let gerekli: Bool
+        var gerekli: Bool
         if let d = durum {
             if let g = d.gidis {
                 gerekli = gecenDakika(g.baslangicAn, simdi) >= g.rota.sureDk  // şubeye varıldı
@@ -138,6 +138,11 @@ final class OyunDeposu: ObservableObject {
                 gerekli = y.durum == "teklif" && simdi > y.teklifBitis  // teklif düştü
             } else {
                 gerekli = simdi >= d.sonrakiTeklifAn  // yeni yolcu zamanı
+            }
+            // Şoförlü arabada olay (yolculuk bitti, yeni iş) ya da şoförü olan oyuncuda gün döndü (gün sonu).
+            if let f = d.filoSonrakiAn, simdi >= f { gerekli = true }
+            if !d.soforListesi.isEmpty, Int(oyunDakikasi(simdi) / 1440) != d.zaman.toplamDakika / 1440 {
+                gerekli = true
             }
         } else {
             gerekli = true
@@ -170,14 +175,47 @@ final class OyunDeposu: ObservableObject {
     // MARK: Rent a car
 
     @discardableResult
-    func kirala(subeId: Int, ilanNo: Int, gun: Int, yerinde: Bool) async -> Bool {
-        await calistir { try await Sunucu.kirala(subeId: subeId, ilanNo: ilanNo, gun: gun, yerinde: yerinde) }
+    func kirala(subeId: Int, ilanNo: Int, gun: Int, yerinde: Bool, kullanim: String = "ben") async -> Bool {
+        await calistir {
+            try await Sunucu.kirala(subeId: subeId, ilanNo: ilanNo, gun: gun, yerinde: yerinde, kullanim: kullanim)
+        }
+    }
+
+    /// kiralamaId yoksa oyuncunun sürdüğü araba.
+    @discardableResult
+    func uzat(gun: Int, kiralamaId: String? = nil) async -> Bool {
+        await calistir { try await Sunucu.uzat(gun: gun, kiralamaId: kiralamaId) }
+    }
+
+    /// Boştaki arabaya geçer; eski araba olduğu yerde boşta kalır.
+    @discardableResult
+    func arabayaGec(_ kiralamaId: String) async -> Bool {
+        await calistir { try await Sunucu.arabayaGec(kiralamaId) }
+    }
+
+    // MARK: Şoförler
+
+    @discardableResult
+    func iseAl(_ anahtar: String, kiralamaId: String?) async -> Bool {
+        await calistir { try await Sunucu.iseAl(anahtar: anahtar, kiralamaId: kiralamaId) }
     }
 
     @discardableResult
-    func uzat(gun: Int) async -> Bool {
-        await calistir { try await Sunucu.uzat(gun: gun) }
+    func soforAta(_ soforId: String, kiralamaId: String?) async -> Bool {
+        await calistir { try await Sunucu.soforAta(soforId: soforId, kiralamaId: kiralamaId) }
     }
+
+    @discardableResult
+    func istenCikar(_ soforId: String) async -> Bool {
+        await calistir { try await Sunucu.istenCikar(soforId) }
+    }
+
+    @discardableResult
+    func zamCevap(_ soforId: String, kabul: Bool) async -> Bool {
+        await calistir { try await Sunucu.zamCevap(soforId: soforId, kabul: kabul) }
+    }
+
+    func raporGoruldu() async { await calistir(.raporGoruldu, sessiz: true) }
 
     @discardableResult
     func subeyeGit(_ subeId: Int) async -> Bool {

@@ -14,6 +14,19 @@ struct OyunDurumu: Decodable, Equatable {
     let kiralama: Kiralama?
     let gidis: Gidis?  // rent a car şubesine gidiş
     let yolculuk: Yolculuk?
+    /// Oyuncunun sürmediği aktif kiralamalar: şoförlü ya da boşta.
+    let filo: [Kiralama]?
+    /// Şoförlü arabalardan birinde bir sonraki olay (yolculuk bitişi, yeni iş): durum o an yenilenir.
+    let filoSonrakiAn: Date?
+    /// Ayrılmamış şoförler (çalışan ve araba bekleyen).
+    let soforler: [Sofor]?
+    /// Kapanan günlerin raporu; görülünce silinir.
+    let gunRaporu: GunRaporu?
+
+    var filoListesi: [Kiralama] { filo ?? [] }
+    var soforListesi: [Sofor] { soforler ?? [] }
+    var bostakiArabalar: [Kiralama] { filoListesi.filter { $0.kullanan == "bos" } }
+    var bekleyenSoforler: [Sofor] { soforListesi.filter { $0.durum == "bekliyor" } }
 
     /// Arabanın deposu ve yakıtın fiyatı (sunucudaki ayardan).
     struct Yakit: Decodable, Equatable {
@@ -83,8 +96,9 @@ struct ModelOzeti: Decodable, Equatable, Hashable {
     }
 }
 
-/// Oyuncunun aktif kiralaması.
-struct Kiralama: Decodable, Equatable {
+/// Oyuncunun aktif kiralaması. Sürdüğü araba "kiralama"da gelir (filo alanları boş);
+/// şoförlü ve boştaki arabalar "filo"da, konum, yakıt, şoför ve süren yolculukla.
+struct Kiralama: Decodable, Equatable, Identifiable {
     let id: String
     let model: ModelOzeti
     let yil: Int
@@ -100,14 +114,182 @@ struct Kiralama: Decodable, Equatable {
     let sube: SubeOzeti
     let indirimler: [[Double]]
     let enCokGun: Int
+    // Filo alanları
+    var kullanan: String?  // sofor | bos (sürülen arabada yok)
+    var enlem: Double?
+    var boylam: Double?
+    var yakitL: Double?
+    var sonrakiIsAn: Date?
+    var sofor: Sofor?
+    var bugun: BugunkuDefter?
+    var yolculuk: SoforYolculugu?
 
     var payli: Bool { tur == "pay" }
+    var bosta: Bool { kullanan == "bos" }
+    var soforlu: Bool { kullanan == "sofor" }
+    var koordinat: CLLocationCoordinate2D? {
+        guard let enlem, let boylam else { return nil }
+        return .init(latitude: enlem, longitude: boylam)
+    }
+    var renkAdi: String {
+        ["beyaz": "Beyaz", "gri": "Gri", "siyah": "Siyah", "gumus": "Gümüş",
+         "lacivert": "Lacivert", "kirmizi": "Kırmızı"][renk ?? "beyaz"] ?? "Beyaz"
+    }
     /// Uzatılabilecek en çok gün (sunucu: toplam en çok gün × 2).
     var enCokUzatma: Int { max(0, enCokGun * 2 - gun) }
 
     func uzatmaTutari(_ ekGun: Int) -> Int {
         payli ? 0 : Indirim.toplam(gunluk: gunlukTabanKurus, gun: ekGun, kademeler: indirimler)
     }
+}
+
+// MARK: - Şoförler
+
+/// İşe alınmış şoför (oyuncunun gördüğü: açık özellikler).
+struct Sofor: Decodable, Equatable, Identifiable {
+    let id: String
+    let ad: String
+    let yas: Int
+    let cinsiyet: String
+    let yuz: String?  // görsel adresi; yoksa baş harf
+    let deneyim: Int
+    let isTuru: String  // maas | ortak
+    let maasKurus: Int  // maaşlıda günlük
+    let ozellikler: [String]
+    let durum: String  // calisiyor | bekliyor | ayrildi
+    let kiralamaId: String?
+    let zamIstegiKurus: Int?
+    let iseBaslamaGunu: Int
+    // Şoförlerim listesinde
+    var ayrilmaNedeni: String?
+    var defter: [SoforGunu]?
+
+    var maasli: Bool { isTuru == "maas" }
+}
+
+/// İş arayan ya da ilana başvuran: CV.
+struct Aday: Decodable, Equatable, Identifiable {
+    let anahtar: String
+    let ad: String
+    let yas: Int
+    let cinsiyet: String
+    let yuz: String?
+    let deneyim: Int
+    let isTuru: String
+    let maasKurus: Int
+    let ozellikler: [String]
+    let geldiAn: Date?
+    var id: String { anahtar }
+    var maasli: Bool { isTuru == "maas" }
+}
+
+struct AdayListesi: Decodable, Equatable {
+    let gun: Int
+    let piyasaMaasiKurus: Int
+    let bizimPay: Double
+    let adaylar: [Aday]
+}
+
+struct IsIlani: Decodable, Equatable, Identifiable {
+    let id: String
+    let isTuru: String
+    let maasKurus: Int
+    let baslangic: Date
+    let bitis: Date
+    let acik: Bool
+    let basvurular: [Aday]
+    let basvuruSayisi: Int
+}
+
+struct IlanListesi: Decodable, Equatable {
+    let piyasaMaasiKurus: Int
+    let bizimPay: Double
+    let ilanlar: [IsIlani]
+}
+
+struct SoforListesi: Decodable, Equatable {
+    let gun: Int
+    let bizimPay: Double
+    let soforler: [Sofor]
+}
+
+/// Şoförün bir oyun günlük defteri (kuruş).
+struct SoforGunu: Decodable, Equatable, Identifiable {
+    let gun: Int
+    let yolculuk: Int
+    let gelir: Int
+    let bahsis: Int
+    let yakit: Int
+    let hasar: Int
+    let ceza: Int
+    let firmaPayi: Int
+    let kira: Int
+    let kavga: Int
+    let kaza: Int
+    let maas: Int
+    let oyuncuPayi: Int?
+    let soforPayi: Int?
+    let kapandi: Bool
+    var id: Int { gun }
+}
+
+struct BugunkuDefter: Decodable, Equatable {
+    let yolculuk: Int
+    let gelir: Int
+}
+
+/// Şoförlü arabanın yolculuğu: zamanlar önceden belli, harita rotada yürütür.
+struct SoforYolculugu: Decodable, Equatable {
+    let id: String
+    let yolcuAdi: String
+    let alis: Yer
+    let varis: Yer
+    let alisaRota: Rota
+    let yolculukRota: Rota
+    let ucretKurus: Int
+    let baslangicAn: Date
+    let alisAn: Date
+    let bitisAn: Date
+}
+
+struct GunRaporu: Decodable, Equatable {
+    let gunler: [Int]  // [ilk, son]
+    let satirlar: [Satir]
+    let toplamBizim: Int
+
+    struct Satir: Decodable, Equatable, Identifiable {
+        let soforId: String
+        let ad: String
+        let isTuru: String
+        let gelir: Int
+        let bizim: Int
+        let sofor: Int
+        let ayrildi: String?
+        var id: String { soforId }
+    }
+}
+
+/// Şoför özelliklerinin adı, simgesi ve türü (iyi, kötü, ikisi arası).
+enum Ozellik {
+    enum Tur { case iyi, kotu, notr }
+
+    static let bilgiler: [String: (ad: String, simge: String, tur: Tur)] = [
+        "durust": ("Dürüst", "checkmark.seal.fill", .iyi),
+        "hizli": ("Hızlı", "hare.fill", .iyi),
+        "sadik": ("Sadık", "heart.fill", .iyi),
+        "tutumlu": ("Tutumlu", "leaf.fill", .iyi),
+        "guler_yuzlu": ("Güler yüzlü", "face.smiling.fill", .iyi),
+        "dikkatli": ("Dikkatli", "eye.fill", .iyi),
+        "acgozlu": ("Açgözlü", "banknote.fill", .kotu),
+        "asabi": ("Asabi", "flame.fill", .kotu),
+        "sakar": ("Sakar", "car.side.rear.and.collision.and.car.side.front", .kotu),
+        "hiz_tutkunu": ("Hız tutkunu", "gauge.with.dots.needle.100percent", .kotu),
+        "saf": ("Saf", "cloud.fill", .notr),
+    ]
+
+    static func ad(_ o: String) -> String { bilgiler[o]?.ad ?? o }
+    static func simge(_ o: String) -> String { bilgiler[o]?.simge ?? "circle.fill" }
+    static func tur(_ o: String) -> Tur { bilgiler[o]?.tur ?? .notr }
 }
 
 /// Uzun kiralama indirimi (sunucudaki toplamTutar ile aynı hesap).

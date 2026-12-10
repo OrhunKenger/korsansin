@@ -48,6 +48,12 @@ struct HaritaEkrani: View {
                     .buttonStyle(BasmaStili())
                 }
 
+                if let id = durum.seciliFilo, let arac = oyun.durum?.filoListesi.first(where: { $0.id == id }) {
+                    FiloKarti(arac: arac, oyun: oyun, harita: durum) { durum.seciliFilo = nil }
+                        .id(id)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+
                 if let yer = durum.seciliYer {
                     Group {
                         if yer.tur == "rentacar", let subeId = yer.subeId {
@@ -65,7 +71,14 @@ struct HaritaEkrani: View {
             .padding(.horizontal, 12)
             .padding(.bottom, 8)
 
+            if let rapor = oyun.durum?.gunRaporu {
+                GunSonuKarti(rapor: rapor, oyun: oyun)
+                    .transition(.scale(scale: 0.85).combined(with: .opacity))
+                    .zIndex(1)
+            }
+
             TelefonKatmani(acik: $durum.telefonAcik, uygulama: $durum.telefonUygulamasi, oyun: oyun, harita: durum)
+                .zIndex(2)
         }
         .sheet(item: $durum.subeSayfasi) { secim in
             SubeSayfasi(subeId: secim.id, oyun: oyun, harita: durum)
@@ -83,6 +96,8 @@ struct HaritaEkrani: View {
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: durum.mesaj)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: durum.seviye)
         .animation(.spring(response: 0.45, dampingFraction: 0.85), value: durum.seciliYer)
+        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: durum.seciliFilo)
+        .animation(.spring(response: 0.5, dampingFraction: 0.8), value: oyun.durum?.gunRaporu)
         .task { await oyun.calis() }
         .onChange(of: sahne) { _, yeni in
             if yeni == .active { Task { await oyun.yenile() } }
@@ -252,6 +267,14 @@ final class HaritaDurumu: ObservableObject {
         didSet { UserDefaults.standard.set(otoyolAcik, forKey: "otoyolAcik") }
     }
 
+    /// Şoförlü arabaların yolları haritada görünsün mü (oyuncu seçer, hatırlanır; başta açık).
+    @Published var filoRotaAcik: Bool = UserDefaults.standard.object(forKey: "filoRotaAcik") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(filoRotaAcik, forKey: "filoRotaAcik") }
+    }
+
+    /// Haritada dokunulan şoförlü ya da boştaki araba (kiralama id).
+    @Published var seciliFilo: String?
+
     /// Arabanın şu an bulunduğu ilçe: oradaki yerler hep görünür.
     @Published var arabaIlcesi: String?
 
@@ -275,6 +298,8 @@ final class HaritaDurumu: ObservableObject {
     var kutuyaGit: ((MLNCoordinateBounds) -> Void)?
     /// Kamerayı arabaya götürür ("arabama dön").
     var arabayaGit: (() -> Void)?
+    /// Kamerayı filodaki bir arabaya götürür ("şoföre git").
+    var filoyaGit: ((String) -> Void)?
     var ilKutulari: [String: MLNCoordinateBounds] = [:]
     var turkiyeKutusu = MLNCoordinateBounds(
         sw: CLLocationCoordinate2D(latitude: 35.8, longitude: 25.6),
@@ -379,6 +404,9 @@ struct HaritaGorunumu: UIViewRepresentable {
         durum.arabayaGit = { [weak coordinator = context.coordinator] in
             coordinator?.arabayaGit()
         }
+        durum.filoyaGit = { [weak coordinator = context.coordinator] id in
+            coordinator?.filoyaGit(id)
+        }
         context.coordinator.baslat()
         return harita
     }
@@ -410,12 +438,15 @@ struct HaritaGorunumu: UIViewRepresentable {
         /// Arabanın ilçesi en son nerede bakıldı (her karede değil, araba ~60 m kayınca bakılır).
         private var ilceBakilanKonum: CLLocationCoordinate2D?
         private let ilceBulucu = IlceBulucu()
+        /// Şoförlü ve boştaki arabalar.
+        private let filoCizici: FiloCizici
 
         @MainActor
         init(ayarlar: HaritaAyarlari, durum: HaritaDurumu, oyun: OyunDeposu) {
             self.ayarlar = ayarlar
             self.durum = durum
             self.oyun = oyun
+            self.filoCizici = FiloCizici()
             super.init()
             abonelik = durum.$seviye.combineLatest(durum.$gizliTurler, durum.$arabaIlcesi)
                 .receive(on: RunLoop.main)
@@ -549,6 +580,8 @@ struct HaritaGorunumu: UIViewRepresentable {
             if takip && hareketli {
                 harita.setCenter(konum, animated: false)
             }
+
+            filoCizici.ciz(style, filo: d.filoListesi, an: an, oyun: oyun, rotaAcik: durum.filoRotaAcik)
         }
 
         private func gidisIzleyici(_ g: Gidis) -> RotaIzleyici {
@@ -622,6 +655,15 @@ struct HaritaGorunumu: UIViewRepresentable {
                 completionHandler: nil)
         }
 
+        func filoyaGit(_ id: String) {
+            MainActor.assumeIsolated {
+                guard let harita, let konum = filoCizici.konumlar[id] else { return }
+                takip = false
+                harita.setCenter(konum, zoomLevel: max(harita.zoomLevel, ayarlar.aracYakinligi), animated: true)
+                if case .turkiye = durum.seviye { durum.seviye = .il("İstanbul") }
+            }
+        }
+
         func arabayaGit() {
             guard let harita else { return }
             takip = true
@@ -649,6 +691,8 @@ struct HaritaGorunumu: UIViewRepresentable {
             stilHazir = true
             cizilenGorsel = .none
             MainActor.assumeIsolated {
+                FiloCizici.ekle(style)
+                filoCizici.stilYenilendi()
                 yerleriGuncelle()
                 trafikGuncelle()
                 otoyolGuncelle()
@@ -676,8 +720,16 @@ struct HaritaGorunumu: UIViewRepresentable {
             guard let harita, g.state == .ended else { return }
             let nokta = g.location(in: harita)
             Task { @MainActor in
-                // Önce oyunun yerleri: dokunulan yere yakınlaş, altta ne olduğunu göster.
                 let alan = CGRect(x: nokta.x - 14, y: nokta.y - 14, width: 28, height: 28)
+                // Önce filodaki arabalar: kartı açılır.
+                if let f = harita.visibleFeatures(in: alan, styleLayerIdentifiers: FiloCizici.dokunulanKatmanlar).first,
+                   let id = f.attribute(forKey: "id") as? String {
+                    durum.seciliYer = nil
+                    durum.seciliFilo = id
+                    return
+                }
+                durum.seciliFilo = nil
+                // Sonra oyunun yerleri: dokunulan yere yakınlaş, altta ne olduğunu göster.
                 let yerKatmanlari = Set(OyunKatmanlari.yerTurleri.flatMap { ["yer-\($0.tur)", "yer-onemli-\($0.tur)"] })
                 if let yer = harita.visibleFeatures(in: alan, styleLayerIdentifiers: yerKatmanlari).first,
                    let tur = yer.attribute(forKey: "tur") as? String {
