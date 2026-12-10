@@ -89,6 +89,7 @@ struct Kiralama: Decodable, Equatable {
     let model: ModelOzeti
     let yil: Int
     let km: Int
+    let renk: String?
     let tur: String  // sabit | pay
     let gunlukKurus: Int
     let gunlukTabanKurus: Int
@@ -138,6 +139,7 @@ struct Ilan: Decodable, Equatable, Hashable, Identifiable {
     let tur: String  // sabit | pay
     let gunlukKurus: Int  // sabitte gün başı (indirimsiz); payda 0
     let payOrani: Double
+    let renk: String?
     var id: Int { no }
 }
 

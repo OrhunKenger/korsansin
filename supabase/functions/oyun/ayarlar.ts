@@ -59,6 +59,11 @@ export const VARSAYILAN = {
     varis_toleransi_m: 80, // şubede sayılmak için en fazla bu kadar uzakta
     yakin_sube_sayisi: 15, // uygulamada listelenen şube sayısı
     en_cok_gun: 60,
+    // Kiralık arabaların boya rengi ve sıklığı (Türkiye'de beyaz ve gri en yaygın).
+    renkler: [["beyaz", 0.34], ["gri", 0.2], ["siyah", 0.16], ["gumus", 0.13], ["lacivert", 0.1], ["kirmizi", 0.07]] as [
+      string,
+      number,
+    ][],
   },
   teklif: {
     yolculuk_turleri: ["avm", "hastane", "stadyum", "havalimani", "meydan"],

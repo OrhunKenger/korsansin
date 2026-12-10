@@ -380,6 +380,7 @@ struct HaritaGorunumu: UIViewRepresentable {
         private var stilHazir = false
         private var kareBaglantisi: CADisplayLink?
         private var cizilenAnahtar: String?? = .none
+        private var cizilenGorsel: String?? = .none  // haritadaki arabanın görseli (kiralanan model ve renk)
         private var izleyiciler: [String: RotaIzleyici] = [:]
         private var sonKonum: CLLocationCoordinate2D?
         private var sonYon: Double = 0
@@ -446,6 +447,14 @@ struct HaritaGorunumu: UIViewRepresentable {
         private func kareCiz() {
             guard stilHazir, let harita, let style = harita.style, let d = oyun.durum else { return }
             let an = oyun.sunucuSimdi
+
+            // Görsel sadece kiralama (model, renk) değişince yenilenir; her karede asset aranmaz.
+            let gorselAnahtari = d.kiralama.map { "\($0.model.id)|\($0.renk ?? "")" }
+            if cizilenGorsel != .some(gorselAnahtari) {
+                cizilenGorsel = .some(gorselAnahtari)
+                AracKatmani.gorselDegistir(
+                    style, ad: d.kiralama.flatMap { AracGorseli.ad(modelId: $0.model.id, renk: $0.renk) })
+            }
 
             let anahtar: String? = d.gidis.map { "g|\($0.baslangicAn.timeIntervalSince1970)" }
                 ?? d.yolculuk.map { "\($0.id)|\($0.durum)" }
@@ -594,6 +603,7 @@ struct HaritaGorunumu: UIViewRepresentable {
             AracKatmani.ekle(style, konum: ayarlar.aracBaslangic)
             RotaKatmani.ekle(style)
             stilHazir = true
+            cizilenGorsel = .none
             MainActor.assumeIsolated {
                 yerleriGuncelle()
                 trafikGuncelle()

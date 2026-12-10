@@ -1,6 +1,16 @@
 import MapLibre
 import UIKit
 
+/// Modelin üstten görseli: Assets "arac-<model id>-<renk>". Görseli olmayan model için nil.
+enum AracGorseli {
+    static func ad(modelId: Int, renk: String?) -> String? {
+        let ad = "arac-\(modelId)-\(renk ?? "beyaz")"
+        if UIImage(named: ad) != nil { return ad }
+        let beyaz = "arac-\(modelId)-beyaz"
+        return UIImage(named: beyaz) != nil ? beyaz : nil
+    }
+}
+
 /// Oyuncunun arabası: haritada üstten görünen küçük bir araba, gittiği yöne döner.
 enum AracKatmani {
     static let kaynakAdi = "arac"
@@ -23,6 +33,11 @@ enum AracKatmani {
         style.addLayer(katman)  // en üstte
     }
 
+    /// Kiralanan arabanın görseline geçer (nil: varsayılan araba).
+    static func gorselDegistir(_ style: MLNStyle, ad: String?) {
+        style.setImage(arabaResmi(ad), forName: "arac")
+    }
+
     /// Arabanın yerini ve yönünü günceller (yolculukta her karede çağrılır).
     static func guncelle(_ style: MLNStyle, konum: CLLocationCoordinate2D, yon: Double) {
         (style.source(withIdentifier: kaynakAdi) as? MLNShapeSource)?.shape = nokta(konum, yon)
@@ -39,14 +54,16 @@ enum AracKatmani {
     static let arabaBoyutu = CGSize(width: 19, height: 38)
 
     /// Görselin altına yumuşak gölge eklenmiş hâli; görsel yoksa kodla çizilen araba.
-    static func arabaResmi() -> UIImage {
-        guard let gorsel = UIImage(named: "araba") else { return cizilmisAraba() }
+    static func arabaResmi(_ ad: String? = nil) -> UIImage {
+        guard let gorsel = UIImage(named: ad ?? "araba") ?? UIImage(named: "araba") else { return cizilmisAraba() }
         let pay: CGFloat = 6
-        let tuval = CGSize(width: arabaBoyutu.width + pay * 2, height: arabaBoyutu.height + pay * 2)
+        // Boy sabit, en görselin oranından (modeller farklı genişlikte).
+        let en = arabaBoyutu.height * gorsel.size.width / max(gorsel.size.height, 1)
+        let tuval = CGSize(width: en + pay * 2, height: arabaBoyutu.height + pay * 2)
         return UIGraphicsImageRenderer(size: tuval).image { c in
             c.cgContext.setShadow(offset: CGSize(width: 0, height: 2.5), blur: 5,
                                   color: UIColor.black.withAlphaComponent(0.4).cgColor)
-            gorsel.draw(in: CGRect(x: pay, y: pay, width: arabaBoyutu.width, height: arabaBoyutu.height))
+            gorsel.draw(in: CGRect(x: pay, y: pay, width: en, height: arabaBoyutu.height))
         }
     }
 

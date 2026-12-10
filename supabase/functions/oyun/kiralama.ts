@@ -59,6 +59,7 @@ export interface Ilan {
   uygulama_gunluk_kurus: number; // indirimsiz gün başı (pay türünde 0)
   yerinde_gunluk_kurus: number;
   pay_orani: number; // pay türünde firmanın payı; sabitte 0
+  renk: string; // boya rengi (ayar: kiralama.renkler)
 }
 
 interface Veri {
@@ -160,6 +161,9 @@ export function toplamTutar(gunluk: number, gun: number, ayar: Ayarlar): number 
 export function filo(f: Firma, s: Sube, gun: number, oyunYili: number, v: Veri, ayar: Ayarlar): Ilan[] {
   const k = ayar.kiralama;
   const r = rastgele(karistir(s.id, gun, 7919));
+  // Renk ayrı tohumdan: renk eklemek filonun geri kalanını değiştirmesin.
+  const rr = rastgele(karistir(s.id, gun, 104729));
+  const renkToplam = k.renkler.reduce((t, [, a]) => t + a, 0);
   const agirlik = f.buyuk ? k.sinif_agirligi.buyuk : k.sinif_agirligi.kucuk;
   const modeller = [...v.modeller.values()];
   const sayi = tamAralik(r, f.filo_araligi[0], f.filo_araligi[1]);
@@ -188,9 +192,15 @@ export function filo(f: Firma, s: Sube, gun: number, oyunYili: number, v: Veri, 
       uygulama_gunluk_kurus: uygulama,
       yerinde_gunluk_kurus: tur === "sabit" ? onaYuvarla(uygulama * (1 - fark)) : 0,
       pay_orani: tur === "pay" ? f.pay_orani : 0,
+      renk: renkSec(rr() * renkToplam, k.renkler),
     });
   }
   return ilanlar;
+}
+
+function renkSec(secim: number, renkler: [string, number][]): string {
+  for (const [ad, a] of renkler) if ((secim -= a) < 0) return ad;
+  return renkler[renkler.length - 1][0];
 }
 
 /** Arabanın hıza göre tüketim eğrisi: Egeo eğrisi modelin karma tüketimine oranlanır. */

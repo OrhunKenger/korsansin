@@ -75,6 +75,7 @@ interface Kiralama {
   bitis: string;
   durum: string;
   ilan: string | null;
+  renk: string | null;
 }
 
 // deno-lint-ignore no-explicit-any
@@ -205,6 +206,7 @@ async function yanit(oyuncu: Oyuncu, yolculuk: Yolculuk | null, kiralama: Kirala
       model: modelOzeti(model),
       yil: kiralama.model_yili,
       km: kiralama.km,
+      renk: kiralama.renk ?? "beyaz",
       tur: kiralama.tur,
       gunluk_kurus: kiralama.gunluk_kurus,
       gunluk_taban_kurus: kiralama.gunluk_taban_kurus,
@@ -438,6 +440,7 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
           tur: i.tur,
           gunluk_kurus: yerinde ? i.yerinde_gunluk_kurus : i.uygulama_gunluk_kurus,
           pay_orani: i.pay_orani,
+          renk: i.renk,
         }));
       return {
         sube: subeOzeti(v, s, mesafeM(oyuncu.arac_enlem, oyuncu.arac_boylam, s.enlem, s.boylam)),
@@ -488,6 +491,7 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
         baslangic: simdi.toISOString(),
         bitis: new Date(simdi.getTime() + gunMs(gun, ayar)).toISOString(),
         ilan: anahtar,
+        renk: ilan.renk,
       }).select("*").single();
       if (error) throw error;
       kiralama = data as Kiralama;

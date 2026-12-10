@@ -218,7 +218,7 @@ struct IlanSatiri: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AracSimgesi(model: ilan.model, boy: kucuk ? 38 : 46)
+            AracSimgesi(model: ilan.model, boy: kucuk ? 38 : 46, renk: ilan.renk)
             VStack(alignment: .leading, spacing: 3) {
                 Text(ilan.model.ad)
                     .font(.system(size: kucuk ? 14 : 16, weight: .bold, design: .rounded))
@@ -258,8 +258,9 @@ struct IlanSatiri: View {
 struct AracSimgesi: View {
     let model: ModelOzeti
     let boy: CGFloat
+    var renk: String? = nil
 
-    private var renk: Color {
+    private var sinifRengi: Color {
         switch model.sinif {
         case "luks": Color(red: 0.12, green: 0.12, blue: 0.16)
         case "orta": Color(red: 0.20, green: 0.45, blue: 0.85)
@@ -268,9 +269,29 @@ struct AracSimgesi: View {
     }
 
     var body: some View {
+        if let ad = AracGorseli.ad(modelId: model.id, renk: renk) {
+            // Modelin üstten görseli, yan yatırılmış.
+            ZStack {
+                RoundedRectangle(cornerRadius: boy * 0.28, style: .continuous)
+                    .fill(LinearGradient(colors: [Color(white: 0.93), Color(white: 0.82)],
+                                         startPoint: .top, endPoint: .bottom))
+                Image(ad)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: boy * 0.44, height: boy * 0.9)
+                    .rotationEffect(.degrees(90))
+                    .shadow(color: .black.opacity(0.25), radius: boy * 0.03, y: boy * 0.02)
+            }
+            .frame(width: boy, height: boy)
+        } else {
+            cizim
+        }
+    }
+
+    private var cizim: some View {
         ZStack {
             RoundedRectangle(cornerRadius: boy * 0.28, style: .continuous)
-                .fill(LinearGradient(colors: [renk.opacity(0.85), renk], startPoint: .top, endPoint: .bottom))
+                .fill(LinearGradient(colors: [sinifRengi.opacity(0.85), sinifRengi], startPoint: .top, endPoint: .bottom))
             Image(systemName: model.yakit == "elektrik" ? "bolt.car.fill" : "car.side.fill")
                 .font(.system(size: boy * 0.42, weight: .semibold))
                 .foregroundStyle(model.sinif == "luks" ? Renkler.ana : .white)
@@ -299,7 +320,7 @@ struct KiralamaFormu: View {
         ScrollView {
             VStack(spacing: 16) {
                 VStack(spacing: 10) {
-                    AracSimgesi(model: ilan.model, boy: kucuk ? 64 : 84)
+                    AracSimgesi(model: ilan.model, boy: kucuk ? 64 : 84, renk: ilan.renk)
                     Text(ilan.model.ad)
                         .font(.system(size: kucuk ? 19 : 24, weight: .heavy, design: .rounded))
                     Text("\(String(ilan.yil)) · \(Bicim.kmSayisi(ilan.km))")
@@ -706,7 +727,7 @@ struct AktifKiralamaKarti: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10 * k) {
             HStack(spacing: 10 * k) {
-                AracSimgesi(model: kiralama.model, boy: 44 * k)
+                AracSimgesi(model: kiralama.model, boy: 44 * k, renk: kiralama.renk)
                 VStack(alignment: .leading, spacing: 2 * k) {
                     Text("\(kiralama.model.ad) · \(String(kiralama.yil))")
                         .font(.system(size: 15 * k, weight: .bold, design: .rounded))
