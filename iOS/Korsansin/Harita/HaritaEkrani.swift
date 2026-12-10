@@ -10,13 +10,14 @@ struct HaritaEkrani: View {
     @StateObject private var durum = HaritaDurumu()
     @StateObject private var oyun = OyunDeposu()
     @Environment(\.scenePhase) private var sahne
+    @State private var telefonAcik = false
 
     var body: some View {
         ZStack(alignment: .top) {
             HaritaGorunumu(ayarlar: .varsayilan, durum: durum, oyun: oyun)
                 .ignoresSafeArea()
 
-            UstSerit(harita: durum, oyun: oyun)
+            UstSerit(harita: durum, oyun: oyun, telefonAcik: $telefonAcik)
 
             VStack(spacing: 10) {
                 Spacer()
@@ -56,6 +57,8 @@ struct HaritaEkrani: View {
             }
             .padding(.horizontal, 12)
             .padding(.bottom, 8)
+
+            TelefonKatmani(acik: $telefonAcik, oyun: oyun)
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: durum.mesaj)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: durum.seviye)
