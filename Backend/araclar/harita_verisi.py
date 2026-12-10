@@ -1,7 +1,8 @@
 """Haritanın kendi katmanları için veri üretir (OpenStreetMap'ten).
 
 Çıktı (iOS uygulamasına gömülür, ileride sunucudan gelecek):
-  turkiye.geojson     Türkiye sınırı (karasuları dahil). Dışı gri kalır.
+  turkiye.geojson     Türkiye sınırı (karasuları dahil).
+  maske.geojson       Türkiye dışını tamamen örten düz katman (Türkiye delik).
   ilce_adlari.geojson İstanbul'un 39 ilçesinin adı ve etiket noktası.
   yerler.geojson      Oyunun yerleri: devlet hastanesi, AVM, stadyum,
                       havalimanı, polis karakolu (her biri "tur" alanıyla).
@@ -83,6 +84,14 @@ def main() -> None:
                                 "polygon_geojson": 1, "polygon_threshold": 0.002, "limit": 1})
     tr = getir(f"{NOMINATIM}?{p}")["features"][0]
     yaz(cikti / "turkiye.geojson", [{"type": "Feature", "properties": {}, "geometry": tr["geometry"]}])
+
+    # Maske: dünya dikdörtgeni, içinde Türkiye'nin şekli kadar delik.
+    # Türkiye dışında hiçbir şey görünmesin diye her şeyin üstüne düz renkle çizilir.
+    g = tr["geometry"]
+    parcalar = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+    dunya = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]]
+    maske = {"type": "Polygon", "coordinates": [dunya] + [p[0] for p in parcalar]}
+    yaz(cikti / "maske.geojson", [{"type": "Feature", "properties": {}, "geometry": maske}])
 
     # 2) İlçeler ve yerler
     veri = getir(OVERPASS, urllib.parse.urlencode({"data": SORGU}).encode())

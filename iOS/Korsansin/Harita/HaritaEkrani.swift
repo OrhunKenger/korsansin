@@ -103,23 +103,39 @@ enum OyunKatmanlari {
 
     static let karaRengi = UIColor(red: 0.957, green: 0.953, blue: 0.937, alpha: 1)  // #F4F3EF
     static let yaziRengi = UIColor(red: 0.227, green: 0.227, blue: 0.247, alpha: 1)  // #3A3A3F
+    static let disRengi = UIColor(red: 0.925, green: 0.925, blue: 0.937, alpha: 1)   // #ECECEF
+    static let kenarRengi = UIColor(red: 0.780, green: 0.780, blue: 0.800, alpha: 1) // #C7C7CC
 
     static func ekle(_ style: MLNStyle) {
         guard
             let turkiyeURL = Bundle.main.url(forResource: "turkiye", withExtension: "geojson"),
+            let maskeURL = Bundle.main.url(forResource: "maske", withExtension: "geojson"),
             let ilceURL = Bundle.main.url(forResource: "ilce_adlari", withExtension: "geojson"),
             let yerURL = Bundle.main.url(forResource: "yerler", withExtension: "geojson"),
-            let arkaPlan = style.layer(withIdentifier: "arka-plan")
+            let arkaPlan = style.layer(withIdentifier: "arka-plan"),
+            let ilAdi = style.layer(withIdentifier: "il-adi")
         else { return }
 
-        // 1) Türkiye'nin karası: dışı (komşu ülkeler) arka planın düz grisinde kalır.
+        // 1) Türkiye'nin karası.
         let turkiye = MLNShapeSource(identifier: "turkiye", url: turkiyeURL, options: nil)
         style.addSource(turkiye)
         let kara = MLNFillStyleLayer(identifier: "turkiye-kara", source: turkiye)
         kara.fillColor = NSExpression(forConstantValue: karaRengi)
         style.insertLayer(kara, above: arkaPlan)
 
-        // 2) İstanbul ilçe adları: sadece İstanbul seviyesinde.
+        // 2) Maske: Türkiye dışında hiçbir şey (yol, sınır, yazı, deniz) görünmez,
+        //    her yer tek düz renk. Türkiye ekranda bir ada gibi durur.
+        let maske = MLNShapeSource(identifier: "maske", url: maskeURL, options: nil)
+        style.addSource(maske)
+        let maskeKatmani = MLNFillStyleLayer(identifier: "maske", source: maske)
+        maskeKatmani.fillColor = NSExpression(forConstantValue: disRengi)
+        style.insertLayer(maskeKatmani, below: ilAdi)
+        let kiyi = MLNLineStyleLayer(identifier: "turkiye-kenar", source: turkiye)
+        kiyi.lineColor = NSExpression(forConstantValue: kenarRengi)
+        kiyi.lineWidth = NSExpression(forConstantValue: 1)
+        style.insertLayer(kiyi, below: ilAdi)
+
+        // 3) İstanbul ilçe adları: sadece İstanbul seviyesinde.
         let ilceler = MLNShapeSource(identifier: "ilceler", url: ilceURL, options: nil)
         style.addSource(ilceler)
         let ilceAdi = MLNSymbolStyleLayer(identifier: "ilce-adi", source: ilceler)
@@ -133,7 +149,7 @@ enum OyunKatmanlari {
         ilceAdi.maximumZoomLevel = 13
         style.addLayer(ilceAdi)
 
-        // 3) Oyunun yerleri: her tür kendi simgesiyle, kendi yakınlığından itibaren.
+        // 4) Oyunun yerleri: her tür kendi simgesiyle, kendi yakınlığından itibaren.
         let yerler = MLNShapeSource(identifier: "yerler", url: yerURL, options: nil)
         style.addSource(yerler)
         for t in yerTurleri {
