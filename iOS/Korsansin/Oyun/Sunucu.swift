@@ -54,6 +54,8 @@ enum Sunucu {
         try await cagir(Govde(islem: Islem.trafik.rawValue))
     }
 
+    private struct HataYaniti: Decodable { let hata: String }
+
     private static func cagir<T: Decodable>(_ govde: Govde) async throws -> T {
         do {
             return try await istemci.functions.invoke(
@@ -61,8 +63,7 @@ enum Sunucu {
                 options: FunctionInvokeOptions(body: govde),
                 decoder: JSONDecoder.oyun)
         } catch let FunctionsError.httpError(_, veri) {
-            struct Yanit: Decodable { let hata: String }
-            let mesaj = (try? JSONDecoder().decode(Yanit.self, from: veri))?.hata ?? "Sunucuya ulaşılamadı."
+            let mesaj = (try? JSONDecoder().decode(HataYaniti.self, from: veri))?.hata ?? "Sunucuya ulaşılamadı."
             throw Hata(mesaj: mesaj)
         }
     }
