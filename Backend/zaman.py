@@ -65,3 +65,18 @@ def oyun_zamani(
         dakika=gun_ici % 60,
         toplam_dakika=toplam_dakika,
     )
+
+
+def ileri(an: OyunZamani, dakika: float) -> OyunZamani:
+    """Oyun anını verilen oyun dakikası kadar ileri alır (yolculuk süresi gibi)."""
+    toplam = an.toplam_dakika + int(round(dakika))
+    ilk_tarih = an.tarih - timedelta(days=an.gun - 1)
+    gun_ici = toplam % GUNDEKI_DAKIKA
+    gun = toplam // GUNDEKI_DAKIKA + 1
+    return OyunZamani(
+        gun=gun,
+        tarih=ilk_tarih + timedelta(days=gun - 1),
+        saat=gun_ici // 60,
+        dakika=gun_ici % 60,
+        toplam_dakika=toplam,
+    )

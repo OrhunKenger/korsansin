@@ -208,6 +208,11 @@ def main() -> None:
     yaz(cikti / "yerler.geojson", yerler)
     print(sayac, file=sys.stderr)
 
+    # 3) OSM'deki "AVM"ler gerçek AVM listesiyle ayıklanır (market, pasaj, çarşı çıkar).
+    sys.path.insert(0, str(Path(__file__).parent))
+    from avm_listesi import ayikla
+    ayikla(cikti)
+
 
 if __name__ == "__main__":
     main()

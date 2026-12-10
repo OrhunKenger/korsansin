@@ -1,0 +1,114 @@
+# İstanbul'daki gerçek AVM'ler (Vikipedi listesi, 10.12.2026). Haritadaki "AVM"ler bununla ayıklanır.
+# Satır: ilçe | ad. Kapanmış olanlar listede yok (Town Center, Grandhaus).
+Arnavutköy | Avlu34
+Ataşehir | Brandium
+Ataşehir | Bulvar 216
+Ataşehir | City's İstanbul
+Ataşehir | Metropol İstanbul
+Ataşehir | Novada Ataşehir
+Ataşehir | Optimum
+Ataşehir | Palladium
+Ataşehir | Watergarden
+Avcılar | Pelican Mall
+Bağcılar | 212 Outlet
+Bağcılar | Güneşlipark
+Bağcılar | Oasis Cadde
+Bahçelievler | Kadir Has
+Bahçelievler | Metroport
+Bahçelievler | Ömür Plaza
+Bahçelievler | Starcity
+Bahçelievler | Koçtaş Bahçelievler
+Bakırköy | Airport Outlet
+Bakırköy | Aqua Florya
+Bakırköy | Ataköy Plus
+Bakırköy | Atrium
+Bakırköy | Capacity
+Bakırköy | Carousel
+Bakırköy | Flyinn
+Bakırköy | Galleria
+Bakırköy | Marmara Forum
+Başakşehir | Deposite Outlet
+Başakşehir | Mall of İstanbul
+Başakşehir | Olimpa
+Bayrampaşa | Forum İstanbul
+Bayrampaşa | Akvaryum
+Beşiktaş | Akmerkez
+Beşiktaş | Zorlu Center
+Beykoz | AcrLoft
+Beylikdüzü | Beylicium
+Beylikdüzü | Beylikdüzü Migros
+Beylikdüzü | Perlavista
+Beyoğlu | Demirören İstiklal
+Beyoğlu | Galataport
+Beyoğlu | Grand Pera
+Büyükçekmece | Atirus
+Büyükçekmece | Aymerkez
+Büyükçekmece | First Avenue
+Esenyurt | Akbatı
+Esenyurt | City Center
+Esenyurt | Marmara Park
+Esenyurt | Torium
+Esenyurt | City Center Outlet
+Eyüpsultan | Axis İstanbul
+Eyüpsultan | Vialand
+Eyüpsultan | White Hill
+Eyüpsultan | Eyüp Park
+Eyüpsultan | Biz Cevahir
+Fatih | Historia
+Gaziosmanpaşa | Venezia Mega Outlet
+Güngören | Güngören Park
+Güngören | Kale Outlet Center
+Kadıköy | Kozzy
+Kadıköy | Tepe Nautilus
+Kadıköy | Terminal Kadıköy
+Kağıthane | Axis
+Kağıthane | Sapphire
+Kartal | Anatolium Marmara
+Kartal | İstmarina
+Küçükçekmece | Arena Park
+Küçükçekmece | ArmoniPark Outlet Center
+Küçükçekmece | Tema World
+Maltepe | Hilltown
+Maltepe | Maltepe Park
+Maltepe | Maltepe Piazza
+Maltepe | Ritim İstanbul
+Maltepe | Yayada
+Pendik | Atlantis
+Pendik | Home City
+Pendik | Marintürk İstanbul City Port
+Pendik | Neomarin
+Pendik | Pendorya
+Pendik | Viaport
+Pendik | Lens AVM
+Pendik | Zeruj Mall Anatolia
+Şişli | Astoria
+Şişli | Cevahir
+Şişli | City's Nişantaşı
+Şişli | Kanyon
+Şişli | Metrocity
+Şişli | ÖzdilekPark İstanbul
+Şişli | Trump
+Sancaktepe | ÇamsanPark
+Sancaktepe | Rings AVM
+Sarıyer | İstinye Park
+Sarıyer | Vadistanbul
+Sarıyer | UNIQ İstanbul
+Silivri | Silivri AVM
+Silivri | Vega AVM
+Sultanbeyli | AtlasPark
+Sultanbeyli | Plato AVM
+Sultangazi | Vega AVM
+Tuzla | Viaport Marina
+Tuzla | Tuzla Port
+Ümraniye | Akyaka Park
+Ümraniye | Buyaka
+Ümraniye | Canpark
+Ümraniye | Metrocorner
+Ümraniye | Metrogarden
+Ümraniye | Meydan İstanbul
+Üsküdar | Akasya
+Üsküdar | Capitol
+Üsküdar | NevÇarşı
+Üsküdar | Emaar Square Mall
+Zeytinburnu | Olivium Outlet Center
+Zeytinburnu | Zeruj Port
