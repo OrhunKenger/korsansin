@@ -24,6 +24,21 @@ struct OyunDurumu: Decodable, Equatable {
     let gunRaporu: GunRaporu?
     /// ŞAG hesabı (yoksa durum "yok").
     let sag: SagDurumu?
+    /// Onur (-100…100) ve bölgesi.
+    let onur: OnurOzeti?
+    /// Ehliyete el konduysa iade anı.
+    let ehliyet: EhliyetDurumu?
+    /// Üye olunan korsan durağı.
+    let durak: DurakUyeligi?
+    /// Yolcu nereden gelebilir: durak üyeliği, ŞAG'da müsaitlik.
+    let yolcuKaynagi: YolcuKaynagi?
+    /// Durağın haber verdiği, haritada görünen çevirmeler.
+    let cevirmeler: [HaritaCevirmesi]?
+    /// Henüz gösterilmemiş bildirimler (eskiden yeniye).
+    let bildirimler: [Bildirim]?
+    let okunmamisMesaj: Int?
+    /// Bir sonraki olay (çevirme geçişi, haber, kira uyarısı, ceza, ehliyet iadesi): durum o an yenilenir.
+    let sonrakiOlayAn: Date?
 
     var filoListesi: [Kiralama] { filo ?? [] }
     var soforListesi: [Sofor] { soforler ?? [] }
@@ -412,8 +427,15 @@ struct Yolculuk: Decodable, Equatable, Identifiable {
     let teklifBitis: Date
     let kabulAn: Date?
     let alisAn: Date?
+    var acil: Bool?  // acil hasta: hastaneye, ücretin yarısı, onur kazandırır
+    var acilOnur: Int?
+    var durakPayiKurus: Int?
+    var durakPayiOrani: Double?
+    var cevirme: YolculukCevirmesi?
 
     var sagdan: Bool { kaynak == "sag" }
+    var acilHasta: Bool { acil == true }
+    var durduruldu: Bool { durum == "durduruldu" }
 
     /// Yolcuya gidiş + yolcuyla gidiş toplam yakıtı.
     var yakitL: Double { (alisaRota.yakitL ?? 0) + (yolculukRota.yakitL ?? 0) }
@@ -579,5 +601,286 @@ struct SagBelgeleri: Decodable, Equatable {
         let belgeNo: String
         let tarih: String
         let dogrulama: String
+    }
+}
+
+// MARK: - Onur, durak, çevirme, bildirim (13.12)
+
+struct OnurOzeti: Decodable, Equatable {
+    let deger: Int
+    let bolge: String
+    let bolgeNo: Int  // 0 Belalı … 4 Mert
+}
+
+struct EhliyetDurumu: Decodable, Equatable {
+    let iadeAn: Date
+}
+
+struct DurakUyeligi: Decodable, Equatable {
+    let durakId: Int
+    let ad: String
+    let semt: String
+    let ilce: String
+    let lakap: String
+    let komisyon: Double
+    let yogunluk: Int
+    let bitis: Date?  // kirasız durakta yok
+}
+
+struct YolcuKaynagi: Decodable, Equatable {
+    let durak: Bool
+    let sag: Bool
+    var hicbiri: Bool { !durak && !sag }
+}
+
+struct HaritaCevirmesi: Decodable, Equatable, Identifiable {
+    let id: String
+    let tur: String  // kopru | gise | anayol | havalimani | sokak | alkol | huzur
+    let ad: String
+    let enlem: Double
+    let boylam: Double
+    let acik: Bool  // kuruldu mu (yoksa birazdan kurulacak)
+    let baslangic: String  // "07:30"
+    let bitis: String  // "10:00"
+    let haberci: String
+    var koordinat: CLLocationCoordinate2D { .init(latitude: enlem, longitude: boylam) }
+}
+
+struct Bildirim: Decodable, Equatable, Identifiable {
+    let id: Int
+    let an: Date
+    let tur: String  // mesaj | polis | onur | rentacar | ehliyet | cevirme_sonuc
+    let gonderen: String
+    let metin: String
+    let veri: Veri?
+
+    struct Veri: Decodable, Equatable {
+        var sonuc: String?  // gecti | kontrol | ceza | kurtuldu | yakalandi
+        var kalemler: [Kalem]?
+        var toplamKurus: Int?
+        var ehliyetGun: Int?
+        var degisim: Int?
+        var onur: Int?
+        var bolge: String?
+        var bolgeDegisti: Bool?
+        var durakId: Int?
+        var kurus: Int?
+    }
+}
+
+struct Kalem: Decodable, Equatable, Hashable {
+    let ad: String
+    let kurus: Int
+}
+
+/// Yolculuğun çevirme bilgisi: rotadaki bilinen çevirmeler, dolaşma, polis durdurduysa kart.
+struct YolculukCevirmesi: Decodable, Equatable {
+    let uyari: [Uyari]
+    let dolasEkDk: Int?
+    let dolasildi: Bool
+    let gecisler: [Gecis]
+    let durdurma: Durdurma?
+
+    struct Uyari: Decodable, Equatable, Hashable {
+        let ad: String
+        let asama: String  // alisa | yolculuk
+    }
+
+    struct Gecis: Decodable, Equatable {
+        let id: String
+        let ad: String
+        let enlem: Double
+        let boylam: Double
+        let dk: Double  // ayağın başından oyun dakikası
+        let asama: String
+    }
+
+    struct Durdurma: Decodable, Equatable {
+        let tur: String
+        let ad: String
+        let enlem: Double
+        let boylam: Double
+        let an: Date
+        let polisIstedi: Int?
+        let sorgu: Sorgu?
+        let secenekler: [Secenek]
+        var koordinat: CLLocationCoordinate2D { .init(latitude: enlem, longitude: boylam) }
+
+        func secenek(_ id: String) -> Secenek? { secenekler.first { $0.id == id } }
+    }
+
+    struct Sorgu: Decodable, Equatable {
+        let sorular: [Soru]
+        struct Soru: Decodable, Equatable, Hashable {
+            let soru: String
+            let secenekler: [String]
+        }
+    }
+
+    struct Secenek: Decodable, Equatable, Identifiable {
+        let id: String  // akraba | rusvet | kac | dogru
+        let ad: String
+        let sans: Double?
+        let sansEtiketi: String?
+        let onur: Int
+        let yakalanirsa: Yakalanirsa
+        let tutarlar: [Tutar]?
+    }
+
+    struct Yakalanirsa: Decodable, Equatable {
+        let kurus: Int
+        let ehliyetGun: Int
+    }
+
+    struct Tutar: Decodable, Equatable, Identifiable {
+        let kurus: Int
+        let sans: Double
+        let istedi: Bool
+        let sansEtiketi: String
+        let yetiyor: Bool
+        var id: String { "\(kurus)-\(istedi)" }
+    }
+}
+
+// MARK: İnternet (Bulsana) ve Mesajlar
+
+struct AramaSonucu: Decodable, Equatable {
+    let sorgu: String
+    let sonuclar: [Sonuc]
+
+    struct Sonuc: Decodable, Equatable, Identifiable {
+        let durakId: Int
+        let baslik: String
+        let site: String
+        let ozet: String
+        var id: Int { durakId }
+    }
+}
+
+struct DurakSayfasi: Decodable, Equatable, Identifiable {
+    let id: Int
+    let ad: String
+    let ilce: String
+    let semt: String
+    let site: String
+    let ilan: String
+    let buyukluk: Int  // 1-3: çevirme haberi gücü
+    let yogunluk: Int  // 1-5
+    let guvenilirlik: Int  // 1-5
+    let komisyon: Double
+    let kirasiz: Bool
+    let kiralar: [Kira]
+    let enAzOnur: Int?
+    let enAzOnurBolge: String?
+    let sahip: Sahip
+    let uye: Bool
+
+    struct Kira: Decodable, Equatable, Identifiable {
+        let id: String  // gunluk | haftalik | aylik
+        let ad: String
+        let gun: Int
+        let kurus: Int
+    }
+
+    struct Sahip: Decodable, Equatable {
+        let ad: String
+        let lakap: String
+        let yas: Int
+        let memleket: String
+        let kisilik: String
+        let gecmis: String
+        let yuz: String?
+
+        var kisilikAdi: String {
+            ["babacan": "Babacan", "sert": "Sert", "kurnaz": "Kurnaz", "şakacı": "Şakacı", "sakin": "Sakin",
+             "geveze": "Geveze"][kisilik] ?? kisilik.capitalized
+        }
+    }
+}
+
+struct SohbetListesi: Decodable, Equatable {
+    let sohbetler: [Sohbet]
+
+    struct Sohbet: Decodable, Equatable, Identifiable {
+        let durakId: Int
+        let durak: String
+        let lakap: String
+        let yuz: String?
+        let sonMesaj: String
+        let sonAn: Date
+        let okunmamis: Int
+        let uye: Bool
+        var id: Int { durakId }
+    }
+}
+
+struct SohbetDizisi: Decodable, Equatable {
+    let durak: DurakSayfasi
+    let mesajlar: [Mesaj]
+    let eylemler: [Eylem]
+    let uyelik: Uyelik?
+    let baskaDurak: String?
+    var paraKurus: Int?
+
+    struct Mesaj: Decodable, Equatable, Identifiable {
+        let id: Int
+        let an: Date
+        let kimden: String  // sahip | oyuncu
+        let metin: String
+        var benim: Bool { kimden == "oyuncu" }
+    }
+
+    struct Eylem: Decodable, Equatable, Hashable {
+        let id: String  // sartlar | katil | uzat | ayril
+        let metin: String
+        let periyot: String?
+        let kurus: Int?
+    }
+
+    struct Uyelik: Decodable, Equatable {
+        let periyot: String
+        let bitis: Date?
+    }
+}
+
+struct OnurSayfasi: Decodable, Equatable {
+    let deger: Int
+    let bolge: String
+    let bolgeNo: Int
+    let bolgeler: [Bolge]
+    let etkiler: Etkiler
+    let gecmis: [Kayit]
+
+    struct Bolge: Decodable, Equatable, Hashable {
+        let ad: String
+        let alt: Int
+    }
+
+    struct Etkiler: Decodable, Equatable {
+        let polisYuzde: Int
+        let sagBesYildizYuzde: Int
+    }
+
+    struct Kayit: Decodable, Equatable, Identifiable {
+        let an: Date
+        let degisim: Int
+        let onur: Int
+        let sebep: String
+        let metin: String
+        var id: String { "\(an.timeIntervalSince1970)|\(metin)" }
+    }
+}
+
+extension Bicim {
+    /// "19:00" → "19:00'a kadar" (Türkçe okunuşa göre ek: on dokuz → 'a, yirmi → 'ye, on üç → 'e).
+    static func saateKadar(_ saat: String) -> String { "\(saat)\(saatEki(saat)) kadar" }
+
+    static func saatEki(_ saat: String) -> String {
+        let p = saat.split(separator: ":").compactMap { Int($0) }
+        guard p.count == 2 else { return "'e" }
+        let n = p[1] != 0 ? p[1] : p[0]
+        let birler = ["'a", "'e", "'ye", "'e", "'e", "'e", "'ya", "'ye", "'e", "'a"]  // sıfır, bir … dokuz
+        let onlar = ["'a", "'a", "'ye", "'a", "'a", "'ye"]  // sıfır, on, yirmi, otuz, kırk, elli
+        return n % 10 != 0 ? birler[n % 10] : onlar[min(5, n / 10)]
     }
 }

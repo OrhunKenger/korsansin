@@ -2,21 +2,24 @@
 //   teklif --Kabul Et--> yolcuya_gidiliyor --Yolcuyu Al--> yolcu_arabada -> goturuluyor
 //   --(varış)--> varildi --Parayı Al--> odendi
 // Yan yollar: teklif -> reddedildi | sure_doldu; yolcuya_gidiliyor -> iptal; varildi -> kacti
+// Çevirme (13.12): goturuluyor -> durduruldu -> goturuluyor (kurtuldu) | yakalandi
 
 export const GECISLER: Record<string, string[]> = {
   teklif: ["yolcuya_gidiliyor", "reddedildi", "sure_doldu"],
   yolcuya_gidiliyor: ["yolcu_arabada", "iptal"],
   yolcu_arabada: ["goturuluyor"],
-  goturuluyor: ["varildi"],
+  goturuluyor: ["varildi", "durduruldu"],
+  durduruldu: ["goturuluyor", "yakalandi"],
   varildi: ["odendi", "kacti"],
   odendi: [],
   reddedildi: [],
   sure_doldu: [],
   iptal: [],
   kacti: [],
+  yakalandi: [],
 };
 
-export const AKTIF = ["teklif", "yolcuya_gidiliyor", "yolcu_arabada", "goturuluyor", "varildi"];
+export const AKTIF = ["teklif", "yolcuya_gidiliyor", "yolcu_arabada", "goturuluyor", "durduruldu", "varildi"];
 
 export class GecersizGecis extends Error {}
 

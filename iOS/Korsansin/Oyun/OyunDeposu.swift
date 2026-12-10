@@ -20,6 +20,18 @@ final class OyunDeposu: ObservableObject {
     struct Hata: Equatable { let id = UUID(); let mesaj: String }
     struct Kazanc: Equatable { let id = UUID(); let kurus: Int }
 
+    /// Üstten kayan bant: sıradaki bildirim (bir kere gösterilir).
+    @Published private(set) var bant: Bildirim?
+    /// Çevirmenin sonucu (kurtuldun / yakalandın): tam ekran.
+    @Published var cevirmeSonucu: Bildirim?
+    /// Onur değişince üst şeritte yükselen balon.
+    @Published private(set) var onurBalonu: OnurBalonu?
+    struct OnurBalonu: Equatable { let id = UUID(); let degisim: Int; let bolgeDegisti: Bool }
+
+    private var bantKuyrugu: [Bildirim] = []
+    private var gosterilenBildirimler: Set<Int> = []
+    private var bantGorevi: Task<Void, Never>?
+
     /// Sunucu saati − telefon saati.
     private var fark: TimeInterval = 0
     private var sonrakiDeneme = Date.distantPast
@@ -35,6 +47,7 @@ final class OyunDeposu: ObservableObject {
         case yolcuyaGidiliyor(Yolculuk)
         case yolcuyaVarildi(Yolculuk)
         case goturuluyor(Yolculuk)
+        case durduruldu(Yolculuk)
         case varildi(Yolculuk)
     }
 
@@ -48,6 +61,8 @@ final class OyunDeposu: ObservableObject {
             return gecenDakika(y.kabulAn, an) >= y.alisaRota.sureDk ? .yolcuyaVarildi(y) : .yolcuyaGidiliyor(y)
         case "goturuluyor", "yolcu_arabada":
             return gecenDakika(y.alisAn, an) >= y.yolculukRota.sureDk ? .varildi(y) : .goturuluyor(y)
+        case "durduruldu":
+            return .durduruldu(y)
         default:
             return .bekleniyor
         }
@@ -139,8 +154,11 @@ final class OyunDeposu: ObservableObject {
                     // Yolcuya varıldı: sunucu yolcuyu kendiliğinden alır, yolculuğun yeni rotası gelir.
                     || (y.durum == "yolcuya_gidiliyor" && gecenDakika(y.kabulAn, simdi) >= y.alisaRota.sureDk)
             } else {
-                gerekli = simdi >= d.sonrakiTeklifAn  // yeni yolcu zamanı
+                // Yeni yolcu zamanı; durak üyeliği de ŞAG da yoksa yolcu gelmez, sorulmaz.
+                gerekli = simdi >= d.sonrakiTeklifAn && d.yolcuKaynagi?.hicbiri != true
             }
+            // Çevirme geçişi, durağın haberi, kira uyarısı, ceza, ehliyet iadesi.
+            if let o = d.sonrakiOlayAn, simdi >= o { gerekli = true }
             // Şoförlü arabada olay (yolculuk bitti, yeni iş) ya da şoförü olan oyuncuda gün döndü (gün sonu).
             if let f = d.filoSonrakiAn, simdi >= f { gerekli = true }
             // ŞAG: başvuru onaylanma anı ya da paketin bittiği an.
@@ -161,7 +179,7 @@ final class OyunDeposu: ObservableObject {
 
     // MARK: Oyuncunun tuşları
 
-    func kabulEt() async { await calistir(.kabul) }
+    func kabulEt(dolas: Bool = false) async { await calistir { try await Sunucu.kabul(dolas: dolas) } }
     func reddet() async { await calistir(.ret) }
 
     /// Yakıt alır (tutar kuruş ya da depoyu doldur); başarılıysa true.
@@ -239,6 +257,62 @@ final class OyunDeposu: ObservableObject {
 
     func raporGoruldu() async { await calistir(.raporGoruldu, sessiz: true) }
 
+    // MARK: Çevirme
+
+    func cevirmeKarar(_ secim: String, tutarKurus: Int? = nil) async {
+        await calistir { try await Sunucu.cevirmeKarar(secim: secim, tutarKurus: tutarKurus) }
+    }
+
+    func cevirmeCevap(_ cevaplar: [Int]) async {
+        await calistir { try await Sunucu.cevirmeCevap(cevaplar) }
+    }
+
+    // MARK: Bildirimler
+
+    /// Yeni gelen bildirimler kuyruğa girer, sunucuya "görüldü" denir. Çevirme sonucu tam ekran açılır.
+    private func bildirimleriAl(_ liste: [Bildirim]?) {
+        let yeniler = (liste ?? []).filter { !gosterilenBildirimler.contains($0.id) }
+        guard !yeniler.isEmpty else { return }
+        gosterilenBildirimler.formUnion(yeniler.map(\.id))
+        Task { _ = try? await Sunucu.bildirimGoruldu(yeniler.map(\.id)) }
+        for b in yeniler {
+            if b.tur == "cevirme_sonuc" {
+                cevirmeSonucu = b
+                continue
+            }
+            if b.tur == "onur", let d = b.veri?.degisim {
+                onurBalonu = OnurBalonu(degisim: d, bolgeDegisti: b.veri?.bolgeDegisti == true)
+            }
+            bantKuyrugu.append(b)
+        }
+        if bant == nil { siradakiBant() }
+    }
+
+    private func siradakiBant() {
+        guard !bantKuyrugu.isEmpty else {
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { bant = nil }
+            return
+        }
+        let b = bantKuyrugu.removeFirst()
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.78)) { bant = b }
+        bantGorevi?.cancel()
+        bantGorevi = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3.6))
+            guard !Task.isCancelled else { return }
+            self?.bantiKapat()
+        }
+    }
+
+    /// Bant kaydırılınca ya da dokununca kapanır; sıradaki gelir.
+    func bantiKapat() {
+        bantGorevi?.cancel()
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.9)) { bant = nil }
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(0.35))
+            self?.siradakiBant()
+        }
+    }
+
     @discardableResult
     func subeyeGit(_ subeId: Int) async -> Bool {
         await calistir { try await Sunucu.subeyeGit(subeId) }
@@ -268,6 +342,7 @@ final class OyunDeposu: ObservableObject {
             fark = yeni.sunucuAn.timeIntervalSince(gonderim.addingTimeInterval(alinma.timeIntervalSince(gonderim) / 2))
             let eski = durum
             withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { durum = yeni }
+            bildirimleriAl(yeni.bildirimler)
             // Gidiş bitti ve araba şubenin önünde: şubenin arabaları açılsın.
             if let g = eski?.gidis, yeni.gidis == nil,
                RotaIzleyici.mesafe(yeni.arac.koordinat, g.sube.koordinat) < 80 {
@@ -281,6 +356,7 @@ final class OyunDeposu: ObservableObject {
             // Durum bozulduysa sunucudan tazelenir.
             if !sessiz, let yeni = try? await Sunucu.islem(.durum) {
                 withAnimation { durum = yeni }
+                bildirimleriAl(yeni.bildirimler)
             }
             return false
         }

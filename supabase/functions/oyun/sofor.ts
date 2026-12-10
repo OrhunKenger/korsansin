@@ -189,7 +189,7 @@ export function yuzAdresi(dosya: string): string {
 }
 
 /** Adayın yüzü: cinsiyet ve yaş bandına uyan havuzdan, tohumla. Havuz boşsa yok. */
-async function yuzSec(db: SupabaseClient, aday: { cinsiyet: string; yas: number; yuz_no: number }) {
+export async function yuzSec(db: SupabaseClient, aday: { cinsiyet: string; yas: number; yuz_no: number }) {
   const hepsi = await yuzler(db);
   let uygun = hepsi.filter((y) => y.cinsiyet === aday.cinsiyet && y.yas_bandi === yasBandi(aday.yas));
   if (!uygun.length) uygun = hepsi.filter((y) => y.cinsiyet === aday.cinsiyet);

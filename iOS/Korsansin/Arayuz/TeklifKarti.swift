@@ -10,7 +10,9 @@ struct TeklifKarti: View {
             HStack(spacing: 12) {
                 Avatar(ad: yolculuk.yolcuAdi)
                 VStack(alignment: .leading, spacing: 2) {
-                    if yolculuk.sagdan {
+                    if yolculuk.acilHasta {
+                        AcilRozeti(onur: yolculuk.acilOnur)
+                    } else if yolculuk.sagdan {
                         SagRozeti()
                     } else {
                         Text("Yeni yolcu")
@@ -39,6 +41,23 @@ struct TeklifKarti: View {
             .foregroundStyle(.secondary)
             .labelStyle(.titleAndIcon)
 
+            if let pay = yolculuk.durakPayiKurus, pay > 0 {
+                HStack(spacing: 6) {
+                    Image(systemName: "car.rear.fill")
+                    Text("Durak payı %\(Int(((yolculuk.durakPayiOrani ?? 0) * 100).rounded()))")
+                    Spacer()
+                    Text("−\(Bicim.para(pay))").monospacedDigit()
+                }
+                .font(.system(size: 13.5, weight: .semibold, design: .rounded))
+                .foregroundStyle(.secondary)
+                .padding(.top, -8)
+            }
+
+            if let c = yolculuk.cevirme, !c.uyari.isEmpty, !c.dolasildi {
+                CevirmeUyarisi(uyarilar: c.uyari)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+
             if !yakitYeter, let y = oyun.durum?.yakit {
                 HStack(spacing: 8) {
                     Image(systemName: "fuelpump.exclamationmark.fill")
@@ -58,7 +77,23 @@ struct TeklifKarti: View {
                         .frame(height: 54)
                         .cam(Capsule(), etkilesimli: true)
                 }
-                .frame(width: 120)
+                .frame(width: dolasDk == nil ? 120 : 92)
+
+                if yakitYeter, let dk = dolasDk {
+                    Button { Task { await oyun.kabulEt(dolas: true) } } label: {
+                        VStack(spacing: 0) {
+                            Text("Dolaş")
+                                .font(.system(size: 16, weight: .heavy, design: .rounded))
+                            Text("+\(dk) dk")
+                                .font(.system(size: 12, weight: .bold, design: .rounded).monospacedDigit())
+                                .opacity(0.75)
+                        }
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 54)
+                        .renkliCam(Capsule(), renk: PolisRenk.mavi)
+                    }
+                }
 
                 if yakitYeter {
                     Button { Task { await oyun.kabulEt() } } label: {
@@ -97,6 +132,12 @@ struct TeklifKarti: View {
     }
 
     @State private var yakitKartiAcik = false
+
+    /// Durağın haber verdiği çevirme rotadaysa dolaşma süresi (dolaşan yol yoksa nil).
+    private var dolasDk: Int? {
+        guard let c = yolculuk.cevirme, !c.dolasildi else { return nil }
+        return c.dolasEkDk
+    }
 
     private var yakitYeter: Bool {
         guard let y = oyun.durum?.yakit else { return true }
@@ -207,5 +248,58 @@ struct SagRozeti: View {
                 .foregroundStyle(SagRenk.yesil)
         }
         .transition(.scale.combined(with: .opacity))
+    }
+}
+
+/// Acil hasta teklifi: kırmızı yanıp sönen rozet ve kazandıracağı onur.
+struct AcilRozeti: View {
+    let onur: Int?
+    @State private var yan = false
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Label("Acil hasta", systemImage: "cross.case.fill")
+                .font(.caption.weight(.heavy))
+                .textCase(.uppercase)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(Renkler.varis.opacity(yan ? 1 : 0.65)))
+            if let onur {
+                Label("+\(onur) Onur", systemImage: "shield.lefthalf.filled")
+                    .font(.caption.weight(.heavy))
+                    .foregroundStyle(OnurRenk.renk(3))
+            }
+        }
+        .onAppear {
+            withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) { yan = true }
+        }
+    }
+}
+
+/// Rotada durağın haber verdiği çevirme var: kırmızı satır.
+struct CevirmeUyarisi: View {
+    let uyarilar: [YolculukCevirmesi.Uyari]
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "light.beacon.max.fill")
+                .font(.system(size: 16, weight: .bold))
+                .foregroundStyle(PolisRenk.kirmizi)
+                .symbolEffect(.pulse)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Rotada çevirme var")
+                    .font(.system(size: 14.5, weight: .heavy, design: .rounded))
+                    .foregroundStyle(PolisRenk.kirmizi)
+                Text(uyarilar.map(\.ad).joined(separator: " · "))
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(PolisRenk.kirmizi.opacity(0.12)))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(PolisRenk.kirmizi.opacity(0.35), lineWidth: 1))
     }
 }

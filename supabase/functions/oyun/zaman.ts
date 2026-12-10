@@ -64,6 +64,17 @@ export function oyunDakikasiMs(dakika: number, a: Ayarlar["zaman"]): number {
   return (dakika * 60 * 1000) / a.hiz;
 }
 
+/** Oyun dakikasının (ilk gün 00:00'dan beri) gerçek anı; oyunZamani'nın tersi. */
+export function dakikaAni(baslangic: Date, toplamDakika: number, a: Ayarlar["zaman"]): Date {
+  return new Date(baslangic.getTime() + oyunDakikasiMs(toplamDakika - a.baslangic_saati * 60, a));
+}
+
+/** "19:00" (oyun dakikasından saat). */
+export function saatMetni(toplamDakika: number): string {
+  const g = ((Math.round(toplamDakika) % GUNDEKI_DAKIKA) + GUNDEKI_DAKIKA) % GUNDEKI_DAKIKA;
+  return `${String(Math.floor(g / 60)).padStart(2, "0")}:${String(g % 60).padStart(2, "0")}`;
+}
+
 export function metin(an: OyunZamani): string {
   const s = String(an.saat).padStart(2, "0");
   const d = String(an.dakika).padStart(2, "0");

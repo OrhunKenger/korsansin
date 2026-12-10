@@ -16,7 +16,7 @@ struct YolculukPaneli: View {
                 HStack(spacing: 12) {
                     Avatar(ad: yolculuk.yolcuAdi)
                     VStack(alignment: .leading, spacing: 2) {
-                        if yolculuk.sagdan { SagRozeti() }
+                        if yolculuk.acilHasta { AcilRozeti(onur: yolculuk.acilOnur) } else if yolculuk.sagdan { SagRozeti() }
                         Text(bilgi.baslik)
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
@@ -41,6 +41,11 @@ struct YolculukPaneli: View {
                     .foregroundStyle(.secondary)
                 }
 
+                if let g = bilgi.siradakiCevirme, !bilgi.vardi {
+                    YaklasanCevirme(ad: g.ad, kalanDk: g.kalanDk)
+                        .transition(.opacity.combined(with: .scale(scale: 0.9)))
+                }
+
                 // Yolcu kendiliğinden alınır; tek tuş yolculuk bitince "Parayı Al".
                 AnaTus(baslik: "Parayı Al", acik: bilgi.yolcuArabada && bilgi.vardi && !oyun.isleniyor) {
                     Task { await oyun.parayiAl() }
@@ -59,6 +64,8 @@ struct YolculukPaneli: View {
         let kalanDk: Double
         let vardi: Bool
         let yolcuArabada: Bool
+        /// Bu ayakta önündeki, durağın haber verdiği çevirme ve ona kalan oyun dakikası.
+        var siradakiCevirme: (ad: String, kalanDk: Double)?
 
         @MainActor
         init(asama: OyunDeposu.Asama, yolculuk y: Yolculuk, oyun: OyunDeposu, an: Date) {
@@ -79,6 +86,11 @@ struct YolculukPaneli: View {
                 kalanDk = max(0, y.alisaRota.sureDk - gecen)
                 vardi = { if case .yolcuyaVarildi = asama { return true } else { return false } }()
                 baslik = vardi ? "Yolcu biniyor" : "Yolcuya gidiliyor"
+            }
+            let ayak = yolcuArabada ? "yolculuk" : "alisa"
+            let ayakGecen = oyun.gecenDakika(yolcuArabada ? y.alisAn : y.kabulAn, an)
+            if let g = (y.cevirme?.gecisler ?? []).filter({ $0.asama == ayak && $0.dk > ayakGecen }).min(by: { $0.dk < $1.dk }) {
+                siradakiCevirme = (g.ad, g.dk - ayakGecen)
             }
         }
     }
@@ -169,5 +181,32 @@ struct BeklemeHapi: View {
         .onAppear {
             withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) { nefes = true }
         }
+    }
+}
+
+/// Önündeki çevirme: kırmızı-mavi yanıp sönen satır, kalan süre.
+struct YaklasanCevirme: View {
+    let ad: String
+    let kalanDk: Double
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "light.beacon.max.fill")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(PolisRenk.kirmizi)
+                .symbolEffect(.pulse)
+            Text(ad)
+                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            Text(Bicim.dakika(kalanDk))
+                .font(.system(size: 14, weight: .heavy, design: .rounded).monospacedDigit())
+                .foregroundStyle(PolisRenk.kirmizi)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 9)
+        .background(Capsule().fill(PolisRenk.kirmizi.opacity(0.12)))
+        .overlay(alignment: .bottom) { Cakar(yukseklik: 2).padding(.horizontal, 24) }
+        .clipShape(Capsule())
     }
 }

@@ -33,6 +33,14 @@ enum Sunucu {
         case sagPaketAl = "sag_paket_al"
         case sagMusait = "sag_musait"
         case raporGoruldu = "rapor_goruldu"
+        case onur
+        case bildirimGoruldu = "bildirim_goruldu"
+        case internetAra = "internet_ara"
+        case durak, mesajlar
+        case mesajDizisi = "mesaj_dizisi"
+        case durakEylem = "durak_eylem"
+        case cevirmeKarar = "cevirme_karar"
+        case cevirmeCevap = "cevirme_cevap"
     }
 
     struct Hata: LocalizedError {
@@ -171,6 +179,70 @@ enum Sunucu {
         return try await cagir(g)
     }
 
+    // MARK: Onur, durak, çevirme
+
+    /// dolas: durağın haber verdiği çevirmeyi dolaşan yoldan git.
+    static func kabul(dolas: Bool) async throws -> OyunDurumu {
+        var g = Govde(islem: Islem.kabul.rawValue)
+        g.dolas = dolas ? true : nil
+        return try await cagir(g)
+    }
+
+    static func onur() async throws -> OnurSayfasi {
+        try await cagir(Govde(islem: Islem.onur.rawValue))
+    }
+
+    static func bildirimGoruldu(_ idler: [Int]) async throws -> OyunDurumu {
+        var g = Govde(islem: Islem.bildirimGoruldu.rawValue)
+        g.idler = idler
+        return try await cagir(g)
+    }
+
+    static func internetAra(_ sorgu: String) async throws -> AramaSonucu {
+        var g = Govde(islem: Islem.internetAra.rawValue)
+        g.sorgu = sorgu
+        return try await cagir(g)
+    }
+
+    static func durak(_ id: Int) async throws -> DurakSayfasi {
+        var g = Govde(islem: Islem.durak.rawValue)
+        g.durakId = id
+        return try await cagir(g)
+    }
+
+    static func mesajlar() async throws -> SohbetListesi {
+        try await cagir(Govde(islem: Islem.mesajlar.rawValue))
+    }
+
+    static func mesajDizisi(_ durakId: Int) async throws -> SohbetDizisi {
+        var g = Govde(islem: Islem.mesajDizisi.rawValue)
+        g.durakId = durakId
+        return try await cagir(g)
+    }
+
+    /// Hazır cevap: sartlar | katil | uzat | ayril (katıl ve uzatta periyot).
+    static func durakEylem(durakId: Int, eylem: String, periyot: String?) async throws -> SohbetDizisi {
+        var g = Govde(islem: Islem.durakEylem.rawValue)
+        g.durakId = durakId
+        g.eylem = eylem
+        g.periyot = periyot
+        return try await cagir(g)
+    }
+
+    /// Polis durdurunca: akraba | rusvet (tutarla) | kac | dogru.
+    static func cevirmeKarar(secim: String, tutarKurus: Int?) async throws -> OyunDurumu {
+        var g = Govde(islem: Islem.cevirmeKarar.rawValue, tutarKurus: tutarKurus)
+        g.secim = secim
+        return try await cagir(g)
+    }
+
+    /// Çapraz sorgunun cevapları (seçeneklerin sırası).
+    static func cevirmeCevap(_ cevaplar: [Int]) async throws -> OyunDurumu {
+        var g = Govde(islem: Islem.cevirmeCevap.rawValue)
+        g.cevaplar = cevaplar
+        return try await cagir(g)
+    }
+
     static func subeyeGit(_ subeId: Int) async throws -> OyunDurumu {
         try await cagir(Govde(islem: Islem.subeyeGit.rawValue, subeId: subeId))
     }
@@ -194,9 +266,19 @@ enum Sunucu {
         var adSoyad: String?
         var paket: String?
         var acik: Bool?
+        var dolas: Bool?
+        var idler: [Int]?
+        var sorgu: String?
+        var durakId: Int?
+        var eylem: String?
+        var periyot: String?
+        var secim: String?
+        var cevaplar: [Int]?
 
         enum CodingKeys: String, CodingKey {
             case islem, doldur, gun, yerinde, kullanim, anahtar, kabul, paket, acik
+            case dolas, idler, sorgu, eylem, periyot, secim, cevaplar
+            case durakId = "durak_id"
             case adSoyad = "ad_soyad"
             case tutarKurus = "tutar_kurus"
             case subeId = "sube_id"

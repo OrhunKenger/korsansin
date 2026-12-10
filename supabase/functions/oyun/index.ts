@@ -4,6 +4,8 @@
 //   Yolculuk: durum | kabul | ret | yolcuyu_al | parayi_al | yakit_al | trafik
 //   Rent a car: subeler | sube_ilanlari | kirala | uzat | subeye_git | gidisi_birak | arabaya_gec
 //   Şoförler: is_arayanlar | ilan_ver | ilanlarim | ise_al | sofor_ata | isten_cikar | zam_cevap | soforlerim
+//   Onur, durak, çevirme (13.12): onur | bildirim_goruldu | internet_ara | durak | mesajlar | mesaj_dizisi |
+//     durak_eylem | cevirme_karar | cevirme_cevap
 // Yanıt: oyuncunun güncel durumu (oyun saati, para, konum, sürdüğü kiralama, şubeye gidiş, aktif yolculuk,
 // filo: şoförlü ve boştaki arabalar, şoförler, gün sonu raporu); listeleyen işlemler kendi listelerini döner.
 //
@@ -22,7 +24,7 @@ import { type Ayarlar, ayarlariKur } from "./ayarlar.ts";
 import {
   filo, mesafeM, type Model, modelOzeti, subeOzeti, toplamTutar, tuketimEgrisi, veri, yakinSubeler,
 } from "./kiralama.ts";
-import { type Rota, rotaBul, yenidenZamanla } from "./rota.ts";
+import { alternatifRota, type Nokta, type Rota, rotaBul, yenidenZamanla } from "./rota.ts";
 import {
   belgeleriUret, onayAni, onaylanmaliMi, ortalamaPuan, type SagHesabi, sagAktif, sagPuani, sagUcreti,
 } from "./sag.ts";
@@ -30,9 +32,19 @@ import {
   adayBul, ayril, cvOzeti, defterEkle, type FiloBaglami, type FiloDurumu, filoyuIlerlet, gununAdaylari, ilanBasvurulari,
   iseAl, type IsIlani, SoforHatasi, soforOzeti,
 } from "./sofor.ts";
-import { teklifUret } from "./teklif.ts";
+import { rastgeleYerAdlari, teklifUret } from "./teklif.ts";
 import { AKTIF, gecis, GecersizGecis, type Kayit } from "./yolculuk.ts";
-import { metin, oyunDakikasiMs, oyunZamani } from "./zaman.ts";
+import { dakikaAni, ileri, metin, oyunDakikasiMs, type OyunZamani, oyunZamani, saatMetni } from "./zaman.ts";
+import { bildirimEkle, goruldu, gorulmemisler } from "./bildirim.ts";
+import { onurDegistir, onurGecmisi, onurOzeti, sagAgirliklari } from "./onur.ts";
+import {
+  aktifUyelik, ara, type Durak, DurakHatasi, duraklar, eylem as durakEylemi, gecmisOlsun, haberVer, huzurHaberi,
+  sayfa as durakSayfasi, sohbet, sohbetler, okunmamisSayisi, type Uyelik, uyelikIsle, uyelikSonrakiAn,
+} from "./durak.ts";
+import {
+  aralikCevirmeleri, bekletmeEkle, bilinirMi, type Cevirme, type CevirmeKaydi, cezaKalemleri, durdurmaOzeti, type Gecis,
+  gecisleriBul, gorunurler, havuz, kuraCek, sivilEkip, sorguUret, telefonaCevirme, yavaslat,
+} from "./cevirme.ts";
 
 const db: SupabaseClient = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -69,6 +81,11 @@ interface Oyuncu {
   gidis: Gidis | null;
   // deno-lint-ignore no-explicit-any
   gun_raporu: any;
+  onur: number;
+  ehliyet_iade_an: string | null; // ehliyete el konduysa iade anı
+  cevirme_gunu: number | null; // günlük durdurulma sayacının günü
+  cevirme_sayisi: number;
+  haber_verilenler: string[]; // durağın haber verdiği çevirmeler
 }
 
 interface Kiralama {
@@ -365,20 +382,37 @@ async function yanit(oyuncu: Oyuncu, yolculuk: Yolculuk | null, kiralama: Kirala
     filo_sonraki_an: filoSonrakiAn(filo),
     soforler: await Promise.all(filo.soforler.map((s) => soforOzeti(db, s))),
     gun_raporu: oyuncu.gun_raporu ?? null,
-    yolculuk: yolculuk && {
-      id: yolculuk.id,
-      durum: yolculuk.durum,
-      yolcu_adi: yolculuk.yolcu_adi,
-      alis: yolculuk.alis,
-      varis: yolculuk.varis,
-      alisa_rota: yolculuk.alisa_rota,
-      yolculuk_rota: yolculuk.yolculuk_rota,
-      ucret_kurus: yolculuk.ucret_kurus,
-      kaynak: yolculuk.kaynak ?? "korsan",
-      teklif_bitis: yolculuk.teklif_bitis,
-      kabul_an: yolculuk.kabul_an,
-      alis_an: yolculuk.alis_an,
-    },
+    yolculuk: yolculuk && yolculukOzeti(yolculuk, oyuncu, kiralama, simdi, ayar),
+  };
+}
+
+/** Telefona giden yolculuk. Polis durdurunca telefon yolcunun adını ve gideceği yeri gizler (aklında tutmalısın). */
+function yolculukOzeti(y: Yolculuk, o: Oyuncu, kiralama: Kiralama | null, simdi: Date, ayar: Ayarlar) {
+  const k = y.cevirme as CevirmeKaydi | null;
+  const durduruldu = y.durum === "durduruldu";
+  const arac = kiralama ? ayar.cevirme.ceza.rentacar_gun * (kiralama.gunluk_taban_kurus || kiralama.gunluk_kurus) : 0;
+  const durdurma = durduruldu && k?.durdurma
+    ? durdurmaOzeti(k.durdurma, { ehliyet_yok: ehliyetYok(o, simdi), arac_bedeli_kurus: arac }, o.para_kurus, ayar)
+    : null;
+  const ucret = Number(y.ucret_kurus);
+  return {
+    id: y.id,
+    durum: y.durum,
+    yolcu_adi: y.yolcu_adi,
+    alis: y.alis,
+    varis: y.varis,
+    alisa_rota: y.alisa_rota,
+    yolculuk_rota: y.yolculuk_rota,
+    ucret_kurus: y.ucret_kurus,
+    kaynak: y.kaynak ?? "korsan",
+    teklif_bitis: y.teklif_bitis,
+    kabul_an: y.kabul_an,
+    alis_an: y.alis_an,
+    acil: !!y.acil,
+    acil_onur: y.acil ? ayar.onur.degisim.acil : null,
+    durak_payi_kurus: Number(y.durak_payi_kurus ?? 0),
+    durak_payi_orani: ucret > 0 ? Math.round(Number(y.durak_payi_kurus ?? 0) / ucret * 100) / 100 : 0,
+    cevirme: telefonaCevirme(k, durdurma),
   };
 }
 
@@ -407,6 +441,94 @@ async function kiralananIlanlar(oyuncuId: string, subeId: number, gun: number): 
 
 function gunMs(gun: number, ayar: Ayarlar): number {
   return oyunDakikasiMs(gun * 24 * 60, ayar.zaman);
+}
+
+// MARK: Onur, durak, çevirme (13.12)
+
+const ehliyetYok = (o: Oyuncu, an: Date) => !!o.ehliyet_iade_an && new Date(o.ehliyet_iade_an) > an;
+
+/** Oyun gününün haftanın günü (0 = Pzt), bilinen bir oyun anından. */
+const gunHaftasi = (z: OyunZamani) => (g: number) => (((z.haftaninGunu + (g - z.gun)) % 7) + 7) % 7;
+
+async function cevirmeListesi(o: Oyuncu, z: OyunZamani, basDk: number, bitDk: number, ayar: Ayarlar) {
+  return aralikCevirmeleri(o.id, basDk, bitDk, gunHaftasi(z), await havuz(db), ayar);
+}
+
+/** O oyun gününde daha kaç kere durdurulabilir. */
+const kalanDurdurma = (o: Oyuncu, gun: number, ayar: Ayarlar) =>
+  ayar.cevirme.gunluk_en_cok - (o.cevirme_gunu === gun ? o.cevirme_sayisi : 0);
+
+/** Bir ayağın (yolcuya gidiş ya da yolcuyla gidiş) çevirme geçişleri: bulunur, kurası çekilir, araba
+ *  geçişlerde yavaşlar. basAn: ayağın başladığı gerçek an. */
+async function ayakGecisleri(rota: Rota, basAn: Date, o: Oyuncu, durak: Durak | null, yolcu: boolean, ayar: Ayarlar) {
+  const bz = oyunZamani(new Date(o.baslangic), basAn, ayar.zaman);
+  const cs = await cevirmeListesi(o, bz, bz.toplamDakika, bz.toplamDakika + rota.sure_dk + 30, ayar);
+  const bilinen = new Set(cs.filter((c) => bilinirMi(c, durak, o.id, ayar)).map((c) => c.id));
+  let gs = gecisleriBul(rota, bz.toplamDakika, cs, bilinen, ayar);
+  if (yolcu) {
+    const sivil = sivilEkip(rota, ayar);
+    if (sivil) gs = [...gs, sivil].sort((a, b) => a.dk - b.dk);
+  }
+  gs = kuraCek(gs, yolcu, o.onur, kalanDurdurma(o, bz.gun, ayar), ayar);
+  return yavaslat(rota, gs, ayar, yolcu);
+}
+
+/** Teklif kartı için: rotada durağın haber verdiği çevirme var mı, varsa dolaşan yol. */
+async function teklifCevirmesi(
+  o: Oyuncu, z: OyunZamani, durak: Durak | null, alisa: Rota, yolculuk: Rota, ayar: Ayarlar, egri: [number, number][],
+): Promise<CevirmeKaydi | null> {
+  if (!durak) return null;
+  const cs = await cevirmeListesi(o, z, z.toplamDakika, z.toplamDakika + alisa.sure_dk + yolculuk.sure_dk + 30, ayar);
+  const gor = gorunurler(cs, durak, o.id, z.toplamDakika, ayar);
+  if (!gor.length) return null;
+  const hepsi = new Set(gor.map((c) => c.id));
+  const g1 = gecisleriBul(alisa, z.toplamDakika, gor, hepsi, ayar);
+  const g2 = gecisleriBul(yolculuk, z.toplamDakika + alisa.sure_dk, gor, hepsi, ayar);
+  if (!g1.length && !g2.length) return null;
+  const uyari = [...g1.map((g) => ({ ad: g.ad, asama: "alisa" })), ...g2.map((g) => ({ ad: g.ad, asama: "yolculuk" }))];
+  const kacin = (gs: Gecis[]): Nokta[] => gs.map((g) => [g.enlem, g.boylam]);
+  const son = (r: Rota) => r.noktalar[r.noktalar.length - 1];
+  const yeniAlisa = g1.length
+    ? await alternatifRota(db, alisa.noktalar[0], son(alisa), kacin(g1), ayar.cevirme.yaricap_m, z, ayar, egri)
+    : undefined;
+  const yeniYolculuk = g2.length
+    ? await alternatifRota(db, yolculuk.noktalar[0], son(yolculuk), kacin(g2), ayar.cevirme.yaricap_m,
+      ileri(z, alisa.sure_dk), ayar, egri)
+    : undefined;
+  if (yeniAlisa === null || yeniYolculuk === null) return { uyari, dolas: null };
+  const ek = (yeniAlisa ? yeniAlisa.sure_dk - alisa.sure_dk : 0) + (yeniYolculuk ? yeniYolculuk.sure_dk - yolculuk.sure_dk : 0);
+  return {
+    uyari,
+    dolas: { alisa_rota: yeniAlisa, yolculuk_rota: yeniYolculuk, ek_dk: Math.max(1, Math.round(ek)) },
+  };
+}
+
+/** Telefon bir sonraki olayda (çevirme geçişi, haber, kira uyarısı, ceza, ehliyet iadesi) yeniler. */
+function sonrakiOlay(
+  o: Oyuncu, y: Yolculuk | null, uyelik: Uyelik | null, durak: Durak | null, gorunecek: Cevirme[],
+  cezaVadesi: string | null, simdi: Date, ayar: Ayarlar,
+): string | null {
+  const t = simdi.getTime();
+  const adaylar: number[] = [];
+  const k = y?.cevirme as CevirmeKaydi | null | undefined;
+  const ilk = (gs: Gecis[] | undefined, bas: string | null | undefined) => {
+    const g = gs?.find((x) => !x.islendi);
+    if (g && bas) adaylar.push(new Date(bas).getTime() + oyunDakikasiMs(g.dk, ayar.zaman));
+  };
+  if (y?.durum === "yolcuya_gidiliyor") ilk(k?.alisa, y.kabul_an);
+  if (y?.durum === "goturuluyor") ilk(k?.yolculuk, y.alis_an);
+  const u = uyelikSonrakiAn(uyelik, durak ?? undefined, ayar);
+  if (u) adaylar.push(u);
+  const bas = new Date(o.baslangic);
+  for (const c of gorunecek) {
+    for (const dk of [c.bas_dk - ayar.cevirme.haber_onceden_dk, c.bas_dk, c.bit_dk]) {
+      adaylar.push(dakikaAni(bas, dk, ayar.zaman).getTime());
+    }
+  }
+  if (o.ehliyet_iade_an) adaylar.push(new Date(o.ehliyet_iade_an).getTime());
+  if (cezaVadesi) adaylar.push(new Date(cezaVadesi).getTime());
+  const en = Math.min(...adaylar.filter((a) => a > t));
+  return Number.isFinite(en) ? new Date(en).toISOString() : null;
 }
 
 // deno-lint-ignore no-explicit-any
@@ -440,9 +562,106 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
   let kiralama = await surulenKiralama(oyuncu.id);
   let sag = await sagHesabi(oyuncu.id);
   if (onaylanmaliMi(sag, simdi)) sag = await sagGuncelle(oyuncu.id, { durum: "onayli" });
-  // ŞAG'da müsaitken yolcu daha sık gelir.
+  // Korsan durağı üyeliği: kira bitimi ve uyarısı zamanı gelince işlenir.
+  let uyelik = await uyelikIsle(db, oyuncu.id, await aktifUyelik(db, oyuncu.id), ayar, simdi);
+  let durak: Durak | null = uyelik ? (await duraklar(db)).get(uyelik.durak_id) ?? null : null;
+  // ŞAG'da müsaitken yolcu daha sık gelir; durağın yoğunluğu da sıklığı değiştirir.
   const bekleme = () =>
-    beklemeMs(ayar) * (sagAktif(sag, kiralama?.id, simdi) ? ayar.sag.bekleme_carpani : 1);
+    beklemeMs(ayar) * (sagAktif(sag, kiralama?.id, simdi) ? ayar.sag.bekleme_carpani : 1) *
+    (durak ? ayar.durak.yogunluk_carpani[durak.yogunluk - 1] ?? 1 : 1);
+
+  // Ehliyet iadesi.
+  if (oyuncu.ehliyet_iade_an && new Date(oyuncu.ehliyet_iade_an) <= simdi) {
+    oyuncu = await oyuncuGuncelle(oyuncu.id, { ehliyet_iade_an: null });
+    await bildirimEkle(db, oyuncu.id, { tur: "ehliyet", gonderen: "Emniyet", metin: "Ehliyetin geri verildi." });
+  }
+  // Sonradan gelen cezalar (kaçarken plakası not alınan).
+  let cezaVadesi: string | null = null;
+  {
+    const { data, error } = await db.from("cezalar").select("*").eq("oyuncu_id", oyuncu.id).eq("islendi", false)
+      .order("vade_an");
+    if (error) throw error;
+    for (const c of data ?? []) {
+      if (new Date(c.vade_an) > simdi) {
+        cezaVadesi ??= c.vade_an;
+        continue;
+      }
+      const { data: isl } = await db.from("cezalar").update({ islendi: true }).eq("id", c.id).eq("islendi", false)
+        .select("id").maybeSingle();
+      if (!isl) continue;
+      oyuncu = await oyuncuGuncelle(oyuncu.id, { para_kurus: oyuncu.para_kurus - c.tutar_kurus });
+      await bildirimEkle(db, oyuncu.id, {
+        tur: "rentacar", gonderen: "Rent a car", metin: c.sebep, veri: { kurus: c.tutar_kurus },
+      });
+    }
+  }
+  // Durağın haber verdiği çevirmeler: haritada görünmeye başlayınca sahibinden mesaj gelir.
+  const yakinCevirmeler = await cevirmeListesi(oyuncu, z, z.toplamDakika - 1, z.toplamDakika + 180, ayar);
+  if (durak) {
+    const verilen = new Set(oyuncu.haber_verilenler ?? []);
+    const yeni: string[] = [];
+    for (const c of gorunurler(yakinCevirmeler, durak, oyuncu.id, z.toplamDakika, ayar)) {
+      if (verilen.has(c.id)) continue;
+      yeni.push(c.id);
+      if (c.tur !== "huzur") await haberVer(db, oyuncu.id, durak, c.ad, saatMetni(c.bit_dk), simdi);
+    }
+    // Huzur gecesi şehrin her yerinde: durak gece başlamadan bir kere haber verir.
+    const huzur = yakinCevirmeler.find((c) =>
+      c.tur === "huzur" && c.bas_dk - ayar.cevirme.haber_onceden_dk <= z.toplamDakika && z.toplamDakika < c.bit_dk
+    );
+    const huzurAnahtari = huzur ? `huzur-${huzur.id.split("-")[0]}` : null;
+    if (huzurAnahtari && !verilen.has(huzurAnahtari)) {
+      yeni.push(huzurAnahtari);
+      await huzurHaberi(db, oyuncu.id, durak, simdi);
+    }
+    if (yeni.length) {
+      // Sadece dünün ve bugünün kayıtları tutulur.
+      const tut = [...verilen, ...yeni].filter((x) => Number(x.replace("huzur-", "").split("-")[0]) >= z.gun - 1);
+      oyuncu = await oyuncuGuncelle(oyuncu.id, { haber_verilenler: tut });
+    }
+  }
+
+  /** Geçilen çevirmenin sonucu (araba boşken ya da durdurulmadan geçerken). */
+  const gecildi = async (g: Gecis, an: Date) => {
+    const gun = oyunZamani(new Date(oyuncu.baslangic), an, ayar.zaman).gun;
+    if (!g.durdur) {
+      if (g.tur !== "sivil") {
+        await bildirimEkle(db, oyuncu.id, {
+          tur: "polis", gonderen: "Çevirme", metin: `Çevirmeden geçtin · ${g.ad}`, veri: { sonuc: "gecti" }, an,
+        });
+      }
+      return;
+    }
+    const sayac = { cevirme_gunu: gun, cevirme_sayisi: (oyuncu.cevirme_gunu === gun ? oyuncu.cevirme_sayisi : 0) + 1 };
+    if (ehliyetYok(oyuncu, an)) {
+      const ceza = ayar.cevirme.ceza.ehliyetsiz_kurus;
+      oyuncu = await oyuncuGuncelle(oyuncu.id, { ...sayac, para_kurus: oyuncu.para_kurus - ceza });
+      await bildirimEkle(db, oyuncu.id, {
+        tur: "polis", gonderen: "Çevirme", metin: `Belge kontrolü · Ehliyetsiz araç kullanma`,
+        veri: { sonuc: "ceza", kurus: ceza }, an,
+      });
+    } else {
+      oyuncu = await oyuncuGuncelle(oyuncu.id, sayac);
+      await bildirimEkle(db, oyuncu.id, {
+        tur: "polis", gonderen: "Çevirme", metin: `Belge kontrolü · Yolun açık`, veri: { sonuc: "kontrol" }, an,
+      });
+    }
+  };
+
+  // Yolcuya giderken geçilen çevirmeler (araba boş).
+  if (y && y.durum === "yolcuya_gidiliyor" && (y.cevirme as CevirmeKaydi | null)?.alisa?.length) {
+    const k = y.cevirme as CevirmeKaydi;
+    let degisti = false;
+    for (const g of k.alisa!) {
+      if (g.islendi) continue;
+      const an = new Date(new Date(y.kabul_an).getTime() + oyunDakikasiMs(g.dk, ayar.zaman));
+      if (an > simdi) break;
+      g.islendi = true;
+      degisti = true;
+      await gecildi(g, an);
+    }
+    if (degisti) y = await yolculukGuncelle(y, "yolcuya_gidiliyor", { cevirme: k });
+  }
 
   // Cevaplanmayan teklif düşer, yeni bekleme başlar.
   if (y && y.durum === "teklif" && simdi > new Date(y.teklif_bitis)) {
@@ -485,14 +704,19 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
     if (simdi.getTime() + TOLERANS_MS >= varis.getTime()) {
       const alisAni = varis > simdi ? simdi : varis;
       // Yolcuyla yolculuk alış anında başlar: süre ve trafik o saate göre.
-      const yolculukRota = egri
+      const zamanli = egri
         ? await yenidenZamanla(db, y.yolculuk_rota, oyunZamani(new Date(oyuncu.baslangic), alisAni, ayar.zaman), ayar, egri)
         : y.yolculuk_rota;
+      // Yolcuyla geçilecek çevirmeler: kura şimdi çekilir, araba geçişlerde yavaşlar.
+      const ayak = await ayakGecisleri(zamanli, alisAni, oyuncu, durak, true, ayar);
+      const yolculukRota = ayak.rota;
+      const kayit: CevirmeKaydi = { ...(y.cevirme ?? {}), yolculuk: ayak.gecisler };
       // Aynı anda gelen iki istekten yalnız biri alır; diğeri güncel hâli okur.
       const { data, error } = await db.from("yolculuklar").update({
         ...gecis(y.durum, y.gecmis, ["yolcu_arabada", "goturuluyor"], alisAni),
         alis_an: alisAni.toISOString(),
         yolculuk_rota: yolculukRota,
+        cevirme: kayit,
       }).eq("id", y.id).eq("durum", "yolcuya_gidiliyor").select("*").maybeSingle();
       if (error) throw error;
       if (data) {
@@ -509,20 +733,116 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
     }
   }
 
+  // Yolcuyla geçilen çevirmeler: kurası tutan çevirmede polis durdurur.
+  if (y && y.durum === "goturuluyor" && (y.cevirme as CevirmeKaydi | null)?.yolculuk?.length) {
+    const k = y.cevirme as CevirmeKaydi;
+    let degisti = false;
+    for (const g of k.yolculuk!) {
+      if (g.islendi) continue;
+      const an = new Date(new Date(y.alis_an).getTime() + oyunDakikasiMs(g.dk, ayar.zaman));
+      if (an > simdi) break;
+      g.islendi = true;
+      degisti = true;
+      if (!g.durdur) {
+        await gecildi(g, an);
+        continue;
+      }
+      const gun = oyunZamani(new Date(oyuncu.baslangic), an, ayar.zaman).gun;
+      oyuncu = await oyuncuGuncelle(oyuncu.id, {
+        cevirme_gunu: gun, cevirme_sayisi: (oyuncu.cevirme_gunu === gun ? oyuncu.cevirme_sayisi : 0) + 1,
+      });
+      const r = ayar.cevirme.rusvet;
+      k.durdurma = {
+        gecis_id: g.id, an: an.toISOString(), tur: g.tur, ad: g.ad, enlem: g.enlem, boylam: g.boylam,
+        polis_istedi: Math.random() < r.polis_ister
+          ? Math.round((r.polis_tutari_kurus[0] + Math.random() * (r.polis_tutari_kurus[1] - r.polis_tutari_kurus[0])) / 1_000_00) * 1_000_00
+          : null,
+        sorgu: null,
+      };
+      y = await yolculukGuncelle(y, "goturuluyor", { ...gecis(y.durum, y.gecmis, ["durduruldu"], an), cevirme: k });
+      degisti = false;
+      break;
+    }
+    if (degisti) y = await yolculukGuncelle(y, "goturuluyor", { cevirme: k });
+  }
+
+  /** Polisten kurtuldu: araba durduğu yerden devam eder (polis biraz bekletir). */
+  const kurtul = async (yy: Yolculuk, k: CevirmeKaydi, satirlar: { ad: string; kurus: number }[], metinS: string) => {
+    const d = k.durdurma!;
+    const g = k.yolculuk?.find((x) => x.id === d.gecis_id && x.durdur);
+    // Araba durduğu noktadan devam eder; polisin bekletmesi rotaya duran bir parça olarak girer.
+    let rota = yy.yolculuk_rota;
+    if (g && k.yolculuk) {
+      const b = bekletmeEkle(rota, k.yolculuk, g, ayar.cevirme.bekletme_dk);
+      rota = b.rota;
+      k.yolculuk = b.gecisler;
+    }
+    const yeniAlis = new Date(simdi.getTime() - oyunDakikasiMs(g?.dk ?? 0, ayar.zaman));
+    k.durdurma = null;
+    y = await yolculukGuncelle(yy, "durduruldu", {
+      ...gecis(yy.durum, yy.gecmis, ["goturuluyor"], simdi), alis_an: yeniAlis.toISOString(), cevirme: k,
+      yolculuk_rota: rota,
+    });
+    await bildirimEkle(db, oyuncu.id, {
+      tur: "cevirme_sonuc", gonderen: "Çevirme", metin: metinS,
+      veri: { sonuc: "kurtuldu", kalemler: satirlar, toplam_kurus: satirlar.reduce((t, x) => t + x.kurus, 0) },
+    });
+  };
+
+  /** Yakalandı: cezalar, ehliyete el koyma, araba bağlanır, yolcu ödemeden iner. */
+  const yakala = async (yy: Yolculuk, k: CevirmeKaydi, secim: string, metinS: string) => {
+    const d = k.durdurma!;
+    const arac = kiralama ? ayar.cevirme.ceza.rentacar_gun * (kiralama.gunluk_taban_kurus || kiralama.gunluk_kurus) : 0;
+    const c = cezaKalemleri(secim, { ehliyet_yok: ehliyetYok(oyuncu, simdi), arac_bedeli_kurus: arac }, ayar);
+    const toplam = c.kalemler.reduce((t, x) => t + x.kurus, 0);
+    k.durdurma = null;
+    await yolculukGuncelle(yy, "durduruldu", { ...gecis(yy.durum, yy.gecmis, ["yakalandi"], simdi), cevirme: k });
+    y = null;
+    if (kiralama) {
+      await kiralamayiBitir(kiralama, "baglandi");
+      kiralama = null;
+    }
+    const iade = Math.max(simdi.getTime(), oyuncu.ehliyet_iade_an ? new Date(oyuncu.ehliyet_iade_an).getTime() : 0) +
+      gunMs(c.ehliyet_gun, ayar);
+    oyuncu = await oyuncuGuncelle(oyuncu.id, {
+      para_kurus: oyuncu.para_kurus - toplam,
+      ehliyet_iade_an: new Date(iade).toISOString(),
+      arac_enlem: d.enlem,
+      arac_boylam: d.boylam,
+      yakit_l: 0,
+      sonraki_teklif_an: new Date(simdi.getTime() + bekleme()).toISOString(),
+    });
+    if (sag?.musait) sag = await sagGuncelle(oyuncu.id, { musait: false });
+    await bildirimEkle(db, oyuncu.id, {
+      tur: "cevirme_sonuc", gonderen: "Çevirme", metin: metinS,
+      veri: { sonuc: "yakalandi", kalemler: c.kalemler, toplam_kurus: toplam, ehliyet_gun: c.ehliyet_gun },
+    });
+    if (durak) await gecmisOlsun(db, oyuncu.id, durak, new Date(simdi.getTime() + 2000));
+  };
+
   switch (islem) {
     case "durum": {
-      if (!y && egri && !oyuncu.gidis && simdi >= new Date(oyuncu.sonraki_teklif_an)) {
+      // Yolcu ya durak üyeliğiyle (korsan yolcu, durak yönlendirir) ya da ŞAG'da müsaitken gelir (13.12).
+      const sagA = sagAktif(sag, kiralama?.id, simdi);
+      if (!y && egri && !oyuncu.gidis && (durak || sagA) && simdi >= new Date(oyuncu.sonraki_teklif_an)) {
         try {
           const t = await teklifUret(db, [oyuncu.arac_enlem, oyuncu.arac_boylam], z, ayar, egri);
-          // Müsaitken yolcuların çoğu ŞAG'dan gelir: km başına ŞAG ücreti, kartta "ŞAG'dan geldi".
-          const sagdan = sagAktif(sag, kiralama?.id, simdi) && Math.random() < ayar.sag.oran;
+          // İkisi birden varsa yolcuların çoğu ŞAG'dan gelir: km başına ŞAG ücreti, kartta "ŞAG'dan geldi".
+          // Acil hasta hep korsan yolcudur.
+          const sagdan = sagA && !t.acil && (!durak || Math.random() < ayar.sag.oran);
+          const ucret = sagdan ? sagUcreti(t.yolculuk_rota.mesafe_m, ayar) : t.ucret_kurus;
+          const durakPayi = !sagdan && durak ? Math.round(ucret * durak.komisyon) : 0;
+          const cevirmeK = await teklifCevirmesi(oyuncu, z, durak, t.alisa_rota, t.yolculuk_rota, ayar, egri);
           const { data, error } = await db.from("yolculuklar").insert({
             oyuncu_id: oyuncu.id,
             kiralama_id: kiralama?.id ?? null,
             durum: "teklif",
             ...t,
             kaynak: sagdan ? "sag" : "korsan",
-            ucret_kurus: sagdan ? sagUcreti(t.yolculuk_rota.mesafe_m, ayar) : t.ucret_kurus,
+            ucret_kurus: ucret,
+            durak_id: !sagdan && durak ? durak.id : null,
+            durak_payi_kurus: durakPayi,
+            cevirme: cevirmeK,
             teklif_an: simdi.toISOString(),
             teklif_bitis: new Date(simdi.getTime() + ayar.teklif.cevap_suresi_sn * 1000).toISOString(),
             gecmis: [{ durum: "teklif", an: simdi.toISOString() }],
@@ -541,15 +861,26 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
     case "kabul": {
       if (!y || y.durum !== "teklif") throw new OyunHatasi("Kabul edilecek teklif yok.");
       if (!egri) throw new OyunHatasi("Araban yok.");
+      // { dolas: true }: durağın haber verdiği çevirmeyi dolaşan yoldan gidilir (ücret aynı).
+      const k: CevirmeKaydi = { ...(y.cevirme ?? {}) };
+      const dolas = govde.dolas === true && !!k.dolas;
+      const alisaYolu: Rota = dolas && k.dolas!.alisa_rota ? k.dolas!.alisa_rota : y.alisa_rota;
+      const yolculukYolu: Rota = dolas && k.dolas!.yolculuk_rota ? k.dolas!.yolculuk_rota : y.yolculuk_rota;
+      if (dolas) k.dolasildi = true;
       // Yolcuya gidiş şimdi başlıyor: süre ve trafik bu saate göre (teklif saatler önce gelmiş olabilir).
-      const alisaRota = await yenidenZamanla(db, y.alisa_rota, z, ayar, egri);
-      if (oyuncu.yakit_l < (alisaRota.yakit_l ?? 0) + (y.yolculuk_rota.yakit_l ?? 0)) {
+      const zamanli = await yenidenZamanla(db, alisaYolu, z, ayar, egri);
+      if (oyuncu.yakit_l < (zamanli.yakit_l ?? 0) + (yolculukYolu.yakit_l ?? 0)) {
         throw new OyunHatasi("Yakıt bu yolculuğa yetmiyor.");
       }
+      // Yolcuya giderken (araba boş) geçilecek çevirmeler.
+      const ayak = await ayakGecisleri(zamanli, simdi, oyuncu, durak, false, ayar);
+      k.alisa = ayak.gecisler;
       y = await yolculukGuncelle(y, "teklif", {
         ...gecis(y.durum, y.gecmis, ["yolcuya_gidiliyor"], simdi),
         kabul_an: simdi.toISOString(),
-        alisa_rota: alisaRota,
+        alisa_rota: ayak.rota,
+        yolculuk_rota: yolculukYolu,
+        cevirme: k,
       });
       break;
     }
@@ -577,8 +908,10 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       const ucret = y.ucret_kurus as number;
       // Kazançtan pay türündeki kiralamada firmanın payı düşülür.
       const firmaPayi = kiralama?.tur === "pay" ? Math.round(ucret * kiralama.pay_orani) : 0;
-      // ŞAG yolcusu inerken puan verir.
-      const puan = y.kaynak === "sag" ? sagPuani(ayar) : null;
+      // Korsan yolcuda durağın komisyonu (teklifte hesaplandı).
+      const durakPayi = Number(y.durak_payi_kurus ?? 0);
+      // ŞAG yolcusu inerken puan verir; onur yüksekse 5 yıldız daha sık.
+      const puan = y.kaynak === "sag" ? sagPuani(ayar, sagAgirliklari(oyuncu.onur, ayar)) : null;
       await yolculukGuncelle(y, "goturuluyor", {
         ...gecis(y.durum, y.gecmis, ["varildi", "odendi"], simdi),
         odeme_an: simdi.toISOString(),
@@ -592,12 +925,16 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
           .eq("id", kiralama.id);
       }
       oyuncu = await oyuncuGuncelle(oyuncu.id, {
-        para_kurus: oyuncu.para_kurus + ucret - firmaPayi,
+        para_kurus: oyuncu.para_kurus + ucret - firmaPayi - durakPayi,
         yakit_l: Math.max(0, oyuncu.yakit_l - (y.yolculuk_rota.yakit_l ?? 0)),
         arac_enlem: y.varis.enlem,
         arac_boylam: y.varis.boylam,
         sonraki_teklif_an: new Date(simdi.getTime() + bekleme()).toISOString(),
       });
+      if (y.acil) {
+        await onurDegistir(db, oyuncu.id, oyuncu.onur, "acil", "Acil hastayı hastaneye yetiştirdin", ayar);
+        oyuncu = await oyuncuGetir(kullaniciId, ayar, simdi);
+      }
       y = null;
       break;
     }
@@ -720,7 +1057,8 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       const yeniModel = v.modeller.get(ilan.model_id)!;
       const taban = yerinde ? ilan.yerinde_gunluk_kurus : ilan.uygulama_gunluk_kurus;
       const tutar = ilan.tur === "sabit" ? toplamTutar(taban, gun, ayar) : 0;
-      if (tutar > oyuncu.para_kurus) throw new OyunHatasi("Paran yetmiyor.");
+      // Kazançtan pay türünde peşin para yok: para eksideyken de kiralanır (yakalanan oyuncu sıkışıp kalmasın).
+      if (tutar > 0 && tutar > oyuncu.para_kurus) throw new OyunHatasi("Paran yetmiyor.");
 
       if (kullanim === "ben") {
         y = await teklifiDusur(y, simdi);
@@ -979,8 +1317,10 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       if (adSoyad.length < 5 || adSoyad.length > 40 || !adSoyad.includes(" ")) {
         throw new OyunHatasi("Ad ve soyadını yaz.");
       }
+      const kiralamaId = String(govde.kiralama_id ?? "");
+      if (!/^[0-9a-f-]{36}$/i.test(kiralamaId)) throw new OyunHatasi("Araba bulunamadı.");
       const { data: k, error } = await db.from("kiralamalar").select("*").eq("oyuncu_id", oyuncu.id)
-        .eq("durum", "aktif").eq("id", String(govde.kiralama_id ?? "")).maybeSingle();
+        .eq("durum", "aktif").eq("id", kiralamaId).maybeSingle();
       if (error) throw error;
       if (!k) throw new OyunHatasi("Araba bulunamadı.");
       const ka = k as Kiralama;
@@ -1029,6 +1369,7 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       // { acik }: Müsait / Meşgul. Açınca sıradaki yolcu ŞAG hızıyla gelir.
       if (!sag || sag.durum !== "onayli") throw new OyunHatasi("Hesabın henüz onaylanmadı.");
       const acik = govde.acik === true;
+      if (acik && ehliyetYok(oyuncu, simdi)) throw new OyunHatasi("Ehliyetin yok.");
       if (acik && !(sag.paket_bitis && new Date(sag.paket_bitis) > simdi)) throw new OyunHatasi("Önce paket al.");
       sag = await sagGuncelle(oyuncu.id, { musait: acik });
       if (acik && !y) {
@@ -1043,14 +1384,165 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       oyuncu = await oyuncuGuncelle(oyuncu.id, { gun_raporu: null });
       break;
     }
+
+    // MARK: Onur, bildirim, İnternet, Mesajlar (13.12)
+
+    case "onur":
+      return { ...onurOzeti(oyuncu.onur, ayar), gecmis: await onurGecmisi(db, oyuncu.id) };
+    case "bildirim_goruldu": {
+      const idler = Array.isArray(govde.idler) ? govde.idler.map(Number).filter(Number.isFinite) : [];
+      await goruldu(db, oyuncu.id, idler);
+      break;
+    }
+    case "internet_ara":
+      return await ara(db, String(govde.sorgu ?? ""), ayar);
+    case "durak": {
+      const d = (await duraklar(db)).get(Number(govde.durak_id));
+      if (!d) throw new OyunHatasi("Sayfa bulunamadı.");
+      return await durakSayfasi(db, d, uyelik, ayar);
+    }
+    case "mesajlar":
+      return await sohbetler(db, oyuncu.id, uyelik);
+    case "mesaj_dizisi": {
+      const d = (await duraklar(db)).get(Number(govde.durak_id));
+      if (!d) throw new OyunHatasi("Sohbet bulunamadı.");
+      return await sohbet(db, oyuncu.id, d, uyelik, ayar, simdi);
+    }
+    case "durak_eylem": {
+      // { durak_id, eylem: sartlar | katil | uzat | ayril, periyot? }: hazır cevap; sahip cevap verir.
+      const d = (await duraklar(db)).get(Number(govde.durak_id));
+      if (!d) throw new OyunHatasi("Sohbet bulunamadı.");
+      const sonuc = await durakEylemi(db, oyuncu, d, uyelik, {
+        id: String(govde.eylem ?? ""), periyot: govde.periyot ? String(govde.periyot) : undefined,
+      }, ayar, simdi);
+      if (sonuc.para_degisim) {
+        oyuncu = await oyuncuGuncelle(oyuncu.id, { para_kurus: oyuncu.para_kurus + sonuc.para_degisim });
+      }
+      if (sonuc.uyelik_degisti) {
+        uyelik = await aktifUyelik(db, oyuncu.id);
+        durak = uyelik ? (await duraklar(db)).get(uyelik.durak_id) ?? null : null;
+      }
+      return { ...(await sohbet(db, oyuncu.id, d, uyelik, ayar, simdi)), para_kurus: oyuncu.para_kurus };
+    }
+
+    // MARK: Çevirme kararı (13.12)
+
+    case "cevirme_karar": {
+      // { secim: akraba | rusvet | kac | dogru, tutar_kurus? }
+      if (!y || y.durum !== "durduruldu") throw new OyunHatasi("Polis seni durdurmadı.");
+      const k = y.cevirme as CevirmeKaydi;
+      const d = k?.durdurma;
+      if (!d) throw new OyunHatasi("Polis seni durdurmadı.");
+      if (d.sorgu) throw new OyunHatasi("Polisin sorularını cevapla.");
+      const a = ayar.cevirme;
+      const secim = String(govde.secim ?? "");
+      const onurla = async (sebep: string, metinS: string) => {
+        await onurDegistir(db, oyuncu.id, oyuncu.onur, sebep, metinS, ayar);
+        oyuncu = await oyuncuGetir(kullaniciId, ayar, simdi);
+      };
+      if (secim === "dogru") {
+        await onurla("dogru", "Polise doğruyu söyledin");
+        await yakala(y, k, "dogru", "Ceza yazıldı");
+      } else if (secim === "akraba") {
+        await onurla("yalan", "Polise yalan söyledin");
+        if (Math.random() >= a.sorgu_ihtimali) {
+          await kurtul(y, k, [], "Polis inandı");
+        } else {
+          k.durdurma = { ...d, sorgu: sorguUret(y.yolcu_adi, y.varis.ad, await rastgeleYerAdlari(db, ayar, 3), ayar) };
+          y = await yolculukGuncelle(y, "durduruldu", { cevirme: k });
+        }
+      } else if (secim === "rusvet") {
+        const tutar = Number(govde.tutar_kurus ?? 0);
+        const istedi = d.polis_istedi != null && tutar === d.polis_istedi;
+        const teklif = a.rusvet.teklifler.find(([t]) => t === tutar);
+        if (!istedi && !teklif) throw new OyunHatasi("Geçersiz tutar.");
+        if (oyuncu.para_kurus < tutar) throw new OyunHatasi("Paran yetmiyor.");
+        await onurla("rusvet", "Polise rüşvet verdin");
+        if (Math.random() < (istedi ? 1 : teklif![1])) {
+          oyuncu = await oyuncuGuncelle(oyuncu.id, { para_kurus: oyuncu.para_kurus - tutar });
+          await kurtul(y, k, [{ ad: "Rüşvet", kurus: tutar }], "Polis rüşveti aldı");
+        } else {
+          await yakala(y, k, "rusvet", "Polis rüşveti reddetti");
+        }
+      } else if (secim === "kac") {
+        await onurla("kac", "Polisten kaçtın");
+        if (Math.random() < a.kac.basari) {
+          if (Math.random() < a.kac.plaka_ihtimal) {
+            const saat = a.kac.plaka_gecikme_saat[0] + Math.random() * (a.kac.plaka_gecikme_saat[1] - a.kac.plaka_gecikme_saat[0]);
+            const { error } = await db.from("cezalar").insert({
+              oyuncu_id: oyuncu.id,
+              vade_an: new Date(simdi.getTime() + oyunDakikasiMs(saat * 60, ayar.zaman)).toISOString(),
+              tutar_kurus: a.kac.plaka_cezasi_kurus,
+              sebep: `Plakan çevirmede not alınmış · ${d.ad}`,
+            });
+            if (error) throw error;
+          }
+          await kurtul(y, k, [], "Polisi atlattın");
+        } else {
+          await yakala(y, k, "kac", "Kaçarken yakalandın");
+        }
+      } else {
+        throw new OyunHatasi("Geçersiz seçim.");
+      }
+      break;
+    }
+    case "cevirme_cevap": {
+      // { cevaplar: [ad, yer] } seçeneklerin sırası. İkisi doğruysa yolcu çoğu zaman sözünü tutar.
+      if (!y || y.durum !== "durduruldu") throw new OyunHatasi("Polis seni durdurmadı.");
+      const k = y.cevirme as CevirmeKaydi;
+      const sorgu = k?.durdurma?.sorgu;
+      if (!sorgu) throw new OyunHatasi("Polis soru sormadı.");
+      const cevaplar = Array.isArray(govde.cevaplar) ? govde.cevaplar.map(Number) : [];
+      const dogru = sorgu.sorular.every((q, i) => cevaplar[i] === q.dogru);
+      if (dogru && Math.random() < ayar.cevirme.yolcu_tutar) {
+        await kurtul(y, k, [], "Yolcu da aynısını söyledi");
+      } else {
+        await yakala(y, k, "akraba", dogru ? "Yolcu ağzından kaçırdı" : "Cevapların tutmadı");
+      }
+      break;
+    }
     default:
       throw new OyunHatasi(`Bilinmeyen işlem: ${islem}`);
   }
   if (filoDegisti) filoD = await filoyuIlerlet(baglam);
   if (filoDegisti) oyuncu = await oyuncuGetir(kullaniciId, ayar, simdi);
+  // Onur, ehliyet, durak, haritadaki çevirmeler, bildirimler.
+  const zSon = oyunZamani(new Date(oyuncu.baslangic), simdi, ayar.zaman);
+  const bilinenler = durak ? yakinCevirmeler.filter((c) => bilinirMi(c, durak, oyuncu.id, ayar)) : [];
+  const gorunen = gorunurler(bilinenler, durak, oyuncu.id, zSon.toplamDakika, ayar);
+  const onur = onurOzeti(oyuncu.onur, ayar);
   return {
     ...(await yanit(oyuncu, y, kiralama, simdi, ayar, filoD)),
     sag: await sagOzeti(sag, kiralama, oyuncu, simdi, ayar),
+    onur: { deger: onur.deger, bolge: onur.bolge, bolge_no: onur.bolge_no },
+    ehliyet: ehliyetYok(oyuncu, simdi) ? { iade_an: oyuncu.ehliyet_iade_an } : null,
+    durak: uyelik && durak
+      ? {
+        durak_id: durak.id,
+        ad: durak.ad,
+        semt: durak.semt,
+        ilce: durak.ilce,
+        lakap: durak.sahip.lakap,
+        komisyon: durak.komisyon,
+        yogunluk: durak.yogunluk,
+        bitis: durak.kira_gunluk_kurus === 0 ? null : uyelik.bitis,
+      }
+      : null,
+    yolcu_kaynagi: { durak: !!durak, sag: sagAktif(sag, kiralama?.id, simdi) },
+    cevirmeler: gorunen.map((c) => ({
+      id: c.id,
+      tur: c.tur,
+      ad: c.ad,
+      enlem: c.enlem,
+      boylam: c.boylam,
+      acik: c.bas_dk <= zSon.toplamDakika,
+      baslangic: saatMetni(c.bas_dk),
+      bitis: saatMetni(c.bit_dk),
+      haberci: durak!.sahip.lakap,
+    })),
+    bildirimler: await gorulmemisler(db, oyuncu.id),
+    okunmamis_mesaj: await okunmamisSayisi(db, oyuncu.id),
+    sonraki_olay_an: sonrakiOlay(oyuncu, y, uyelik, durak, bilinenler, cezaVadesi, simdi, ayar),
   };
 }
 
@@ -1287,7 +1779,7 @@ Deno.serve(async (istek) => {
     const govde = await istek.json().catch(() => ({}));
     return json(await isle(kullanici.user.id, String(govde.islem ?? "durum"), govde));
   } catch (e) {
-    if (e instanceof OyunHatasi || e instanceof GecersizGecis || e instanceof SoforHatasi) {
+    if (e instanceof OyunHatasi || e instanceof GecersizGecis || e instanceof SoforHatasi || e instanceof DurakHatasi) {
       return json({ hata: e.message }, 409);
     }
     console.error(e);

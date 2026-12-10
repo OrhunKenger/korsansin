@@ -183,6 +183,10 @@ struct Ekran: View {
                                 SagUygulamasi(oyun: oyun, k: k)
                             case "Market":
                                 MarketUygulamasi(k: k)
+                            case "Mesajlar":
+                                MesajlarUygulamasi(oyun: oyun, harita: harita, k: k)
+                            case "İnternet":
+                                InternetUygulamasi(oyun: oyun, harita: harita, k: k)
                             default:
                                 EmptyView()
                             }
@@ -248,7 +252,7 @@ struct TelefonUygulamasi: Identifiable {
     var yazi: String? = nil
 
     /// İçi yapılmış uygulamalar; diğerleri şimdilik sadece simge.
-    static let acilabilir: Set<String> = ["ŞAG", "Kiralama", "Ayarlar", "İş İlanı", "Şirketim", "Market"]
+    static let acilabilir: Set<String> = ["ŞAG", "Kiralama", "Ayarlar", "İş İlanı", "Şirketim", "Market", "Mesajlar", "İnternet"]
 
     static let ekran: [TelefonUygulamasi] = [
         .init(id: "ŞAG", simge: "car.fill",
@@ -312,7 +316,8 @@ struct AnaEkran: View {
 
                     HStack(spacing: 26 * k) {
                         ForEach(Array(TelefonUygulamasi.rihtim.enumerated()), id: \.element.id) { i, u in
-                            UygulamaSimgesi(uygulama: u, boy: simgeBoyu, k: k, adGoster: false) { ac(u.id) }
+                            UygulamaSimgesi(uygulama: u, boy: simgeBoyu, k: k, adGoster: false,
+                                            rozet: u.id == "Mesajlar" ? (oyun.durum?.okunmamisMesaj ?? 0) : 0) { ac(u.id) }
                                 .girisAnimasyonu(goster, sira: TelefonUygulamasi.ekran.count + i)
                         }
                     }
@@ -380,6 +385,7 @@ struct UygulamaSimgesi: View {
     let boy: CGFloat
     let k: CGFloat
     let adGoster: Bool
+    var rozet = 0
     var ac: () -> Void = {}
     @State private var dokunus = 0
 
@@ -397,6 +403,20 @@ struct UygulamaSimgesi: View {
                     .overlay { simge }
                     .overlay(sekil.stroke(.white.opacity(0.22), lineWidth: 0.5))
                     .shadow(color: .black.opacity(0.2), radius: 4 * k, y: 2 * k)
+                    .overlay(alignment: .topTrailing) {
+                        if rozet > 0 {
+                            Text("\(rozet)")
+                                .font(.system(size: 13 * k, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 6 * k)
+                                .frame(minWidth: 22 * k, minHeight: 22 * k)
+                                .background(Capsule().fill(Color(red: 1.0, green: 0.23, blue: 0.19)))
+                                .offset(x: 6 * k, y: -6 * k)
+                                .transition(.scale.combined(with: .opacity))
+                                .contentTransition(.numericText(value: Double(rozet)))
+                        }
+                    }
+                    .animation(.spring(response: 0.4, dampingFraction: 0.6), value: rozet)
 
                 if adGoster {
                     Text(uygulama.id)

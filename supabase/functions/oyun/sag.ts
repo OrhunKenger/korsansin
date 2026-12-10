@@ -37,8 +37,9 @@ export function sagUcreti(mesafeM: number, ayar: Ayarlar): number {
 }
 
 /** Yolcunun verdiği puan: ayardaki ağırlıklarla (çoğunlukla 5). */
-export function sagPuani(ayar: Ayarlar): number {
-  const a = ayar.sag.puan_agirliklari as [number, number][];
+/** Yolcunun verdiği puan; ağırlıklar verilmezse ayardaki (onura göre ayarlanmış olanı index.ts verir). */
+export function sagPuani(ayar: Ayarlar, agirliklar?: [number, number][]): number {
+  const a = agirliklar ?? (ayar.sag.puan_agirliklari as [number, number][]);
   const toplam = a.reduce((t, [, w]) => t + w, 0);
   let r = Math.random() * toplam;
   for (const [p, w] of a) {

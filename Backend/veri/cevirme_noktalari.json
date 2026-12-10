@@ -1,0 +1,2970 @@
+[
+ {
+  "tur": "kopru",
+  "ad": "15 Temmuz Şehitler Köprüsü, Avrupa girişi",
+  "ilce": "Beşiktaş",
+  "enlem": 41.0478,
+  "boylam": 29.0262
+ },
+ {
+  "tur": "kopru",
+  "ad": "15 Temmuz Şehitler Köprüsü, Anadolu çıkışı",
+  "ilce": "Üsküdar",
+  "enlem": 41.0436,
+  "boylam": 29.0447
+ },
+ {
+  "tur": "kopru",
+  "ad": "Fatih Sultan Mehmet Köprüsü, Hisarüstü bağlantısı",
+  "ilce": "Sarıyer",
+  "enlem": 41.0905,
+  "boylam": 29.0488
+ },
+ {
+  "tur": "kopru",
+  "ad": "Fatih Sultan Mehmet Köprüsü, Kavacık bağlantısı",
+  "ilce": "Beykoz",
+  "enlem": 41.0921,
+  "boylam": 29.0731
+ },
+ {
+  "tur": "kopru",
+  "ad": "Avrasya Tüneli, Kazlıçeşme girişi",
+  "ilce": "Fatih",
+  "enlem": 40.9955,
+  "boylam": 28.93
+ },
+ {
+  "tur": "kopru",
+  "ad": "Avrasya Tüneli, Göztepe çıkışı",
+  "ilce": "Kadıköy",
+  "enlem": 40.9925,
+  "boylam": 29.035
+ },
+ {
+  "tur": "kopru",
+  "ad": "Haliç Köprüsü",
+  "ilce": "Fatih",
+  "enlem": 41.0395,
+  "boylam": 28.945
+ },
+ {
+  "tur": "gise",
+  "ad": "Çamlıca Gişeleri",
+  "ilce": "Ümraniye",
+  "enlem": 41.029,
+  "boylam": 29.098
+ },
+ {
+  "tur": "gise",
+  "ad": "Mahmutbey Gişeleri",
+  "ilce": "Bağcılar",
+  "enlem": 41.0555,
+  "boylam": 28.8165
+ },
+ {
+  "tur": "gise",
+  "ad": "Hasdal Gişeleri",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.0875,
+  "boylam": 28.956
+ },
+ {
+  "tur": "gise",
+  "ad": "Kurtköy Gişeleri",
+  "ilce": "Pendik",
+  "enlem": 40.918,
+  "boylam": 29.303
+ },
+ {
+  "tur": "anayol",
+  "ad": "D-100 Kozyatağı",
+  "ilce": "Kadıköy",
+  "enlem": 40.9765,
+  "boylam": 29.0975
+ },
+ {
+  "tur": "anayol",
+  "ad": "D-100 Bostancı",
+  "ilce": "Kadıköy",
+  "enlem": 40.9655,
+  "boylam": 29.101
+ },
+ {
+  "tur": "anayol",
+  "ad": "D-100 Kartal",
+  "ilce": "Kartal",
+  "enlem": 40.8985,
+  "boylam": 29.188
+ },
+ {
+  "tur": "anayol",
+  "ad": "D-100 Mecidiyeköy",
+  "ilce": "Şişli",
+  "enlem": 41.0668,
+  "boylam": 28.9955
+ },
+ {
+  "tur": "anayol",
+  "ad": "D-100 Zincirlikuyu",
+  "ilce": "Şişli",
+  "enlem": 41.0705,
+  "boylam": 29.0118
+ },
+ {
+  "tur": "anayol",
+  "ad": "D-100 Cevizlibağ",
+  "ilce": "Zeytinburnu",
+  "enlem": 41.0165,
+  "boylam": 28.918
+ },
+ {
+  "tur": "anayol",
+  "ad": "D-100 Haramidere",
+  "ilce": "Beylikdüzü",
+  "enlem": 40.9955,
+  "boylam": 28.681
+ },
+ {
+  "tur": "anayol",
+  "ad": "TEM Seyrantepe",
+  "ilce": "Kâğıthane",
+  "enlem": 41.0995,
+  "boylam": 28.9955
+ },
+ {
+  "tur": "anayol",
+  "ad": "TEM Mall of İstanbul önü",
+  "ilce": "Başakşehir",
+  "enlem": 41.0635,
+  "boylam": 28.807
+ },
+ {
+  "tur": "anayol",
+  "ad": "TEM Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.025,
+  "boylam": 29.116
+ },
+ {
+  "tur": "anayol",
+  "ad": "Altunizade",
+  "ilce": "Üsküdar",
+  "enlem": 41.0225,
+  "boylam": 29.045
+ },
+ {
+  "tur": "anayol",
+  "ad": "Levent",
+  "ilce": "Beşiktaş",
+  "enlem": 41.0815,
+  "boylam": 29.011
+ },
+ {
+  "tur": "anayol",
+  "ad": "Adnan Kahveci Caddesi, Kaynarca Mahallesi, Pendik",
+  "ilce": "Pendik",
+  "enlem": 40.87737,
+  "boylam": 29.251102
+ },
+ {
+  "tur": "anayol",
+  "ad": "1507. Sokak, 15 Temmuz Mahallesi, Bağcılar",
+  "ilce": "Bağcılar",
+  "enlem": 41.042336,
+  "boylam": 28.811627
+ },
+ {
+  "tur": "anayol",
+  "ad": "Kumru Sokağı, Yeni Çamlıca Mahallesi, Ataşehir",
+  "ilce": "Ataşehir",
+  "enlem": 40.992756,
+  "boylam": 29.16317
+ },
+ {
+  "tur": "anayol",
+  "ad": "Topselvi Caddesi, Topselvi Mahalesi, Kartal",
+  "ilce": "Kartal",
+  "enlem": 40.899323,
+  "boylam": 29.218215
+ },
+ {
+  "tur": "anayol",
+  "ad": "Kavacık Kavşağı, Rüzgarlıbahçe Mahallesi, Beykoz",
+  "ilce": "Beykoz",
+  "enlem": 41.08597,
+  "boylam": 29.098218
+ },
+ {
+  "tur": "anayol",
+  "ad": "Sakız Gülü Sokak, Aydınevler Mahallesi, Maltepe",
+  "ilce": "Maltepe",
+  "enlem": 40.954019,
+  "boylam": 29.119214
+ },
+ {
+  "tur": "anayol",
+  "ad": "İstanbul Yolu Caddesi, Tahtakale Mahallesi, Avcılar",
+  "ilce": "Avcılar",
+  "enlem": 41.055317,
+  "boylam": 28.713853
+ },
+ {
+  "tur": "anayol",
+  "ad": "TEM Yan Yol, Tatlısu Mahallesi, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 40.998483,
+  "boylam": 29.130838
+ },
+ {
+  "tur": "anayol",
+  "ad": "Nevnihal Sokağı, Kuzguncuk Mahallesi, Üsküdar",
+  "ilce": "Üsküdar",
+  "enlem": 41.036384,
+  "boylam": 29.04219
+ },
+ {
+  "tur": "anayol",
+  "ad": "Sahil Bulvarı, Güzelyalı Mahallesi, Pendik",
+  "ilce": "Pendik",
+  "enlem": 40.855438,
+  "boylam": 29.284061
+ },
+ {
+  "tur": "anayol",
+  "ad": "Ferhatpaşa Mahallesi, Ataşehir",
+  "ilce": "Ataşehir",
+  "enlem": 40.981723,
+  "boylam": 29.196159
+ },
+ {
+  "tur": "anayol",
+  "ad": "Ardıçlı Mahallesi, Esenyurt",
+  "ilce": "Esenyurt",
+  "enlem": 41.047682,
+  "boylam": 28.679858
+ },
+ {
+  "tur": "anayol",
+  "ad": "Dumlupınar Caddesi, Fevzi Çakmak Mahallesi",
+  "ilce": "Bahçelievler",
+  "enlem": 40.992642,
+  "boylam": 28.833613
+ },
+ {
+  "tur": "anayol",
+  "ad": "2. Çevre Yolu, Göztepe Mahallesi, Bağcılar",
+  "ilce": "Bağcılar",
+  "enlem": 41.064206,
+  "boylam": 28.83363
+ },
+ {
+  "tur": "anayol",
+  "ad": "Ebulula Mardin Caddesi, Levent Mahallesi, Beşiktaş",
+  "ilce": "Beşiktaş",
+  "enlem": 41.086116,
+  "boylam": 29.020666
+ },
+ {
+  "tur": "anayol",
+  "ad": "Kardeş Sokağı, Cevizli Mahallesi, Maltepe",
+  "ilce": "Maltepe",
+  "enlem": 40.921438,
+  "boylam": 29.152036
+ },
+ {
+  "tur": "anayol",
+  "ad": "Halıcıoğlu Okmeydanı Caddesi, Sütlüce Mahallesi, Beyoğlu",
+  "ilce": "Beyoğlu",
+  "enlem": 41.047822,
+  "boylam": 28.94361
+ },
+ {
+  "tur": "havalimani",
+  "ad": "İstanbul Havalimanı",
+  "ilce": "Arnavutköy",
+  "enlem": 41.261301,
+  "boylam": 28.742012
+ },
+ {
+  "tur": "sokak",
+  "ad": "106. Sokak, Esenyurt",
+  "ilce": "Esenyurt",
+  "enlem": 41.009218,
+  "boylam": 28.701778
+ },
+ {
+  "tur": "sokak",
+  "ad": "Cebeci Caddesi, Beylikdüzü",
+  "ilce": "Beylikdüzü",
+  "enlem": 40.997737,
+  "boylam": 28.624495
+ },
+ {
+  "tur": "sokak",
+  "ad": "Doruk Sokağı, Avcılar",
+  "ilce": "Avcılar",
+  "enlem": 41.058605,
+  "boylam": 28.7234
+ },
+ {
+  "tur": "sokak",
+  "ad": "Mandıra Caddesi, Kadıköy",
+  "ilce": "Kadıköy",
+  "enlem": 40.992549,
+  "boylam": 29.053249
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.107918,
+  "boylam": 28.998349
+ },
+ {
+  "tur": "sokak",
+  "ad": "19 Mayıs Caddesi, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.019866,
+  "boylam": 29.174203
+ },
+ {
+  "tur": "sokak",
+  "ad": "Baruthane Sırtı Sokağı, Beyoğlu",
+  "ilce": "Beyoğlu",
+  "enlem": 41.047694,
+  "boylam": 28.965441
+ },
+ {
+  "tur": "sokak",
+  "ad": "Tonguç Baba Caddesi, Esenyurt",
+  "ilce": "Esenyurt",
+  "enlem": 41.004015,
+  "boylam": 28.691097
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sancaktepe, ara sokak",
+  "ilce": "Sancaktepe",
+  "enlem": 40.976379,
+  "boylam": 29.218066
+ },
+ {
+  "tur": "sokak",
+  "ad": "Beyoğlu, ara sokak",
+  "ilce": "Beyoğlu",
+  "enlem": 41.053161,
+  "boylam": 28.943504
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kadıköy, ara sokak",
+  "ilce": "Kadıköy",
+  "enlem": 40.965016,
+  "boylam": 29.064612
+ },
+ {
+  "tur": "sokak",
+  "ad": "Garp Sokağı, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.020573,
+  "boylam": 29.163606
+ },
+ {
+  "tur": "sokak",
+  "ad": "Nur-I Ziya Sokağı, Beyoğlu",
+  "ilce": "Beyoğlu",
+  "enlem": 41.031734,
+  "boylam": 28.976632
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ankara Caddesi, Pendik",
+  "ilce": "Pendik",
+  "enlem": 40.926777,
+  "boylam": 29.317046
+ },
+ {
+  "tur": "sokak",
+  "ad": "Beyoğlu, ara sokak",
+  "ilce": "Beyoğlu",
+  "enlem": 41.031359,
+  "boylam": 28.96577
+ },
+ {
+  "tur": "sokak",
+  "ad": "240. Sokak, Esenyurt",
+  "ilce": "Esenyurt",
+  "enlem": 41.020159,
+  "boylam": 28.690609
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kadıköy, ara sokak",
+  "ilce": "Kadıköy",
+  "enlem": 40.959784,
+  "boylam": 29.075271
+ },
+ {
+  "tur": "sokak",
+  "ad": "Acar Sokağı, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.02025,
+  "boylam": 29.119009
+ },
+ {
+  "tur": "sokak",
+  "ad": "Gök Sokağı, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.058848,
+  "boylam": 29.097348
+ },
+ {
+  "tur": "sokak",
+  "ad": "Pendik, ara sokak",
+  "ilce": "Pendik",
+  "enlem": 40.882953,
+  "boylam": 29.2624
+ },
+ {
+  "tur": "sokak",
+  "ad": "Mahmutbey 8. Sokak, Bahçelievler",
+  "ilce": "Bahçelievler",
+  "enlem": 40.998295,
+  "boylam": 28.844601
+ },
+ {
+  "tur": "sokak",
+  "ad": "Beylikdüzü, ara sokak",
+  "ilce": "Beylikdüzü",
+  "enlem": 40.99276,
+  "boylam": 28.680257
+ },
+ {
+  "tur": "sokak",
+  "ad": "Küçükçekmece, ara sokak",
+  "ilce": "Küçükçekmece",
+  "enlem": 41.042228,
+  "boylam": 28.789674
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bahçeşehir Kavşağı, Avcılar",
+  "ilce": "Avcılar",
+  "enlem": 41.047628,
+  "boylam": 28.690733
+ },
+ {
+  "tur": "sokak",
+  "ad": "Avcılar, ara sokak",
+  "ilce": "Avcılar",
+  "enlem": 41.064086,
+  "boylam": 28.702077
+ },
+ {
+  "tur": "sokak",
+  "ad": "Yasemen Sokağı, Beşiktaş",
+  "ilce": "Beşiktaş",
+  "enlem": 41.086243,
+  "boylam": 29.03169
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bağcılar, ara sokak",
+  "ilce": "Bağcılar",
+  "enlem": 41.053225,
+  "boylam": 28.844603
+ },
+ {
+  "tur": "sokak",
+  "ad": "Avcılar, ara sokak",
+  "ilce": "Avcılar",
+  "enlem": 40.976241,
+  "boylam": 28.702878
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sahil Bulvarı, Pendik",
+  "ilce": "Pendik",
+  "enlem": 40.855438,
+  "boylam": 29.284061
+ },
+ {
+  "tur": "sokak",
+  "ad": "Reyhan Caddesi, Pendik",
+  "ilce": "Pendik",
+  "enlem": 40.937376,
+  "boylam": 29.316763
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bahçelievler, ara sokak",
+  "ilce": "Bahçelievler",
+  "enlem": 41.00372,
+  "boylam": 28.833789
+ },
+ {
+  "tur": "sokak",
+  "ad": "Akyol Sokağı, Beyoğlu",
+  "ilce": "Beyoğlu",
+  "enlem": 41.031325,
+  "boylam": 28.987306
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ataşehir, ara sokak",
+  "ilce": "Ataşehir",
+  "enlem": 40.987251,
+  "boylam": 29.108259
+ },
+ {
+  "tur": "sokak",
+  "ad": "K-11 Kozyatağı Köprülü Kavşağı, Ataşehir",
+  "ilce": "Ataşehir",
+  "enlem": 40.981751,
+  "boylam": 29.09729
+ },
+ {
+  "tur": "sokak",
+  "ad": "2184. Sokak, Bağcılar",
+  "ilce": "Bağcılar",
+  "enlem": 41.06416,
+  "boylam": 28.855593
+ },
+ {
+  "tur": "sokak",
+  "ad": "İlkbahar Sokağı, Ataşehir",
+  "ilce": "Ataşehir",
+  "enlem": 40.998169,
+  "boylam": 29.08625
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sırt Sokağı, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.009242,
+  "boylam": 29.108176
+ },
+ {
+  "tur": "sokak",
+  "ad": "Beşiktaş, ara sokak",
+  "ilce": "Beşiktaş",
+  "enlem": 41.075418,
+  "boylam": 29.042543
+ },
+ {
+  "tur": "sokak",
+  "ad": "Somuncubaba Sokağı, Ataşehir",
+  "ilce": "Ataşehir",
+  "enlem": 40.998298,
+  "boylam": 29.075121
+ },
+ {
+  "tur": "sokak",
+  "ad": "Küçükçekmece, ara sokak",
+  "ilce": "Küçükçekmece",
+  "enlem": 41.025686,
+  "boylam": 28.789514
+ },
+ {
+  "tur": "sokak",
+  "ad": "Üsküdar, ara sokak",
+  "ilce": "Üsküdar",
+  "enlem": 41.031381,
+  "boylam": 29.031445
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kağıthane Tüneli Kavşağı, Kâğıthane",
+  "ilce": "Kâğıthane",
+  "enlem": 41.064148,
+  "boylam": 28.954466
+ },
+ {
+  "tur": "sokak",
+  "ad": "Hasırcıbaşı Caddesi, Kadıköy",
+  "ilce": "Kadıköy",
+  "enlem": 40.987234,
+  "boylam": 29.03141
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ataşehir, ara sokak",
+  "ilce": "Ataşehir",
+  "enlem": 40.981567,
+  "boylam": 29.130645
+ },
+ {
+  "tur": "sokak",
+  "ad": "Hasan Ali Yücel Sokağı, Kadıköy",
+  "ilce": "Kadıköy",
+  "enlem": 40.970852,
+  "boylam": 29.053183
+ },
+ {
+  "tur": "sokak",
+  "ad": "84/4. Sokak, Zeytinburnu",
+  "ilce": "Zeytinburnu",
+  "enlem": 40.998152,
+  "boylam": 28.910555
+ },
+ {
+  "tur": "sokak",
+  "ad": "Avcılar, ara sokak",
+  "ilce": "Avcılar",
+  "enlem": 40.987627,
+  "boylam": 28.735049
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kireçhaneler Sokağı, Kadıköy",
+  "ilce": "Kadıköy",
+  "enlem": 40.981776,
+  "boylam": 29.086359
+ },
+ {
+  "tur": "sokak",
+  "ad": "Adak Sokağı, Üsküdar",
+  "ilce": "Üsküdar",
+  "enlem": 41.014699,
+  "boylam": 29.086267
+ },
+ {
+  "tur": "sokak",
+  "ad": "1670. Sokak, Esenyurt",
+  "ilce": "Esenyurt",
+  "enlem": 41.06416,
+  "boylam": 28.65782
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sultanbeyli, ara sokak",
+  "ilce": "Sultanbeyli",
+  "enlem": 40.959677,
+  "boylam": 29.273019
+ },
+ {
+  "tur": "sokak",
+  "ad": "Silivri, ara sokak",
+  "ilce": "Silivri",
+  "enlem": 41.136155,
+  "boylam": 28.294803
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kalıpçı Sokağı, Beşiktaş",
+  "ilce": "Beşiktaş",
+  "enlem": 41.047586,
+  "boylam": 28.99836
+ },
+ {
+  "tur": "sokak",
+  "ad": "Server Sokağı, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.003807,
+  "boylam": 29.130329
+ },
+ {
+  "tur": "sokak",
+  "ad": "Mihrişah Sokağı, Kartal",
+  "ilce": "Kartal",
+  "enlem": 40.910474,
+  "boylam": 29.141213
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kıvanç Sokağı, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.008983,
+  "boylam": 29.174751
+ },
+ {
+  "tur": "sokak",
+  "ad": "Suiş Caddesi, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.025706,
+  "boylam": 29.08638
+ },
+ {
+  "tur": "sokak",
+  "ad": "Zeki Sokağı, Güngören",
+  "ilce": "Güngören",
+  "enlem": 41.014673,
+  "boylam": 28.888554
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sakız Ağacı Sokağı, Şişli",
+  "ilce": "Şişli",
+  "enlem": 41.058594,
+  "boylam": 28.998774
+ },
+ {
+  "tur": "sokak",
+  "ad": "Şehit Kamil Balkan Caddesi, Bayrampaşa",
+  "ilce": "Bayrampaşa",
+  "enlem": 41.064071,
+  "boylam": 28.888537
+ },
+ {
+  "tur": "sokak",
+  "ad": "Beyoğlu Caddesi, Avcılar",
+  "ilce": "Avcılar",
+  "enlem": 40.998193,
+  "boylam": 28.701731
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bakırköy, ara sokak",
+  "ilce": "Bakırköy",
+  "enlem": 40.998551,
+  "boylam": 28.888498
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.10829,
+  "boylam": 29.008743
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ali Ağa Sokağı, Beyoğlu",
+  "ilce": "Beyoğlu",
+  "enlem": 41.042193,
+  "boylam": 28.976501
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ataşehir, ara sokak",
+  "ilce": "Ataşehir",
+  "enlem": 40.987096,
+  "boylam": 29.119261
+ },
+ {
+  "tur": "sokak",
+  "ad": "Tuzla, ara sokak",
+  "ilce": "Tuzla",
+  "enlem": 40.909441,
+  "boylam": 29.338318
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kâğıthane, ara sokak",
+  "ilce": "Kâğıthane",
+  "enlem": 41.080834,
+  "boylam": 28.975861
+ },
+ {
+  "tur": "sokak",
+  "ad": "Küçükçekmece, ara sokak",
+  "ilce": "Küçükçekmece",
+  "enlem": 41.058655,
+  "boylam": 28.789706
+ },
+ {
+  "tur": "sokak",
+  "ad": "İç ve Dış Hatlar Terminali Çıkış, Pendik",
+  "ilce": "Pendik",
+  "enlem": 40.910244,
+  "boylam": 29.316752
+ },
+ {
+  "tur": "sokak",
+  "ad": "Küçükçekmece, ara sokak",
+  "ilce": "Küçükçekmece",
+  "enlem": 41.031141,
+  "boylam": 28.800805
+ },
+ {
+  "tur": "sokak",
+  "ad": "662. Sokak, Esenyurt",
+  "ilce": "Esenyurt",
+  "enlem": 41.042176,
+  "boylam": 28.679813
+ },
+ {
+  "tur": "sokak",
+  "ad": "Karadut Sokağı, Avcılar",
+  "ilce": "Avcılar",
+  "enlem": 40.998392,
+  "boylam": 28.712939
+ },
+ {
+  "tur": "sokak",
+  "ad": "Talatpaşa Caddesi, Şişli",
+  "ilce": "Şişli",
+  "enlem": 41.080199,
+  "boylam": 29.009486
+ },
+ {
+  "tur": "sokak",
+  "ad": "Büyük Barbaros Sokağı, Ataşehir",
+  "ilce": "Ataşehir",
+  "enlem": 40.976257,
+  "boylam": 29.152232
+ },
+ {
+  "tur": "sokak",
+  "ad": "Yenidere Sokağı, Şişli",
+  "ilce": "Şişli",
+  "enlem": 41.075135,
+  "boylam": 28.99836
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ümraniye, ara sokak",
+  "ilce": "Ümraniye",
+  "enlem": 41.025419,
+  "boylam": 29.108553
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ataşehir, ara sokak",
+  "ilce": "Ataşehir",
+  "enlem": 40.981723,
+  "boylam": 29.196159
+ },
+ {
+  "tur": "sokak",
+  "ad": "Üsküdar, ara sokak",
+  "ilce": "Üsküdar",
+  "enlem": 41.036682,
+  "boylam": 29.086438
+ },
+ {
+  "tur": "sokak",
+  "ad": "Yener Sokağı, Beşiktaş",
+  "ilce": "Beşiktaş",
+  "enlem": 41.064116,
+  "boylam": 29.009345
+ },
+ {
+  "tur": "sokak",
+  "ad": "Yeniduygu Sokağı, Kadıköy",
+  "ilce": "Kadıköy",
+  "enlem": 40.998299,
+  "boylam": 29.042219
+ },
+ {
+  "tur": "sokak",
+  "ad": "2008. Sokak, Bağcılar",
+  "ilce": "Bağcılar",
+  "enlem": 41.042258,
+  "boylam": 28.855391
+ },
+ {
+  "tur": "sokak",
+  "ad": "Osman Paşa Mektebi Çıkmazı Sokağı, Beşiktaş",
+  "ilce": "Beşiktaş",
+  "enlem": 41.042319,
+  "boylam": 29.009354
+ },
+ {
+  "tur": "sokak",
+  "ad": "Rüzgargülü Çıkmazı, Kadıköy",
+  "ilce": "Kadıköy",
+  "enlem": 40.981576,
+  "boylam": 29.042573
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ortayol Sokağı, Kadıköy",
+  "ilce": "Kadıköy",
+  "enlem": 40.959654,
+  "boylam": 29.097435
+ },
+ {
+  "tur": "sokak",
+  "ad": "Malatya Caddesi, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.04776,
+  "boylam": 29.09748
+ },
+ {
+  "tur": "sokak",
+  "ad": "İspir Sokağı, Sultanbeyli",
+  "ilce": "Sultanbeyli",
+  "enlem": 40.96525,
+  "boylam": 29.284179
+ },
+ {
+  "tur": "sokak",
+  "ad": "Küçükçekmece, ara sokak",
+  "ilce": "Küçükçekmece",
+  "enlem": 41.031231,
+  "boylam": 28.767708
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kadıköy, ara sokak",
+  "ilce": "Kadıköy",
+  "enlem": 40.987221,
+  "boylam": 29.020514
+ },
+ {
+  "tur": "sokak",
+  "ad": "Mimar Sinan Caddesi, Gaziosmanpaşa",
+  "ilce": "Gaziosmanpaşa",
+  "enlem": 41.075231,
+  "boylam": 28.888336
+ },
+ {
+  "tur": "sokak",
+  "ad": "Eşref Bitlis Caddesi, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.036687,
+  "boylam": 29.097328
+ },
+ {
+  "tur": "sokak",
+  "ad": "Akatlar Sokağı, Bakırköy",
+  "ilce": "Bakırköy",
+  "enlem": 40.987278,
+  "boylam": 28.866794
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bağcılar, ara sokak",
+  "ilce": "Bağcılar",
+  "enlem": 41.031397,
+  "boylam": 28.82289
+ },
+ {
+  "tur": "sokak",
+  "ad": "Yıldız Caddesi, Güngören",
+  "ilce": "Güngören",
+  "enlem": 41.0313,
+  "boylam": 28.888723
+ },
+ {
+  "tur": "sokak",
+  "ad": "Beşiktaş, ara sokak",
+  "ilce": "Beşiktaş",
+  "enlem": 41.091863,
+  "boylam": 29.009928
+ },
+ {
+  "tur": "sokak",
+  "ad": "Lozan Caddesi, Esenyurt",
+  "ilce": "Esenyurt",
+  "enlem": 41.036642,
+  "boylam": 28.625046
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kesmekaya Caddesi, Fatih",
+  "ilce": "Fatih",
+  "enlem": 41.031198,
+  "boylam": 28.943477
+ },
+ {
+  "tur": "sokak",
+  "ad": "Büyükbakkalköy Mah., Ataşehir",
+  "ilce": "Ataşehir",
+  "enlem": 40.976189,
+  "boylam": 29.185192
+ },
+ {
+  "tur": "sokak",
+  "ad": "Avcılar, ara sokak",
+  "ilce": "Avcılar",
+  "enlem": 41.075136,
+  "boylam": 28.7128
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ataköy Galleria Kavşağı, Bakırköy",
+  "ilce": "Bakırköy",
+  "enlem": 40.976277,
+  "boylam": 28.866607
+ },
+ {
+  "tur": "sokak",
+  "ad": "Salacak İskele Caddesi, Üsküdar",
+  "ilce": "Üsküdar",
+  "enlem": 41.020232,
+  "boylam": 29.00948
+ },
+ {
+  "tur": "sokak",
+  "ad": "Tepe Sokağı, Bakırköy",
+  "ilce": "Bakırköy",
+  "enlem": 40.976682,
+  "boylam": 28.778803
+ },
+ {
+  "tur": "sokak",
+  "ad": "Esenkent Bahçeşehir Yolu, Esenyurt",
+  "ilce": "Esenyurt",
+  "enlem": 41.058678,
+  "boylam": 28.690815
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ölçek Sokağı, Şişli",
+  "ilce": "Şişli",
+  "enlem": 41.069641,
+  "boylam": 28.987427
+ },
+ {
+  "tur": "sokak",
+  "ad": "Eyüpsultan, ara sokak",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.223741,
+  "boylam": 28.822682
+ },
+ {
+  "tur": "sokak",
+  "ad": "Cebeci Tüneli, Sultangazi",
+  "ilce": "Sultangazi",
+  "enlem": 41.102577,
+  "boylam": 28.899525
+ },
+ {
+  "tur": "sokak",
+  "ad": "Alemdağ Caddesi, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.025687,
+  "boylam": 29.097289
+ },
+ {
+  "tur": "sokak",
+  "ad": "Eyüpsultan, ara sokak",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.189783,
+  "boylam": 28.878396
+ },
+ {
+  "tur": "sokak",
+  "ad": "Cephanelik Sokağı, Kadıköy",
+  "ilce": "Kadıköy",
+  "enlem": 40.97057,
+  "boylam": 29.042481
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.134558,
+  "boylam": 29.02126
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ataşehir, ara sokak",
+  "ilce": "Ataşehir",
+  "enlem": 40.99812,
+  "boylam": 29.096991
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ahmet Adnan Saygun Caddesi, Beşiktaş",
+  "ilce": "Beşiktaş",
+  "enlem": 41.064094,
+  "boylam": 29.03097
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bakırköy, ara sokak",
+  "ilce": "Bakırköy",
+  "enlem": 40.987391,
+  "boylam": 28.800619
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bağcılar, ara sokak",
+  "ilce": "Bağcılar",
+  "enlem": 41.052975,
+  "boylam": 28.833655
+ },
+ {
+  "tur": "sokak",
+  "ad": "Natoyolu Caddesi, Sancaktepe",
+  "ilce": "Sancaktepe",
+  "enlem": 40.992783,
+  "boylam": 29.196202
+ },
+ {
+  "tur": "sokak",
+  "ad": "Hoca Ahmet Yesevi Sokağı, Beşiktaş",
+  "ilce": "Beşiktaş",
+  "enlem": 41.075192,
+  "boylam": 29.030991
+ },
+ {
+  "tur": "sokak",
+  "ad": "Beste Sokağı, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.059003,
+  "boylam": 29.08589
+ },
+ {
+  "tur": "sokak",
+  "ad": "Nazmi İlker Sokağı, Maltepe",
+  "ilce": "Maltepe",
+  "enlem": 40.937697,
+  "boylam": 29.141012
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bağcılar, ara sokak",
+  "ilce": "Bağcılar",
+  "enlem": 41.031194,
+  "boylam": 28.811672
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ulukent Sokağı, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.025704,
+  "boylam": 29.152167
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bakırköy, ara sokak",
+  "ilce": "Bakırköy",
+  "enlem": 40.998419,
+  "boylam": 28.877453
+ },
+ {
+  "tur": "sokak",
+  "ad": "Teraziler Caddesi, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.009071,
+  "boylam": 29.185178
+ },
+ {
+  "tur": "sokak",
+  "ad": "Tekin Sokağı, Kadıköy",
+  "ilce": "Kadıköy",
+  "enlem": 41.00912,
+  "boylam": 29.042096
+ },
+ {
+  "tur": "sokak",
+  "ad": "Eğri Sokağı, Maltepe",
+  "ilce": "Maltepe",
+  "enlem": 40.954278,
+  "boylam": 29.108166
+ },
+ {
+  "tur": "sokak",
+  "ad": "Macar Kardeşler Caddesi, Fatih",
+  "ilce": "Fatih",
+  "enlem": 41.014689,
+  "boylam": 28.954448
+ },
+ {
+  "tur": "sokak",
+  "ad": "1586. Sokak, Bağcılar",
+  "ilce": "Bağcılar",
+  "enlem": 41.0417,
+  "boylam": 28.844799
+ },
+ {
+  "tur": "sokak",
+  "ad": "Geyik Sokağı, Bayrampaşa",
+  "ilce": "Bayrampaşa",
+  "enlem": 41.058729,
+  "boylam": 28.899369
+ },
+ {
+  "tur": "sokak",
+  "ad": "General Şükrü Kanatlı Caddesi, Bakırköy",
+  "ilce": "Bakırköy",
+  "enlem": 40.981579,
+  "boylam": 28.877531
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ülke Sokağı, Kadıköy",
+  "ilce": "Kadıköy",
+  "enlem": 40.97081,
+  "boylam": 29.075191
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kâğıthane, ara sokak",
+  "ilce": "Kâğıthane",
+  "enlem": 41.097108,
+  "boylam": 28.97644
+ },
+ {
+  "tur": "sokak",
+  "ad": "Piyalepaşa Bulvarı, Şişli",
+  "ilce": "Şişli",
+  "enlem": 41.064118,
+  "boylam": 28.976492
+ },
+ {
+  "tur": "sokak",
+  "ad": "İstanbul Park Formula-1, Tuzla",
+  "ilce": "Tuzla",
+  "enlem": 40.947967,
+  "boylam": 29.395098
+ },
+ {
+  "tur": "sokak",
+  "ad": "Dik Sokak, Kâğıthane",
+  "ilce": "Kâğıthane",
+  "enlem": 41.097145,
+  "boylam": 28.998499
+ },
+ {
+  "tur": "sokak",
+  "ad": "Maltepe, ara sokak",
+  "ilce": "Maltepe",
+  "enlem": 40.954107,
+  "boylam": 29.185319
+ },
+ {
+  "tur": "sokak",
+  "ad": "Magosa Sokak, Küçükçekmece",
+  "ilce": "Küçükçekmece",
+  "enlem": 41.020199,
+  "boylam": 28.800744
+ },
+ {
+  "tur": "sokak",
+  "ad": "Beşiktaş, ara sokak",
+  "ilce": "Beşiktaş",
+  "enlem": 41.047663,
+  "boylam": 29.020386
+ },
+ {
+  "tur": "sokak",
+  "ad": "Gazi Sokağı, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.031125,
+  "boylam": 29.163199
+ },
+ {
+  "tur": "sokak",
+  "ad": "1. Asmalı Sokağı, Bahçelievler",
+  "ilce": "Bahçelievler",
+  "enlem": 40.998284,
+  "boylam": 28.85553
+ },
+ {
+  "tur": "sokak",
+  "ad": "Engin Sitesi Yolu Sokağı, Beşiktaş",
+  "ilce": "Beşiktaş",
+  "enlem": 41.069665,
+  "boylam": 29.020371
+ },
+ {
+  "tur": "sokak",
+  "ad": "Öğrenci Sokağı, Maltepe",
+  "ilce": "Maltepe",
+  "enlem": 40.943137,
+  "boylam": 29.119524
+ },
+ {
+  "tur": "sokak",
+  "ad": "Mahmutbey Caddesi, Başakşehir",
+  "ilce": "Başakşehir",
+  "enlem": 41.091478,
+  "boylam": 28.845386
+ },
+ {
+  "tur": "sokak",
+  "ad": "Profesör Doktor Sıddık Sami Onar Caddesi, Fatih",
+  "ilce": "Fatih",
+  "enlem": 41.014948,
+  "boylam": 28.965484
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sultangazi, ara sokak",
+  "ilce": "Sultangazi",
+  "enlem": 41.113636,
+  "boylam": 28.866556
+ },
+ {
+  "tur": "sokak",
+  "ad": "Maltepe, ara sokak",
+  "ilce": "Maltepe",
+  "enlem": 40.926767,
+  "boylam": 29.152411
+ },
+ {
+  "tur": "sokak",
+  "ad": "Hasdal-Kemerburgaz Yolu, Eyüpsultan",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.13726,
+  "boylam": 28.922327
+ },
+ {
+  "tur": "sokak",
+  "ad": "3095. Sokak, Esenyurt",
+  "ilce": "Esenyurt",
+  "enlem": 41.06962,
+  "boylam": 28.624811
+ },
+ {
+  "tur": "sokak",
+  "ad": "Aksöy Sokağı, Kâğıthane",
+  "ilce": "Kâğıthane",
+  "enlem": 41.075238,
+  "boylam": 28.965174
+ },
+ {
+  "tur": "sokak",
+  "ad": "Eyüpsultan, ara sokak",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.135587,
+  "boylam": 28.932559
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kumköy Caddesi, Sarıyer",
+  "ilce": "Sarıyer",
+  "enlem": 41.184683,
+  "boylam": 28.998811
+ },
+ {
+  "tur": "sokak",
+  "ad": "Fatih, ara sokak",
+  "ilce": "Fatih",
+  "enlem": 41.003662,
+  "boylam": 28.954493
+ },
+ {
+  "tur": "sokak",
+  "ad": "Halaskargazi Caddesi, Şişli",
+  "ilce": "Şişli",
+  "enlem": 41.053156,
+  "boylam": 28.987367
+ },
+ {
+  "tur": "sokak",
+  "ad": "Silivri, ara sokak",
+  "ilce": "Silivri",
+  "enlem": 41.102994,
+  "boylam": 28.261965
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bahçelievler, ara sokak",
+  "ilce": "Bahçelievler",
+  "enlem": 41.009096,
+  "boylam": 28.866618
+ },
+ {
+  "tur": "sokak",
+  "ad": "Pendik, ara sokak",
+  "ilce": "Pendik",
+  "enlem": 40.904718,
+  "boylam": 29.295054
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kuşçu Sokağı, Bahçelievler",
+  "ilce": "Bahçelievler",
+  "enlem": 41.02021,
+  "boylam": 28.833274
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kaptan Arif Sokağı, Kadıköy",
+  "ilce": "Kadıköy",
+  "enlem": 40.965057,
+  "boylam": 29.086189
+ },
+ {
+  "tur": "sokak",
+  "ad": "Mezarlık Sokağı, Gaziosmanpaşa",
+  "ilce": "Gaziosmanpaşa",
+  "enlem": 41.064246,
+  "boylam": 28.922006
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sahil Bulvarı, Pendik",
+  "ilce": "Pendik",
+  "enlem": 40.87735,
+  "boylam": 29.218127
+ },
+ {
+  "tur": "sokak",
+  "ad": "Şehit Cengiz Topel Sokağı, Bayrampaşa",
+  "ilce": "Bayrampaşa",
+  "enlem": 41.031153,
+  "boylam": 28.899518
+ },
+ {
+  "tur": "sokak",
+  "ad": "Beylikdüzü, ara sokak",
+  "ilce": "Beylikdüzü",
+  "enlem": 40.97102,
+  "boylam": 28.679632
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bağcılar, ara sokak",
+  "ilce": "Bağcılar",
+  "enlem": 41.025698,
+  "boylam": 28.84461
+ },
+ {
+  "tur": "sokak",
+  "ad": "85. Sokak, Ataşehir",
+  "ilce": "Ataşehir",
+  "enlem": 40.987212,
+  "boylam": 29.185203
+ },
+ {
+  "tur": "sokak",
+  "ad": "Üsküdar, ara sokak",
+  "ilce": "Üsküdar",
+  "enlem": 41.053052,
+  "boylam": 29.064294
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kahraman Sokağı, Ataşehir",
+  "ilce": "Ataşehir",
+  "enlem": 40.987293,
+  "boylam": 29.163216
+ },
+ {
+  "tur": "sokak",
+  "ad": "D-100 Karayolu, Pendik",
+  "ilce": "Pendik",
+  "enlem": 40.866372,
+  "boylam": 29.273037
+ },
+ {
+  "tur": "sokak",
+  "ad": "Yasemin Sokağı, Esenyurt",
+  "ilce": "Esenyurt",
+  "enlem": 41.053114,
+  "boylam": 28.679733
+ },
+ {
+  "tur": "sokak",
+  "ad": "Küçükçekmece, ara sokak",
+  "ilce": "Küçükçekmece",
+  "enlem": 41.020385,
+  "boylam": 28.778123
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sancaktepe, ara sokak",
+  "ilce": "Sancaktepe",
+  "enlem": 40.965335,
+  "boylam": 29.218171
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sait Faik Sokağı, Avcılar",
+  "ilce": "Avcılar",
+  "enlem": 40.976315,
+  "boylam": 28.723407
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ateş Sokağı, Bahçelievler",
+  "ilce": "Bahçelievler",
+  "enlem": 41.003718,
+  "boylam": 28.82314
+ },
+ {
+  "tur": "sokak",
+  "ad": "Beydağı Sokağı, Sultanbeyli",
+  "ilce": "Sultanbeyli",
+  "enlem": 40.970788,
+  "boylam": 29.251067
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ayten Sokağı, Eyüpsultan",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.04752,
+  "boylam": 28.921652
+ },
+ {
+  "tur": "sokak",
+  "ad": "Çayır Sokağı, Beşiktaş",
+  "ilce": "Beşiktaş",
+  "enlem": 41.058729,
+  "boylam": 29.020455
+ },
+ {
+  "tur": "sokak",
+  "ad": "Üsküdar, ara sokak",
+  "ilce": "Üsküdar",
+  "enlem": 41.025697,
+  "boylam": 29.05325
+ },
+ {
+  "tur": "sokak",
+  "ad": "Benli Sokağı, Sultanbeyli",
+  "ilce": "Sultanbeyli",
+  "enlem": 40.943351,
+  "boylam": 29.29496
+ },
+ {
+  "tur": "sokak",
+  "ad": "Beyoğlu, ara sokak",
+  "ilce": "Beyoğlu",
+  "enlem": 41.036616,
+  "boylam": 28.954538
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kâğıthane, ara sokak",
+  "ilce": "Kâğıthane",
+  "enlem": 41.102148,
+  "boylam": 28.964705
+ },
+ {
+  "tur": "sokak",
+  "ad": "Silivri, ara sokak",
+  "ilce": "Silivri",
+  "enlem": 41.075181,
+  "boylam": 28.262457
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kavaklıdere Sokağı, Gaziosmanpaşa",
+  "ilce": "Gaziosmanpaşa",
+  "enlem": 41.064182,
+  "boylam": 28.910407
+ },
+ {
+  "tur": "sokak",
+  "ad": "Yörük Caddesi, Sancaktepe",
+  "ilce": "Sancaktepe",
+  "enlem": 40.954214,
+  "boylam": 29.218136
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.135122,
+  "boylam": 29.042129
+ },
+ {
+  "tur": "sokak",
+  "ad": "805. Sokak, Gaziosmanpaşa",
+  "ilce": "Gaziosmanpaşa",
+  "enlem": 41.075257,
+  "boylam": 28.910566
+ },
+ {
+  "tur": "sokak",
+  "ad": "Maltepe, ara sokak",
+  "ilce": "Maltepe",
+  "enlem": 40.943252,
+  "boylam": 29.162788
+ },
+ {
+  "tur": "sokak",
+  "ad": "57/3. Sokak, Zeytinburnu",
+  "ilce": "Zeytinburnu",
+  "enlem": 40.992766,
+  "boylam": 28.899551
+ },
+ {
+  "tur": "sokak",
+  "ad": "1. Çevre Yolu, Beyoğlu",
+  "ilce": "Beyoğlu",
+  "enlem": 41.053124,
+  "boylam": 28.954494
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kadıköy, ara sokak",
+  "ilce": "Kadıköy",
+  "enlem": 40.998256,
+  "boylam": 29.03136
+ },
+ {
+  "tur": "sokak",
+  "ad": "Zeytinburnu, ara sokak",
+  "ilce": "Zeytinburnu",
+  "enlem": 41.009252,
+  "boylam": 28.899491
+ },
+ {
+  "tur": "sokak",
+  "ad": "Mezarlık Sokağı, Ataşehir",
+  "ilce": "Ataşehir",
+  "enlem": 40.970765,
+  "boylam": 29.108275
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.195649,
+  "boylam": 29.041181
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ataşehir, ara sokak",
+  "ilce": "Ataşehir",
+  "enlem": 40.992669,
+  "boylam": 29.130222
+ },
+ {
+  "tur": "sokak",
+  "ad": "Buket Sokağı, Pendik",
+  "ilce": "Pendik",
+  "enlem": 40.871931,
+  "boylam": 29.261876
+ },
+ {
+  "tur": "sokak",
+  "ad": "Vatan Caddesi, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.036801,
+  "boylam": 29.108103
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kâğıthane, ara sokak",
+  "ilce": "Kâğıthane",
+  "enlem": 41.091594,
+  "boylam": 28.986975
+ },
+ {
+  "tur": "sokak",
+  "ad": "Eyüpsultan, ara sokak",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.146575,
+  "boylam": 28.900989
+ },
+ {
+  "tur": "sokak",
+  "ad": "Seyitonbaşı Caddesi, Başakşehir",
+  "ilce": "Başakşehir",
+  "enlem": 41.07506,
+  "boylam": 28.78966
+ },
+ {
+  "tur": "sokak",
+  "ad": "Üsküdar, ara sokak",
+  "ilce": "Üsküdar",
+  "enlem": 41.047634,
+  "boylam": 29.08631
+ },
+ {
+  "tur": "sokak",
+  "ad": "Okyanus Sokak, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.009019,
+  "boylam": 29.141092
+ },
+ {
+  "tur": "sokak",
+  "ad": "Keban Sokağı, Kartal",
+  "ilce": "Kartal",
+  "enlem": 40.910381,
+  "boylam": 29.163244
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bahçelievler, ara sokak",
+  "ilce": "Bahçelievler",
+  "enlem": 41.014657,
+  "boylam": 28.844677
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.113614,
+  "boylam": 29.053258
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ümraniye, ara sokak",
+  "ilce": "Ümraniye",
+  "enlem": 41.031151,
+  "boylam": 29.141149
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.190474,
+  "boylam": 29.031364
+ },
+ {
+  "tur": "sokak",
+  "ad": "Hastane Arkası Sokağı, Maltepe",
+  "ilce": "Maltepe",
+  "enlem": 40.954269,
+  "boylam": 29.141244
+ },
+ {
+  "tur": "sokak",
+  "ad": "Şinasi Sokağı, Güngören",
+  "ilce": "Güngören",
+  "enlem": 41.020276,
+  "boylam": 28.866685
+ },
+ {
+  "tur": "sokak",
+  "ad": "Esenyurt, ara sokak",
+  "ilce": "Esenyurt",
+  "enlem": 41.064075,
+  "boylam": 28.646688
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ikizler Sokağı, Üsküdar",
+  "ilce": "Üsküdar",
+  "enlem": 41.009356,
+  "boylam": 29.064419
+ },
+ {
+  "tur": "sokak",
+  "ad": "Maltepe, ara sokak",
+  "ilce": "Maltepe",
+  "enlem": 40.965241,
+  "boylam": 29.207293
+ },
+ {
+  "tur": "sokak",
+  "ad": "1979. Sokak, Bağcılar",
+  "ilce": "Bağcılar",
+  "enlem": 41.053474,
+  "boylam": 28.855421
+ },
+ {
+  "tur": "sokak",
+  "ad": "Akkale Sokağı, Kadıköy",
+  "ilce": "Kadıköy",
+  "enlem": 40.987186,
+  "boylam": 29.075207
+ },
+ {
+  "tur": "sokak",
+  "ad": "2092. Sokak, Sultangazi",
+  "ilce": "Sultangazi",
+  "enlem": 41.091726,
+  "boylam": 28.866527
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bayrampaşa, ara sokak",
+  "ilce": "Bayrampaşa",
+  "enlem": 41.042235,
+  "boylam": 28.899571
+ },
+ {
+  "tur": "sokak",
+  "ad": "Paşa Limanı Caddesi, Üsküdar",
+  "ilce": "Üsküdar",
+  "enlem": 41.031144,
+  "boylam": 29.020432
+ },
+ {
+  "tur": "sokak",
+  "ad": "Filiz Sokağı, Tuzla",
+  "ilce": "Tuzla",
+  "enlem": 40.871876,
+  "boylam": 29.328014
+ },
+ {
+  "tur": "sokak",
+  "ad": "Akın Caddesi, Sancaktepe",
+  "ilce": "Sancaktepe",
+  "enlem": 41.009241,
+  "boylam": 29.240118
+ },
+ {
+  "tur": "sokak",
+  "ad": "Has Sokağı, Maltepe",
+  "ilce": "Maltepe",
+  "enlem": 40.965096,
+  "boylam": 29.196243
+ },
+ {
+  "tur": "sokak",
+  "ad": "Çatalca, ara sokak",
+  "ilce": "Çatalca",
+  "enlem": 41.184674,
+  "boylam": 28.449366
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kapalı Otopark Yolu, Küçükçekmece",
+  "ilce": "Küçükçekmece",
+  "enlem": 41.036765,
+  "boylam": 28.778407
+ },
+ {
+  "tur": "sokak",
+  "ad": "Budak Sokağı, Bakırköy",
+  "ilce": "Bakırköy",
+  "enlem": 40.970786,
+  "boylam": 28.800699
+ },
+ {
+  "tur": "sokak",
+  "ad": "Reşit Paşa Caddesi, Avcılar",
+  "ilce": "Avcılar",
+  "enlem": 40.98175,
+  "boylam": 28.712769
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kadıköy, ara sokak",
+  "ilce": "Kadıköy",
+  "enlem": 40.997738,
+  "boylam": 29.019363
+ },
+ {
+  "tur": "sokak",
+  "ad": "İdris Köşkü Caddesi, Gaziosmanpaşa",
+  "ilce": "Gaziosmanpaşa",
+  "enlem": 41.05859,
+  "boylam": 28.932384
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bağcılar, ara sokak",
+  "ilce": "Bağcılar",
+  "enlem": 41.058603,
+  "boylam": 28.812052
+ },
+ {
+  "tur": "sokak",
+  "ad": "Avcılar, ara sokak",
+  "ilce": "Avcılar",
+  "enlem": 40.987271,
+  "boylam": 28.701825
+ },
+ {
+  "tur": "sokak",
+  "ad": "Dr. Sadık Ahmet Caddesi, Küçükçekmece",
+  "ilce": "Küçükçekmece",
+  "enlem": 41.009266,
+  "boylam": 28.778929
+ },
+ {
+  "tur": "sokak",
+  "ad": "Tatlı Pınar Caddesi, Fatih",
+  "ilce": "Fatih",
+  "enlem": 41.020241,
+  "boylam": 28.932347
+ },
+ {
+  "tur": "sokak",
+  "ad": "Gelibolu Sokak, Pendik",
+  "ilce": "Pendik",
+  "enlem": 40.915849,
+  "boylam": 29.295055
+ },
+ {
+  "tur": "sokak",
+  "ad": "Fenertepe Kavşağı, Başakşehir",
+  "ilce": "Başakşehir",
+  "enlem": 41.136113,
+  "boylam": 28.811606
+ },
+ {
+  "tur": "sokak",
+  "ad": "Üsküdar, ara sokak",
+  "ilce": "Üsküdar",
+  "enlem": 41.025563,
+  "boylam": 29.042198
+ },
+ {
+  "tur": "sokak",
+  "ad": "Beylikdüzü, ara sokak",
+  "ilce": "Beylikdüzü",
+  "enlem": 40.987346,
+  "boylam": 28.692215
+ },
+ {
+  "tur": "sokak",
+  "ad": "Topkapı Kavşağı, Zeytinburnu",
+  "ilce": "Zeytinburnu",
+  "enlem": 41.019756,
+  "boylam": 28.921655
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ahu Sokağı, Arnavutköy",
+  "ilce": "Arnavutköy",
+  "enlem": 41.196076,
+  "boylam": 28.756723
+ },
+ {
+  "tur": "sokak",
+  "ad": "Pembe Menekşe Sokağı, Bakırköy",
+  "ilce": "Bakırköy",
+  "enlem": 40.959783,
+  "boylam": 28.833538
+ },
+ {
+  "tur": "sokak",
+  "ad": "Hal Yolu Sokağı, Bayrampaşa",
+  "ilce": "Bayrampaşa",
+  "enlem": 41.04767,
+  "boylam": 28.888556
+ },
+ {
+  "tur": "sokak",
+  "ad": "Nene Hatun Sokak, Sancaktepe",
+  "ilce": "Sancaktepe",
+  "enlem": 40.998332,
+  "boylam": 29.240028
+ },
+ {
+  "tur": "sokak",
+  "ad": "Plevne Caddesi, Pendik",
+  "ilce": "Pendik",
+  "enlem": 40.888384,
+  "boylam": 29.229228
+ },
+ {
+  "tur": "sokak",
+  "ad": "Küçükçekmece, ara sokak",
+  "ilce": "Küçükçekmece",
+  "enlem": 41.014205,
+  "boylam": 28.789281
+ },
+ {
+  "tur": "sokak",
+  "ad": "Eyüpsultan, ara sokak",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.091764,
+  "boylam": 28.965218
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bağcılar, ara sokak",
+  "ilce": "Bağcılar",
+  "enlem": 41.047663,
+  "boylam": 28.811736
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.136511,
+  "boylam": 29.032856
+ },
+ {
+  "tur": "sokak",
+  "ad": "Libadiye Caddesi, Üsküdar",
+  "ilce": "Üsküdar",
+  "enlem": 41.014708,
+  "boylam": 29.075336
+ },
+ {
+  "tur": "sokak",
+  "ad": "Adil Sokağı, Ataşehir",
+  "ilce": "Ataşehir",
+  "enlem": 40.992773,
+  "boylam": 29.141469
+ },
+ {
+  "tur": "sokak",
+  "ad": "Emrullah Efendi Sokağı, Fatih",
+  "ilce": "Fatih",
+  "enlem": 41.00902,
+  "boylam": 28.932489
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kennedy Caddesi, Fatih",
+  "ilce": "Fatih",
+  "enlem": 41.014667,
+  "boylam": 28.987276
+ },
+ {
+  "tur": "sokak",
+  "ad": "Dereboyu Caddesi, Beylikdüzü",
+  "ilce": "Beylikdüzü",
+  "enlem": 41.003767,
+  "boylam": 28.680039
+ },
+ {
+  "tur": "sokak",
+  "ad": "Yeşil Yurt Sokağı, Güngören",
+  "ilce": "Güngören",
+  "enlem": 41.020203,
+  "boylam": 28.877602
+ },
+ {
+  "tur": "sokak",
+  "ad": "Mehmet Akif Ersoy Caddesi, Başakşehir",
+  "ilce": "Başakşehir",
+  "enlem": 41.108055,
+  "boylam": 28.78969
+ },
+ {
+  "tur": "sokak",
+  "ad": "505. Sokak, Gaziosmanpaşa",
+  "ilce": "Gaziosmanpaşa",
+  "enlem": 41.069622,
+  "boylam": 28.899505
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ulupınar Sokağı, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.020201,
+  "boylam": 29.141277
+ },
+ {
+  "tur": "sokak",
+  "ad": "Küçükçekmece, ara sokak",
+  "ilce": "Küçükçekmece",
+  "enlem": 40.981988,
+  "boylam": 28.768032
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bakırköy, ara sokak",
+  "ilce": "Bakırköy",
+  "enlem": 40.975364,
+  "boylam": 28.835892
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bahçelievler, ara sokak",
+  "ilce": "Bahçelievler",
+  "enlem": 40.992642,
+  "boylam": 28.833613
+ },
+ {
+  "tur": "sokak",
+  "ad": "Türkgücü Sokağı, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.014687,
+  "boylam": 29.130298
+ },
+ {
+  "tur": "sokak",
+  "ad": "Saldıray Sokağı, Kadıköy",
+  "ilce": "Kadıköy",
+  "enlem": 40.981868,
+  "boylam": 29.053415
+ },
+ {
+  "tur": "sokak",
+  "ad": "Değirmen Sokağı, Eyüpsultan",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.03662,
+  "boylam": 28.932593
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bağcılar, ara sokak",
+  "ilce": "Bağcılar",
+  "enlem": 41.04219,
+  "boylam": 28.822615
+ },
+ {
+  "tur": "sokak",
+  "ad": "Üsküdar, ara sokak",
+  "ilce": "Üsküdar",
+  "enlem": 41.009368,
+  "boylam": 29.031166
+ },
+ {
+  "tur": "sokak",
+  "ad": "Maltepe, ara sokak",
+  "ilce": "Maltepe",
+  "enlem": 40.959684,
+  "boylam": 29.119136
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.097117,
+  "boylam": 29.04236
+ },
+ {
+  "tur": "sokak",
+  "ad": "Cemil Akdoğan Sokağı, Kadıköy",
+  "ilce": "Kadıköy",
+  "enlem": 40.970787,
+  "boylam": 29.097237
+ },
+ {
+  "tur": "sokak",
+  "ad": "Adem Sokağı, Ataşehir",
+  "ilce": "Ataşehir",
+  "enlem": 40.976128,
+  "boylam": 29.119375
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ağrı Caddesi, Pendik",
+  "ilce": "Pendik",
+  "enlem": 40.958952,
+  "boylam": 29.306504
+ },
+ {
+  "tur": "sokak",
+  "ad": "Pendik, ara sokak",
+  "ilce": "Pendik",
+  "enlem": 40.893794,
+  "boylam": 29.240136
+ },
+ {
+  "tur": "sokak",
+  "ad": "Şeyh Şamil Caddesi, Başakşehir",
+  "ilce": "Başakşehir",
+  "enlem": 41.108093,
+  "boylam": 28.800677
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sancaktepe, ara sokak",
+  "ilce": "Sancaktepe",
+  "enlem": 41.003711,
+  "boylam": 29.251107
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.097107,
+  "boylam": 29.053334
+ },
+ {
+  "tur": "sokak",
+  "ad": "Tuzla, ara sokak",
+  "ilce": "Tuzla",
+  "enlem": 40.905096,
+  "boylam": 29.371657
+ },
+ {
+  "tur": "sokak",
+  "ad": "Zeytinburnu, ara sokak",
+  "ilce": "Zeytinburnu",
+  "enlem": 40.987252,
+  "boylam": 28.910512
+ },
+ {
+  "tur": "sokak",
+  "ad": "Üsküdar, ara sokak",
+  "ilce": "Üsküdar",
+  "enlem": 41.009257,
+  "boylam": 29.020483
+ },
+ {
+  "tur": "sokak",
+  "ad": "3015. Sokak, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 41.009186,
+  "boylam": 29.097329
+ },
+ {
+  "tur": "sokak",
+  "ad": "Anafartalar Caddesi, Bağcılar",
+  "ilce": "Bağcılar",
+  "enlem": 41.03649,
+  "boylam": 28.833521
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bakırköy, ara sokak",
+  "ilce": "Bakırköy",
+  "enlem": 40.97104,
+  "boylam": 28.789862
+ },
+ {
+  "tur": "sokak",
+  "ad": "2390/2. Sokak, Sultangazi",
+  "ilce": "Sultangazi",
+  "enlem": 41.102586,
+  "boylam": 28.877532
+ },
+ {
+  "tur": "sokak",
+  "ad": "Pendik, ara sokak",
+  "ilce": "Pendik",
+  "enlem": 40.954618,
+  "boylam": 29.316178
+ },
+ {
+  "tur": "sokak",
+  "ad": "Çağlar Sokağı, Sancaktepe",
+  "ilce": "Sancaktepe",
+  "enlem": 41.00379,
+  "boylam": 29.206992
+ },
+ {
+  "tur": "sokak",
+  "ad": "Üsküdar, ara sokak",
+  "ilce": "Üsküdar",
+  "enlem": 41.04219,
+  "boylam": 29.075282
+ },
+ {
+  "tur": "sokak",
+  "ad": "Çatal Çeşme Sokağı, Fatih",
+  "ilce": "Fatih",
+  "enlem": 41.009473,
+  "boylam": 28.976024
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.113718,
+  "boylam": 29.021334
+ },
+ {
+  "tur": "sokak",
+  "ad": "Mareşal Fevzi Çakmak Caddesi, Eyüpsultan",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.091541,
+  "boylam": 28.953765
+ },
+ {
+  "tur": "sokak",
+  "ad": "Çatalca 1 Kavşağı, Çatalca",
+  "ilce": "Çatalca",
+  "enlem": 41.086134,
+  "boylam": 28.515036
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.135371,
+  "boylam": 28.965599
+ },
+ {
+  "tur": "sokak",
+  "ad": "Eyüpsultan, ara sokak",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.069216,
+  "boylam": 28.943777
+ },
+ {
+  "tur": "sokak",
+  "ad": "Büyükbakkalköy-Başıbüyük Bağlantı Yolu Sokağı, Maltepe",
+  "ilce": "Maltepe",
+  "enlem": 40.959934,
+  "boylam": 29.15222
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ada Sokağı, Başakşehir",
+  "ilce": "Başakşehir",
+  "enlem": 41.064043,
+  "boylam": 28.679597
+ },
+ {
+  "tur": "sokak",
+  "ad": "Beylikdüzü, ara sokak",
+  "ilce": "Beylikdüzü",
+  "enlem": 41.009216,
+  "boylam": 28.646813
+ },
+ {
+  "tur": "sokak",
+  "ad": "Küçükçekmece, ara sokak",
+  "ilce": "Küçükçekmece",
+  "enlem": 41.036675,
+  "boylam": 28.756734
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sancaktepe, ara sokak",
+  "ilce": "Sancaktepe",
+  "enlem": 40.97628,
+  "boylam": 29.207059
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bağcılar, ara sokak",
+  "ilce": "Bağcılar",
+  "enlem": 41.020232,
+  "boylam": 28.822367
+ },
+ {
+  "tur": "sokak",
+  "ad": "19 Mayıs Caddesi, Ataşehir",
+  "ilce": "Ataşehir",
+  "enlem": 40.975974,
+  "boylam": 29.141219
+ },
+ {
+  "tur": "sokak",
+  "ad": "948. Sokak, Esenyurt",
+  "ilce": "Esenyurt",
+  "enlem": 41.031493,
+  "boylam": 28.679473
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ümraniye, ara sokak",
+  "ilce": "Ümraniye",
+  "enlem": 41.053248,
+  "boylam": 29.108259
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kuruçeşme Sokak, Pendik",
+  "ilce": "Pendik",
+  "enlem": 40.904789,
+  "boylam": 29.283641
+ },
+ {
+  "tur": "sokak",
+  "ad": "Eyüpsultan, ara sokak",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.245715,
+  "boylam": 28.84504
+ },
+ {
+  "tur": "sokak",
+  "ad": "Beşiktaş, ara sokak",
+  "ilce": "Beşiktaş",
+  "enlem": 41.053165,
+  "boylam": 29.031368
+ },
+ {
+  "tur": "sokak",
+  "ad": "Hacı Sokağı, Üsküdar",
+  "ilce": "Üsküdar",
+  "enlem": 41.036706,
+  "boylam": 29.064315
+ },
+ {
+  "tur": "sokak",
+  "ad": "473. Sokak, Bağcılar",
+  "ilce": "Bağcılar",
+  "enlem": 41.025696,
+  "boylam": 28.855732
+ },
+ {
+  "tur": "sokak",
+  "ad": "Atatürk Caddesi, Eyüpsultan",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.086175,
+  "boylam": 28.94348
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bakırköy, ara sokak",
+  "ilce": "Bakırköy",
+  "enlem": 40.998037,
+  "boylam": 28.800812
+ },
+ {
+  "tur": "sokak",
+  "ad": "Pendik, ara sokak",
+  "ilce": "Pendik",
+  "enlem": 40.954058,
+  "boylam": 29.328258
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kartal, ara sokak",
+  "ilce": "Kartal",
+  "enlem": 40.904986,
+  "boylam": 29.218312
+ },
+ {
+  "tur": "sokak",
+  "ad": "Altuner Sokağı, Üsküdar",
+  "ilce": "Üsküdar",
+  "enlem": 41.064281,
+  "boylam": 29.064389
+ },
+ {
+  "tur": "sokak",
+  "ad": "Balaban Dere Caddesi, Sarıyer",
+  "ilce": "Sarıyer",
+  "enlem": 41.11875,
+  "boylam": 29.032461
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ferah Caddesi, Sultanbeyli",
+  "ilce": "Sultanbeyli",
+  "enlem": 40.965395,
+  "boylam": 29.261703
+ },
+ {
+  "tur": "sokak",
+  "ad": "Çakmak Sokağı, Küçükçekmece",
+  "ilce": "Küçükçekmece",
+  "enlem": 41.00371,
+  "boylam": 28.78959
+ },
+ {
+  "tur": "sokak",
+  "ad": "Turgut Özal Bulvarı, Ümraniye",
+  "ilce": "Ümraniye",
+  "enlem": 40.998007,
+  "boylam": 29.152064
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kemal Sunal Caddesi, Avcılar",
+  "ilce": "Avcılar",
+  "enlem": 40.976291,
+  "boylam": 28.745692
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kılıç Ali Sokağı, Küçükçekmece",
+  "ilce": "Küçükçekmece",
+  "enlem": 41.058776,
+  "boylam": 28.800652
+ },
+ {
+  "tur": "sokak",
+  "ad": "Batışehir Caddesi, Bağcılar",
+  "ilce": "Bağcılar",
+  "enlem": 41.06417,
+  "boylam": 28.844656
+ },
+ {
+  "tur": "sokak",
+  "ad": "Çakmaktaşı Sokağı, Fatih",
+  "ilce": "Fatih",
+  "enlem": 41.00374,
+  "boylam": 28.965622
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sahil Bulvarı, Tuzla",
+  "ilce": "Tuzla",
+  "enlem": 40.849798,
+  "boylam": 29.294774
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bestekar Medeni Aziz Efendi Sokağı, Zeytinburnu",
+  "ilce": "Zeytinburnu",
+  "enlem": 41.031102,
+  "boylam": 28.910861
+ },
+ {
+  "tur": "sokak",
+  "ad": "Şehitler Caddesi, Tuzla",
+  "ilce": "Tuzla",
+  "enlem": 40.827939,
+  "boylam": 29.327988
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ümraniye, ara sokak",
+  "ilce": "Ümraniye",
+  "enlem": 41.031056,
+  "boylam": 29.129222
+ },
+ {
+  "tur": "sokak",
+  "ad": "Maltepe, ara sokak",
+  "ilce": "Maltepe",
+  "enlem": 40.94869,
+  "boylam": 29.174326
+ },
+ {
+  "tur": "sokak",
+  "ad": "Avcılar, ara sokak",
+  "ilce": "Avcılar",
+  "enlem": 40.987111,
+  "boylam": 28.72335
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bakırköy, ara sokak",
+  "ilce": "Bakırköy",
+  "enlem": 40.987298,
+  "boylam": 28.856076
+ },
+ {
+  "tur": "sokak",
+  "ad": "Dereçay Sokağı, Maltepe",
+  "ilce": "Maltepe",
+  "enlem": 40.926924,
+  "boylam": 29.141365
+ },
+ {
+  "tur": "sokak",
+  "ad": "Zeytinburnu, ara sokak",
+  "ilce": "Zeytinburnu",
+  "enlem": 40.992843,
+  "boylam": 28.921406
+ },
+ {
+  "tur": "sokak",
+  "ad": "Eyüpsultan, ara sokak",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.162457,
+  "boylam": 28.90974
+ },
+ {
+  "tur": "sokak",
+  "ad": "Yakacık Caddesi, Kartal",
+  "ilce": "Kartal",
+  "enlem": 40.904272,
+  "boylam": 29.208354
+ },
+ {
+  "tur": "sokak",
+  "ad": "İSTOÇ TEM Kavşağı, Başakşehir",
+  "ilce": "Başakşehir",
+  "enlem": 41.069395,
+  "boylam": 28.834198
+ },
+ {
+  "tur": "sokak",
+  "ad": "Küçükçekmece, ara sokak",
+  "ilce": "Küçükçekmece",
+  "enlem": 41.058505,
+  "boylam": 28.756364
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ahmet Kaya Caddesi, Avcılar",
+  "ilce": "Avcılar",
+  "enlem": 40.976194,
+  "boylam": 28.734838
+ },
+ {
+  "tur": "sokak",
+  "ad": "Pendik, ara sokak",
+  "ilce": "Pendik",
+  "enlem": 40.883012,
+  "boylam": 29.240422
+ },
+ {
+  "tur": "sokak",
+  "ad": "Çağdaşkent Sitesi, Pendik",
+  "ilce": "Pendik",
+  "enlem": 40.927103,
+  "boylam": 29.305797
+ },
+ {
+  "tur": "sokak",
+  "ad": "Başakşehir, ara sokak",
+  "ilce": "Başakşehir",
+  "enlem": 41.086151,
+  "boylam": 28.789588
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ümraniye, ara sokak",
+  "ilce": "Ümraniye",
+  "enlem": 40.998227,
+  "boylam": 29.185217
+ },
+ {
+  "tur": "sokak",
+  "ad": "Serdar Sokağı, Bahçelievler",
+  "ilce": "Bahçelievler",
+  "enlem": 41.009428,
+  "boylam": 28.855719
+ },
+ {
+  "tur": "sokak",
+  "ad": "Merkez Efendi Tekke Sokağı, Zeytinburnu",
+  "ilce": "Zeytinburnu",
+  "enlem": 41.009209,
+  "boylam": 28.91052
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bağcılar, ara sokak",
+  "ilce": "Bağcılar",
+  "enlem": 41.058578,
+  "boylam": 28.822538
+ },
+ {
+  "tur": "sokak",
+  "ad": "Beykoz, ara sokak",
+  "ilce": "Beykoz",
+  "enlem": 41.135328,
+  "boylam": 29.130256
+ },
+ {
+  "tur": "sokak",
+  "ad": "Karaağaç Sokağı, Maltepe",
+  "ilce": "Maltepe",
+  "enlem": 40.921255,
+  "boylam": 29.130071
+ },
+ {
+  "tur": "sokak",
+  "ad": "Pendik, ara sokak",
+  "ilce": "Pendik",
+  "enlem": 40.943469,
+  "boylam": 29.349475
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.108277,
+  "boylam": 28.987876
+ },
+ {
+  "tur": "sokak",
+  "ad": "Tandoğan Caddesi, Pendik",
+  "ilce": "Pendik",
+  "enlem": 40.899242,
+  "boylam": 29.272745
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ahmet Ağa Sokağı, Sarıyer",
+  "ilce": "Sarıyer",
+  "enlem": 41.086145,
+  "boylam": 29.053446
+ },
+ {
+  "tur": "sokak",
+  "ad": "766. Sokak, Bağcılar",
+  "ilce": "Bağcılar",
+  "enlem": 41.036784,
+  "boylam": 28.866511
+ },
+ {
+  "tur": "sokak",
+  "ad": "Dereiçi Sk., Sarıyer",
+  "ilce": "Sarıyer",
+  "enlem": 41.178829,
+  "boylam": 29.032794
+ },
+ {
+  "tur": "sokak",
+  "ad": "Şehit Metin Kaya Sokağı, Eyüpsultan",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.075062,
+  "boylam": 28.921566
+ },
+ {
+  "tur": "sokak",
+  "ad": "Gaziosmanpaşa, ara sokak",
+  "ilce": "Gaziosmanpaşa",
+  "enlem": 41.086128,
+  "boylam": 28.910653
+ },
+ {
+  "tur": "sokak",
+  "ad": "Civelek Sokağı, Şişli",
+  "ilce": "Şişli",
+  "enlem": 41.053135,
+  "boylam": 28.976492
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kemerburgaz Caddesi, Kâğıthane",
+  "ilce": "Kâğıthane",
+  "enlem": 41.102594,
+  "boylam": 28.954384
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sultanbeyli, ara sokak",
+  "ilce": "Sultanbeyli",
+  "enlem": 40.959951,
+  "boylam": 29.295045
+ },
+ {
+  "tur": "sokak",
+  "ad": "Arnavutköy, ara sokak",
+  "ilce": "Arnavutköy",
+  "enlem": 41.118404,
+  "boylam": 28.625251
+ },
+ {
+  "tur": "sokak",
+  "ad": "Maltepe, ara sokak",
+  "ilce": "Maltepe",
+  "enlem": 40.959298,
+  "boylam": 29.162996
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.234026,
+  "boylam": 29.041122
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kıvılcım Sokağı, Kâğıthane",
+  "ilce": "Kâğıthane",
+  "enlem": 41.08612,
+  "boylam": 28.998497
+ },
+ {
+  "tur": "sokak",
+  "ad": "Büyükdere Bahçeköy Yolu Caddesi, Sarıyer",
+  "ilce": "Sarıyer",
+  "enlem": 41.151698,
+  "boylam": 29.008955
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.167665,
+  "boylam": 29.012262
+ },
+ {
+  "tur": "sokak",
+  "ad": "Hadımköy - İstanbul Caddesi, Esenyurt",
+  "ilce": "Esenyurt",
+  "enlem": 41.091781,
+  "boylam": 28.635082
+ },
+ {
+  "tur": "sokak",
+  "ad": "D100 Karayolu, Maltepe",
+  "ilce": "Maltepe",
+  "enlem": 40.921384,
+  "boylam": 29.163239
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.141235,
+  "boylam": 29.053494
+ },
+ {
+  "tur": "sokak",
+  "ad": "Şişli, ara sokak",
+  "ilce": "Şişli",
+  "enlem": 41.058669,
+  "boylam": 28.965519
+ },
+ {
+  "tur": "sokak",
+  "ad": "Avcılar, ara sokak",
+  "ilce": "Avcılar",
+  "enlem": 41.058649,
+  "boylam": 28.712767
+ },
+ {
+  "tur": "sokak",
+  "ad": "Başakşehir, ara sokak",
+  "ilce": "Başakşehir",
+  "enlem": 41.108086,
+  "boylam": 28.778657
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bakırköy, ara sokak",
+  "ilce": "Bakırköy",
+  "enlem": 40.992656,
+  "boylam": 28.812393
+ },
+ {
+  "tur": "sokak",
+  "ad": "Tuzla, ara sokak",
+  "ilce": "Tuzla",
+  "enlem": 40.866654,
+  "boylam": 29.339074
+ },
+ {
+  "tur": "sokak",
+  "ad": "Profesör Doktor Necmettin Erbakan Caddesi, Zeytinburnu",
+  "ilce": "Zeytinburnu",
+  "enlem": 41.009211,
+  "boylam": 28.921608
+ },
+ {
+  "tur": "sokak",
+  "ad": "Yalıboyu Caddesi, Üsküdar",
+  "ilce": "Üsküdar",
+  "enlem": 41.047601,
+  "boylam": 29.053398
+ },
+ {
+  "tur": "sokak",
+  "ad": "Tülbentçi Muhittin Sokağı, Eyüpsultan",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.047607,
+  "boylam": 28.932324
+ },
+ {
+  "tur": "sokak",
+  "ad": "Maltepe, ara sokak",
+  "ilce": "Maltepe",
+  "enlem": 40.965593,
+  "boylam": 29.141772
+ },
+ {
+  "tur": "sokak",
+  "ad": "Eyüpsultan, ara sokak",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.14126,
+  "boylam": 28.953234
+ },
+ {
+  "tur": "sokak",
+  "ad": "Pendik, ara sokak",
+  "ilce": "Pendik",
+  "enlem": 40.927024,
+  "boylam": 29.328117
+ },
+ {
+  "tur": "sokak",
+  "ad": "Beykoz, ara sokak",
+  "ilce": "Beykoz",
+  "enlem": 41.086094,
+  "boylam": 29.086283
+ },
+ {
+  "tur": "sokak",
+  "ad": "Tuzla, ara sokak",
+  "ilce": "Tuzla",
+  "enlem": 40.860451,
+  "boylam": 29.317325
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sancaktepe, ara sokak",
+  "ilce": "Sancaktepe",
+  "enlem": 41.003545,
+  "boylam": 29.272563
+ },
+ {
+  "tur": "sokak",
+  "ad": "Cengiz Yadigar Sokağı, Sancaktepe",
+  "ilce": "Sancaktepe",
+  "enlem": 41.003802,
+  "boylam": 29.196196
+ },
+ {
+  "tur": "sokak",
+  "ad": "Dinibütün Sokağı, Fatih",
+  "ilce": "Fatih",
+  "enlem": 41.025612,
+  "boylam": 28.954328
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.18532,
+  "boylam": 29.02065
+ },
+ {
+  "tur": "sokak",
+  "ad": "Küçükçekmece, ara sokak",
+  "ilce": "Küçükçekmece",
+  "enlem": 41.002588,
+  "boylam": 28.769514
+ },
+ {
+  "tur": "sokak",
+  "ad": "Eyüpsultan, ara sokak",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.069685,
+  "boylam": 28.932498
+ },
+ {
+  "tur": "sokak",
+  "ad": "Fatih, ara sokak",
+  "ilce": "Fatih",
+  "enlem": 40.999765,
+  "boylam": 28.942422
+ },
+ {
+  "tur": "sokak",
+  "ad": "Ebulula Mardin Caddesi, Beşiktaş",
+  "ilce": "Beşiktaş",
+  "enlem": 41.086116,
+  "boylam": 29.020666
+ },
+ {
+  "tur": "sokak",
+  "ad": "Reşat Bey Sokağı, Üsküdar",
+  "ilce": "Üsküdar",
+  "enlem": 41.025706,
+  "boylam": 29.075348
+ },
+ {
+  "tur": "sokak",
+  "ad": "Esenler, ara sokak",
+  "ilce": "Esenler",
+  "enlem": 41.058672,
+  "boylam": 28.866586
+ },
+ {
+  "tur": "sokak",
+  "ad": "Başakşehir, ara sokak",
+  "ilce": "Başakşehir",
+  "enlem": 41.09711,
+  "boylam": 28.800699
+ },
+ {
+  "tur": "sokak",
+  "ad": "Valide Sultan Caddesi, Sarıyer",
+  "ilce": "Sarıyer",
+  "enlem": 41.184859,
+  "boylam": 28.987416
+ },
+ {
+  "tur": "sokak",
+  "ad": "Kısıklı Büyük Çamlıca Caddesi, Üsküdar",
+  "ilce": "Üsküdar",
+  "enlem": 41.025695,
+  "boylam": 29.064557
+ },
+ {
+  "tur": "sokak",
+  "ad": "D-100 Güney Yanyolu, Avcılar",
+  "ilce": "Avcılar",
+  "enlem": 40.981837,
+  "boylam": 28.756658
+ },
+ {
+  "tur": "sokak",
+  "ad": "Sarıyer, ara sokak",
+  "ilce": "Sarıyer",
+  "enlem": 41.163168,
+  "boylam": 28.985995
+ },
+ {
+  "tur": "sokak",
+  "ad": "Esnaf Sokağı, Bayrampaşa",
+  "ilce": "Bayrampaşa",
+  "enlem": 41.047553,
+  "boylam": 28.910521
+ },
+ {
+  "tur": "sokak",
+  "ad": "Eyüpsultan, ara sokak",
+  "ilce": "Eyüpsultan",
+  "enlem": 41.030177,
+  "boylam": 28.932736
+ },
+ {
+  "tur": "sokak",
+  "ad": "Küçükçekmece, ara sokak",
+  "ilce": "Küçükçekmece",
+  "enlem": 41.04206,
+  "boylam": 28.767954
+ },
+ {
+  "tur": "sokak",
+  "ad": "Bağatur Sokağı, Üsküdar",
+  "ilce": "Üsküdar",
+  "enlem": 41.058688,
+  "boylam": 29.075246
+ },
+ {
+  "tur": "havalimani",
+  "ad": "Sabiha Gökçen Havalimanı",
+  "ilce": "Pendik",
+  "enlem": 40.89528,
+  "boylam": 29.310954
+ }
+]

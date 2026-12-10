@@ -7,7 +7,12 @@ struct UstSerit: View {
 
     var body: some View {
         HStack(alignment: .top) {
-            SeviyeBasligi(durum: harita)
+            VStack(alignment: .leading, spacing: 8) {
+                SeviyeBasligi(durum: harita)
+                OnurCipi(oyun: oyun) { harita.onurAcik = true }
+                EhliyetCipi(oyun: oyun)
+            }
+            .animation(.spring(response: 0.5, dampingFraction: 0.8), value: oyun.durum?.ehliyet)
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 8) {
                 SaatVePara(oyun: oyun)
@@ -42,6 +47,7 @@ struct SaatVePara: View {
 
             Text(Bicim.para(oyun.durum?.paraKurus ?? 0))
                 .font(.system(size: 17, weight: .heavy, design: .rounded).monospacedDigit())
+                .foregroundStyle((oyun.durum?.paraKurus ?? 0) < 0 ? Renkler.varis : Color.primary)
                 .contentTransition(.numericText(value: Double(oyun.durum?.paraKurus ?? 0)))
                 .animation(.spring(response: 0.6, dampingFraction: 0.8), value: oyun.durum?.paraKurus)
         }

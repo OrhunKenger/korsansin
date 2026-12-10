@@ -20,6 +20,7 @@ export interface Teklif {
   alisa_rota: Rota;
   yolculuk_rota: Rota;
   ucret_kurus: number;
+  acil: boolean; // acil hasta: hastaneye gider, ücretin bir kısmını öder, onur kazandırır
 }
 
 export function kusUcusuKm(e1: number, b1: number, e2: number, b2: number): number {
@@ -56,7 +57,12 @@ export async function teklifUret(
     const km = kusUcusuKm(alis.enlem, alis.boylam, y.enlem, y.boylam);
     return km >= a.en_az_km && km <= a.en_fazla_km;
   });
-  const varis = sec(adaylar);
+  // Ara sıra acil hasta: en yakın birkaç hastaneden birine.
+  const hastaneler = alis.tur === "hastane" ? [] : adaylar.filter((y) => y.tur === "hastane")
+    .sort((x, y) => kusUcusuKm(alis.enlem, alis.boylam, x.enlem, x.boylam) - kusUcusuKm(alis.enlem, alis.boylam, y.enlem, y.boylam))
+    .slice(0, 3);
+  const acil = hastaneler.length > 0 && Math.random() < a.acil.ihtimal;
+  const varis = acil ? sec(hastaneler) : sec(adaylar);
 
   const alisa = await rotaBul(db, arac, [alis.enlem, alis.boylam], simdi, ayar, egri);
   const yolculuk = await rotaBul(
@@ -68,6 +74,13 @@ export async function teklifUret(
     varis,
     alisa_rota: alisa,
     yolculuk_rota: yolculuk,
-    ucret_kurus: korsanUcreti(yolculuk.mesafe_m, ayar.ucret),
+    ucret_kurus: Math.round(korsanUcreti(yolculuk.mesafe_m, ayar.ucret) * (acil ? a.acil.ucret_carpani : 1)),
+    acil,
   };
+}
+
+/** Çapraz sorguda yanlış seçenek olacak yer adları (yolculuk yerlerinden rastgele). */
+export async function rastgeleYerAdlari(db: SupabaseClient, ayar: Ayarlar, sayi: number): Promise<string[]> {
+  const hepsi = await yerler(db, ayar.teklif);
+  return Array.from({ length: sayi * 2 }, () => sec(hepsi).ad).slice(0, sayi * 2);
 }

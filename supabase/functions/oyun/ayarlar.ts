@@ -2,6 +2,90 @@
 // public.ayarlar tablosundaki (jsonb) değerler bunların üstüne yazılır; ileride panelden değişir.
 
 export const VARSAYILAN = {
+  // Onur (13.12): -100..100, 0'dan başlar. Bölgeler alt sınırlarıyla (Orhun'un adları).
+  onur: {
+    bolgeler: [
+      { ad: "Belalı", alt: -100 },
+      { ad: "Yamuk", alt: -60 },
+      { ad: "Sıradan", alt: -20 },
+      { ad: "Sözü Geçer", alt: 21 },
+      { ad: "Mert", alt: 61 },
+    ],
+    degisim: { acil: 5, dogru: 3, yalan: -2, rusvet: -8, kac: -10 } as Record<string, number>,
+    polis_etkisi: 0.3, // onur +100'de polis %30 daha az durdurur, -100'de %30 daha çok
+    sag_etkisi: 10, // onur ±100'de ŞAG'da 5 yıldızın ağırlığına eklenen/çıkan puan (ağırlıklar toplamı 100)
+  },
+  // Korsan durakları (13.12): haritada yok, İnternet'ten bulunur; üyeyken korsan yolcu yönlendirir.
+  durak: {
+    periyotlar: {
+      gunluk: { ad: "Günlük", gun: 1, carpan: 1 },
+      haftalik: { ad: "Haftalık", gun: 7, carpan: 6 },
+      aylik: { ad: "Aylık", gun: 30, carpan: 24 },
+    } as Record<string, { ad: string; gun: number; carpan: number }>,
+    yogunluk_carpani: [1.4, 1.2, 1, 0.85, 0.7], // yolcu bekleme süresi çarpanı, yoğunluk 1..5
+    uyari_dk: 120, // kiranın bitmesine bu kadar oyun dakikası kala sahip haber verir
+    // Durağın bir çevirmeyi bilme ihtimali: büyüklüğe göre × (başka ilçedeyse) × güvenilirliğe göre
+    bilgi: { buyukluk: [0.35, 0.55, 0.75], baska_ilce: 0.5, guvenilirlik: [0.6, 0.7, 0.8, 0.9, 1] },
+    arama_sonuc: 15,
+  },
+  // Çevirme (13.12). Saatler oyun saati; 24'ü geçen değer ertesi gün demek.
+  cevirme: {
+    yaricap_m: 120, // rota noktaya bu kadar yakından geçerse çevirmeden geçmiş sayılır
+    yavaslama_dk: 1.5, // çevirme noktasında araba yavaşlar
+    gunluk_en_cok: 2, // bir oyun gününde en fazla durdurulma
+    durdurma: { bos: 0.10, yolcu: 0.30 },
+    tur_carpani: {
+      kopru: 1, gise: 1, anayol: 0.9, havalimani: 1.4, sokak: 1, alkol: 0.7, huzur: 1.1, sivil: 1,
+    } as Record<string, number>,
+    sivil_ihtimal: 0.04, // yolcuyla her yolculukta gezici sivil ekibe denk gelme
+    trafik_pencereleri: [[7, 10], [15, 19]] as [number, number][], // köprü, gişe, ana yol
+    trafik_nokta: [1, 3] as [number, number],
+    trafik_sure_saat: [1.5, 3] as [number, number],
+    havalimani_ihtimal: 0.5,
+    havalimani_sure_saat: [2, 4] as [number, number],
+    sokak_nokta: [2, 5] as [number, number],
+    sokak_saatler: [8, 26] as [number, number], // sokak çevirmeleri bu aralıkta başlar
+    sokak_sure_saat: [1.5, 3] as [number, number],
+    alkol: { gunler: [4, 5], bas: 22, bit: 27, nokta: [2, 3] as [number, number], ilceler: ["Kadıköy", "Beşiktaş", "Beyoğlu"] },
+    huzur: { ihtimal: 0.1, bas: 20.5, bit: 24.5, nokta: [8, 12] as [number, number] },
+    // İlçe çevirme puanı (1-5, Backend/veri/ilceler/ilce_profili.csv): sokak çevirmesi ağırlığı puan².
+    ilce_puani: {
+      "Beyoğlu": 5, "Beşiktaş": 5, "Fatih": 4, "Kadıköy": 5, "Kartal": 2, "Küçükçekmece": 3, "Pendik": 3,
+      "Ümraniye": 4, "Üsküdar": 3, "Ataşehir": 5, "Bahçelievler": 4, "Bağcılar": 5, "Başakşehir": 2, "Esenyurt": 4,
+      "Eyüpsultan": 2, "Maltepe": 3, "Sarıyer": 2, "Şişli": 5, "Avcılar": 5, "Bakırköy": 3, "Esenler": 2,
+      "Gaziosmanpaşa": 3, "Kâğıthane": 4, "Sultangazi": 2, "Zeytinburnu": 3, "Arnavutköy": 1, "Bayrampaşa": 4,
+      "Beylikdüzü": 3, "Büyükçekmece": 1, "Güngören": 4, "Sancaktepe": 2, "Tuzla": 2, "Adalar": 1, "Beykoz": 1,
+      "Silivri": 1, "Sultanbeyli": 4, "Çatalca": 1, "Çekmeköy": 1, "Şile": 1,
+    } as Record<string, number>,
+    haber_onceden_dk: 30, // bilinen çevirme açılmadan bu kadar önce haritada görünür
+    // Durdurulunca
+    sorgu_ihtimali: 0.6, // "Akrabam" deyince polisin çapraz sorguya geçmesi
+    yolcu_tutar: 0.85, // sorguda yolcunun sözünü tutması
+    rusvet: {
+      polis_ister: 0.2,
+      polis_tutari_kurus: [3_000_00, 8_000_00] as [number, number],
+      teklifler: [[2_000_00, 0.3], [5_000_00, 0.5], [10_000_00, 0.7]] as [number, number][],
+      ret_ek_ceza_kurus: 50_000_00,
+    },
+    kac: {
+      basari: 0.5,
+      plaka_ihtimal: 0.4, // kurtulunca plakanın not alınmış olması
+      plaka_cezasi_kurus: 100_000_00,
+      plaka_gecikme_saat: [2, 8] as [number, number],
+    },
+    bekletme_dk: 4, // kurtulsan da polis bu kadar bekletir
+    // Gerçek cezalar (KARARLAR → Polis). Rent a car bağlanan araç için 60 günlük kira ister (Orhun, 13.12).
+    ceza: {
+      korsan_kurus: 100_000_00,
+      kacma_kurus: 200_000_00,
+      ehliyetsiz_kurus: 40_000_00,
+      ehliyet_gun: 30,
+      kacma_ehliyet_gun: 60,
+      arac_gun: 60,
+      rentacar_gun: 60,
+    },
+    sans: { yuksek: 0.65, orta: 0.4 }, // şans etiketinin sınırları
+  },
   // ŞAG (11.12): gerçek Martı TAG gibi komisyon yok, paket alınır (fiyatlar KARARLAR'da, gerçek).
   sag: {
     en_eski_model_yili: 2005,
@@ -143,6 +227,8 @@ export const VARSAYILAN = {
     ],
   },
   teklif: {
+    // Acil hasta (13.12): hastaneye gider, ücretin bir kısmını öder, onur kazandırır.
+    acil: { ihtimal: 0.07, ucret_carpani: 0.5 },
     yolculuk_turleri: ["avm", "hastane", "stadyum", "havalimani", "meydan"],
     yakin_yer_sayisi: 8, // yolcu arabaya en yakın bu kadar yerin birinden çıkar
     en_az_km: 2, // varış, alış yerinden kuş uçuşu bu aralıkta
