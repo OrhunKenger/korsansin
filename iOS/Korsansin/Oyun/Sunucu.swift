@@ -13,6 +13,7 @@ enum Sunucu {
 
     enum Islem: String {
         case durum, kabul, ret, trafik
+        case yakitAl = "yakit_al"
         case yolcuyuAl = "yolcuyu_al"
         case parayiAl = "parayi_al"
     }
@@ -30,18 +31,34 @@ enum Sunucu {
     }
 
     static func islem(_ islem: Islem) async throws -> OyunDurumu {
-        try await cagir(islem)
+        try await cagir(Govde(islem: islem.rawValue))
+    }
+
+    /// Yakıt alır: tutar kadar ya da depoyu doldurur.
+    static func yakitAl(tutarKurus: Int?, doldur: Bool) async throws -> OyunDurumu {
+        try await cagir(Govde(islem: Islem.yakitAl.rawValue, tutarKurus: tutarKurus, doldur: doldur ? true : nil))
+    }
+
+    private struct Govde: Encodable {
+        let islem: String
+        var tutarKurus: Int?
+        var doldur: Bool?
+
+        enum CodingKeys: String, CodingKey {
+            case islem, doldur
+            case tutarKurus = "tutar_kurus"
+        }
     }
 
     static func trafik() async throws -> TrafikVerisi {
-        try await cagir(.trafik)
+        try await cagir(Govde(islem: Islem.trafik.rawValue))
     }
 
-    private static func cagir<T: Decodable>(_ islem: Islem) async throws -> T {
+    private static func cagir<T: Decodable>(_ govde: Govde) async throws -> T {
         do {
             return try await istemci.functions.invoke(
                 "oyun",
-                options: FunctionInvokeOptions(body: ["islem": islem.rawValue]),
+                options: FunctionInvokeOptions(body: govde),
                 decoder: JSONDecoder.oyun)
         } catch let FunctionsError.httpError(_, veri) {
             struct Yanit: Decodable { let hata: String }

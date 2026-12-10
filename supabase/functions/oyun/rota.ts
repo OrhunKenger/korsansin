@@ -13,6 +13,7 @@ export interface Rota {
   noktalar: Nokta[];
   sureler: number[]; // her nokta arası, oyun dakikası
   oranlar: number[]; // her nokta arası trafik: hız / boş yol hızı (1 = akıcı); verisi yoksa 1
+  yakit_l: number; // bu yolda yakılacak yakıt (arabanın hıza göre tüketiminden)
   mesafe_m: number;
   sure_dk: number;
 }
@@ -56,6 +57,16 @@ export function korsanUcreti(mesafeM: number, a: Ayarlar["ucret"]): number {
 
 export class RotaBulunamadi extends Error {}
 
+/** Hıza göre 100 km'de litre (ayardaki eğriden doğrusal ara değer). */
+export function yuzKmTuketim(hiz: number, egri: [number, number][]): number {
+  if (hiz <= egri[0][0]) return egri[0][1];
+  for (let i = 1; i < egri.length; i++) {
+    const [h1, l1] = egri[i - 1], [h2, l2] = egri[i];
+    if (hiz <= h2) return l1 + (l2 - l1) * (hiz - h1) / (h2 - h1);
+  }
+  return egri[egri.length - 1][1];
+}
+
 async function osrm(baslangic: Nokta, varis: Nokta, a: Ayarlar["rota"]) {
   const [e1, b1] = baslangic, [e2, b2] = varis;
   const adres = `${a.osrm_adres}/route/v1/driving/${b1},${e1};${b2},${e2}` +
@@ -97,7 +108,7 @@ export async function rotaBul(
   const gunler = [simdi.haftaninGunu, (simdi.haftaninGunu + 1) % 7];
   const hizlar = await trafikHizlari(db, [...new Set(kareler)], ilkMevsim, gunler);
 
-  let an = simdi, kalanDk = 0;
+  let an = simdi, kalanDk = 0, yakit = 0;
   const sureler: number[] = [];
   const oranlar: number[] = [];
   mesafeler.forEach((mesafe, i) => {
@@ -116,6 +127,7 @@ export async function rotaBul(
     hiz = Math.min(a.en_yuksek_hiz, Math.max(a.en_dusuk_hiz, hiz));
     const dk = (mesafe / 1000) / hiz * 60;
     sureler.push(dk);
+    yakit += (mesafe / 1000) * yuzKmTuketim(hiz, ayar.arac.tuketim) / 100;
     // Oyun saatini dakika dakika ilerlet (küsurat birikir).
     kalanDk += dk;
     if (kalanDk >= 1) {
@@ -130,5 +142,6 @@ export async function rotaBul(
     oranlar,
     mesafe_m: Number(r.distance),
     sure_dk: sureler.reduce((x, y) => x + y, 0),
+    yakit_l: Math.round(yakit * 1000) / 1000,
   };
 }

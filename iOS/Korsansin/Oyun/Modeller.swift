@@ -9,7 +9,23 @@ struct OyunDurumu: Decodable, Equatable {
     let paraKurus: Int
     let arac: Konum
     let sonrakiTeklifAn: Date
+    let yakit: Yakit
     let yolculuk: Yolculuk?
+
+    /// Arabanın deposu ve yakıtın fiyatı (sunucudaki ayardan).
+    struct Yakit: Decodable, Equatable {
+        let litre: Double
+        let depoL: Double
+        let tur: String  // motorin, benzin, lpg, elektrik
+        let fiyatKurus: Int  // litre (elektrikte kWh) başına
+        let model: String
+
+        var oran: Double { depoL > 0 ? min(1, max(0, litre / depoL)) : 0 }
+        var bos: Double { max(0, depoL - litre) }
+        var ad: String {
+            ["motorin": "Motorin", "benzin": "Benzin", "lpg": "LPG", "elektrik": "Elektrik"][tur] ?? tur
+        }
+    }
 
     struct Zaman: Decodable, Equatable {
         let toplamDakika: Int  // sunucuAn'daki oyun dakikası (ilk gün 00:00'dan beri)
@@ -39,6 +55,7 @@ struct Rota: Decodable, Equatable {
     let oranlar: [Double]?  // her nokta arası trafik: hız / boş yol hızı (1 = akıcı)
     let mesafeM: Double
     let sureDk: Double
+    let yakitL: Double?  // bu yolda yakılacak yakıt
 
     var koordinatlar: [CLLocationCoordinate2D] {
         noktalar.map { CLLocationCoordinate2D(latitude: $0[0], longitude: $0[1]) }
@@ -77,20 +94,31 @@ struct Yolculuk: Decodable, Equatable, Identifiable {
     let teklifBitis: Date
     let kabulAn: Date?
     let alisAn: Date?
+
+    /// Yolcuya gidiş + yolcuyla gidiş toplam yakıtı.
+    var yakitL: Double { (alisaRota.yakitL ?? 0) + (yolculukRota.yakitL ?? 0) }
 }
 
 enum Bicim {
     /// 10763_00 kuruş → "10.763 ₺"
-    static func para(_ kurus: Int) -> String {
+    /// kurusla: 85_80 → "85,80 ₺" (yakıt fiyatı gibi)
+    static func para(_ kurus: Int, kurusla: Bool = false) -> String {
         let f = NumberFormatter()
         f.numberStyle = .decimal
         f.locale = Locale(identifier: "tr_TR")
-        f.maximumFractionDigits = 0
-        return "\(f.string(from: NSNumber(value: kurus / 100)) ?? "\(kurus / 100)") ₺"
+        f.minimumFractionDigits = kurusla ? 2 : 0
+        f.maximumFractionDigits = kurusla ? 2 : 0
+        let deger = kurusla ? Double(kurus) / 100 : Double(kurus / 100)
+        return "\(f.string(from: NSNumber(value: deger)) ?? "\(deger)") ₺"
     }
 
     static func km(_ metre: Double) -> String {
         metre < 1000 ? "\(Int(metre)) m" : String(format: "%.1f km", metre / 1000).replacingOccurrences(of: ".", with: ",")
+    }
+
+    /// 38.4 → "38,4 L"
+    static func litre(_ l: Double) -> String {
+        String(format: l < 10 ? "%.1f L" : "%.0f L", l).replacingOccurrences(of: ".", with: ",")
     }
 
     static func dakika(_ dk: Double) -> String {

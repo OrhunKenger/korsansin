@@ -37,6 +37,7 @@ interface Oyuncu {
   arac_enlem: number;
   arac_boylam: number;
   sonraki_teklif_an: string;
+  yakit_l: number;
 }
 
 // deno-lint-ignore no-explicit-any
@@ -57,6 +58,7 @@ async function oyuncuGetir(id: string, ayar: Ayarlar, simdi: Date): Promise<Oyun
     id,
     baslangic: simdi.toISOString(), // oyun saati bu istekteki "şimdi"den başlar
     sonraki_teklif_an: simdi.toISOString(), // ilk yolcu hemen gelir
+    yakit_l: ayar.arac.depo_l, // dolu depoyla başlar
     para_kurus: ayar.oyuncu.baslangic_parasi_kurus,
     arac_enlem: ayar.oyuncu.arac_baslangic.enlem,
     arac_boylam: ayar.oyuncu.arac_baslangic.boylam,
@@ -97,6 +99,13 @@ function yanit(oyuncu: Oyuncu, yolculuk: Yolculuk | null, simdi: Date, ayar: Aya
     para_kurus: oyuncu.para_kurus,
     arac: { enlem: oyuncu.arac_enlem, boylam: oyuncu.arac_boylam },
     sonraki_teklif_an: oyuncu.sonraki_teklif_an,
+    yakit: {
+      litre: oyuncu.yakit_l,
+      depo_l: ayar.arac.depo_l,
+      tur: ayar.arac.yakit_turu,
+      fiyat_kurus: ayar.yakit.fiyat_kurus[ayar.arac.yakit_turu],
+      model: ayar.arac.model,
+    },
     yolculuk: yolculuk && {
       id: yolculuk.id,
       durum: yolculuk.durum,
@@ -122,7 +131,13 @@ async function trafik(oyuncu: Oyuncu, simdi: Date, ayar: Ayarlar) {
   return { anahtar: `${mevsim}|${z.haftaninGunu}|${z.saat}`, kareler: data ?? {} };
 }
 
-async function isle(kullaniciId: string, islem: string) {
+/** Yolculuğun toplam yakıtı (yolcuya gidiş + yolcuyla gidiş); eski kayıtlarda 0. */
+function yolculukYakiti(y: Yolculuk): number {
+  return (y.alisa_rota.yakit_l ?? 0) + (y.yolculuk_rota.yakit_l ?? 0);
+}
+
+// deno-lint-ignore no-explicit-any
+async function isle(kullaniciId: string, islem: string, govde: Record<string, any> = {}) {
   const ayar = await ayarlar();
   const simdi = new Date();
   let oyuncu = await oyuncuGetir(kullaniciId, ayar, simdi);
@@ -166,6 +181,7 @@ async function isle(kullaniciId: string, islem: string) {
     }
     case "kabul": {
       if (!y || y.durum !== "teklif") throw new OyunHatasi("Kabul edilecek teklif yok.");
+      if (oyuncu.yakit_l < yolculukYakiti(y)) throw new OyunHatasi("Yakıt bu yolculuğa yetmiyor.");
       y = await yolculukGuncelle(y, "teklif", {
         ...gecis(y.durum, y.gecmis, ["yolcuya_gidiliyor"], simdi),
         kabul_an: simdi.toISOString(),
@@ -189,7 +205,11 @@ async function isle(kullaniciId: string, islem: string) {
         ...gecis(y.durum, y.gecmis, ["yolcu_arabada", "goturuluyor"], simdi),
         alis_an: simdi.toISOString(),
       });
-      oyuncu = await oyuncuGuncelle(oyuncu.id, { arac_enlem: y.alis.enlem, arac_boylam: y.alis.boylam });
+      oyuncu = await oyuncuGuncelle(oyuncu.id, {
+        arac_enlem: y.alis.enlem,
+        arac_boylam: y.alis.boylam,
+        yakit_l: Math.max(0, oyuncu.yakit_l - (y.alisa_rota.yakit_l ?? 0)),
+      });
       break;
     }
     case "parayi_al": {
@@ -203,11 +223,29 @@ async function isle(kullaniciId: string, islem: string) {
       });
       oyuncu = await oyuncuGuncelle(oyuncu.id, {
         para_kurus: oyuncu.para_kurus + ucret,
+        yakit_l: Math.max(0, oyuncu.yakit_l - (y.yolculuk_rota.yakit_l ?? 0)),
         arac_enlem: y.varis.enlem,
         arac_boylam: y.varis.boylam,
         sonraki_teklif_an: new Date(simdi.getTime() + beklemeMs(ayar)).toISOString(),
       });
       y = null;
+      break;
+    }
+    case "yakit_al": {
+      // { tutar_kurus } kadar ya da { doldur: true } ile depo dolana kadar. Depodan fazlası alınmaz.
+      const fiyat = ayar.yakit.fiyat_kurus[ayar.arac.yakit_turu];
+      if (!fiyat) throw new OyunHatasi("Bu yakıt şu an satılmıyor.");
+      const bos = Math.max(0, ayar.arac.depo_l - oyuncu.yakit_l);
+      if (bos < 0.01) throw new OyunHatasi("Depo zaten dolu.");
+      const istenen = govde.doldur ? bos : Math.min(bos, Number(govde.tutar_kurus ?? 0) / fiyat);
+      if (!(istenen > 0)) throw new OyunHatasi("Geçersiz tutar.");
+      const litre = Math.min(istenen, oyuncu.para_kurus / fiyat);
+      if (litre < 0.01) throw new OyunHatasi("Yakıt alacak paran yok.");
+      const tutar = Math.round(litre * fiyat);
+      oyuncu = await oyuncuGuncelle(oyuncu.id, {
+        para_kurus: oyuncu.para_kurus - tutar,
+        yakit_l: Math.min(ayar.arac.depo_l, oyuncu.yakit_l + litre),
+      });
       break;
     }
     default:
@@ -229,7 +267,7 @@ Deno.serve(async (istek) => {
     const { data: kullanici, error } = await db.auth.getUser(jwt);
     if (error || !kullanici?.user) return json({ hata: "Giriş gerekli." }, 401);
     const govde = await istek.json().catch(() => ({}));
-    return json(await isle(kullanici.user.id, String(govde.islem ?? "durum")));
+    return json(await isle(kullanici.user.id, String(govde.islem ?? "durum"), govde));
   } catch (e) {
     if (e instanceof OyunHatasi || e instanceof GecersizGecis) return json({ hata: e.message }, 409);
     console.error(e);

@@ -9,7 +9,10 @@ struct UstSerit: View {
         HStack(alignment: .top) {
             SeviyeBasligi(durum: harita)
             Spacer(minLength: 8)
-            SaatVePara(oyun: oyun)
+            VStack(alignment: .trailing, spacing: 8) {
+                SaatVePara(oyun: oyun)
+                YakitGostergesi(oyun: oyun)
+            }
         }
         .padding(.horizontal, 14)
         .padding(.top, 6)

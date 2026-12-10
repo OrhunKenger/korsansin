@@ -145,6 +145,12 @@ final class OyunDeposu: ObservableObject {
     func reddet() async { await calistir(.ret) }
     func yolcuyuAl() async { await calistir(.yolcuyuAl) }
 
+    /// Yakıt alır (tutar kuruş ya da depoyu doldur); başarılıysa true.
+    @discardableResult
+    func yakitAl(tutarKurus: Int? = nil, doldur: Bool = false) async -> Bool {
+        await calistir { try await Sunucu.yakitAl(tutarKurus: tutarKurus, doldur: doldur) }
+    }
+
     func parayiAl() async {
         let ucret = durum?.yolculuk?.ucretKurus
         if await calistir(.parayiAl), let ucret {
@@ -154,11 +160,16 @@ final class OyunDeposu: ObservableObject {
 
     @discardableResult
     private func calistir(_ islem: Sunucu.Islem, sessiz: Bool = false) async -> Bool {
+        await calistir(sessiz: sessiz) { try await Sunucu.islem(islem) }
+    }
+
+    @discardableResult
+    private func calistir(sessiz: Bool = false, _ istek: () async throws -> OyunDurumu) async -> Bool {
         if !sessiz { isleniyor = true }
         defer { if !sessiz { isleniyor = false } }
         let gonderim = Date()
         do {
-            let yeni = try await Sunucu.islem(islem)
+            let yeni = try await istek()
             let alinma = Date()
             // Gidiş-dönüşün ortası, sunucunun yanıtı hazırladığı an kabul edilir.
             fark = yeni.sunucuAn.timeIntervalSince(gonderim.addingTimeInterval(alinma.timeIntervalSince(gonderim) / 2))

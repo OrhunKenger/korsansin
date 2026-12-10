@@ -35,6 +35,17 @@ struct TeklifKarti: View {
             .foregroundStyle(.secondary)
             .labelStyle(.titleAndIcon)
 
+            if !yakitYeter, let y = oyun.durum?.yakit {
+                HStack(spacing: 8) {
+                    Image(systemName: "fuelpump.exclamationmark.fill")
+                    Text("Yakıt yetmiyor: \(Bicim.litre(yolculuk.yakitL)) lazım, depoda \(Bicim.litre(y.litre))")
+                }
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(Renkler.varis)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+
             HStack(spacing: 10) {
                 Button { Task { await oyun.reddet() } } label: {
                     Text("Reddet")
@@ -45,13 +56,24 @@ struct TeklifKarti: View {
                 }
                 .frame(width: 120)
 
-                Button { Task { await oyun.kabulEt() } } label: {
-                    Text("Kabul Et")
-                        .font(.system(size: 18, weight: .heavy, design: .rounded))
-                        .foregroundStyle(.black)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 54)
-                        .renkliCam(Capsule(), renk: Renkler.ana)
+                if yakitYeter {
+                    Button { Task { await oyun.kabulEt() } } label: {
+                        Text("Kabul Et")
+                            .font(.system(size: 18, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.black)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 54)
+                            .renkliCam(Capsule(), renk: Renkler.ana)
+                    }
+                } else {
+                    Button { yakitKartiAcik = true } label: {
+                        Label("Yakıt Al", systemImage: "fuelpump.fill")
+                            .font(.system(size: 18, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.black)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 54)
+                            .renkliCam(Capsule(), renk: Renkler.ana)
+                    }
                 }
             }
             .buttonStyle(BasmaStili())
@@ -60,6 +82,20 @@ struct TeklifKarti: View {
         .padding(18)
         .cam(RoundedRectangle(cornerRadius: 34, style: .continuous))
         .sensoryFeedback(.impact(weight: .medium), trigger: yolculuk.id)
+        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: yakitYeter)
+        .sheet(isPresented: $yakitKartiAcik) {
+            YakitKarti(oyun: oyun)
+                .presentationDetents([.height(380)])
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(34)
+        }
+    }
+
+    @State private var yakitKartiAcik = false
+
+    private var yakitYeter: Bool {
+        guard let y = oyun.durum?.yakit else { return true }
+        return y.litre >= yolculuk.yakitL
     }
 }
 
