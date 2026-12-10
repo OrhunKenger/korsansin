@@ -150,16 +150,20 @@ struct Ekran: View {
     @ObservedObject var harita: HaritaDurumu
     @Binding var uygulama: String?
     let kapat: () -> Void
+    /// Alt çubuktan yukarı çekme miktarı (negatif). Uygulama parmağı izleyerek küçülür.
+    @State private var cekis: CGFloat = 0
 
     var body: some View {
         GeometryReader { geo in
             let k = geo.size.width / 393
+            // 0 = uygulama tam açık, 1 = ana ekrana dönmek üzere.
+            let ilerleme = min(1, max(0, -cekis / (geo.size.height * 0.45)))
             ZStack {
                 AnaEkran(oyun: oyun) { secilen in
                     withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { uygulama = secilen }
                 }
-                .scaleEffect(uygulama == nil ? 1 : 0.92)
-                .blur(radius: uygulama == nil ? 0 : 6)
+                .scaleEffect(uygulama == nil ? 1 : 0.92 + 0.08 * ilerleme)
+                .blur(radius: uygulama == nil ? 0 : 6 * (1 - ilerleme))
 
                 if let u = uygulama, TelefonUygulamasi.acilabilir.contains(u) {
                     VStack(spacing: 0) {
@@ -178,29 +182,54 @@ struct Ekran: View {
                             }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        // Alt çubuk: dokununca ya da yukarı kaydırınca ana ekrana döner.
-                        Capsule()
-                            .fill(Color.primary.opacity(0.85))
-                            .frame(width: geo.size.width * 0.36, height: 5 * k)
-                            .padding(.top, 8 * k)
-                            .padding(.bottom, 8 * k)
-                            .frame(maxWidth: .infinity)
-                            .contentShape(Rectangle())
-                            .onTapGesture { anaEkranaDon() }
-                            .gesture(DragGesture(minimumDistance: 10).onEnded { d in
-                                if d.translation.height < -20 { anaEkranaDon() }
-                            })
+                        Color.clear.frame(height: 21 * k)
                     }
                     .background(Color.black)
+                    .overlay(alignment: .bottom) { altCubuk(genislik: geo.size.width, k: k) }
                     .environment(\.colorScheme, .dark)
-                    .transition(.scale(scale: 0.3, anchor: .center).combined(with: .opacity))
+                    // Gerçek iPhone gibi: çekildikçe uygulama küçülür, köşeleri yuvarlanır, yukarı kayar.
+                    .clipShape(RoundedRectangle(cornerRadius: 40 * k * ilerleme + 1, style: .continuous))
+                    .scaleEffect(1 - 0.42 * ilerleme, anchor: .bottom)
+                    .offset(y: cekis * 0.35)
+                    .shadow(color: .black.opacity(0.35 * ilerleme), radius: 20 * k)
+                    .transition(.asymmetric(
+                        insertion: .scale(scale: 0.3, anchor: .center).combined(with: .opacity),
+                        removal: .scale(scale: 0.25, anchor: .bottom).combined(with: .opacity)))
                 }
             }
         }
+        .onChange(of: uygulama) { cekis = 0 }
+    }
+
+    /// Alt çubuk: geniş bir dokunma alanı; dokununca ya da yukarı çekince ana ekrana döner.
+    /// Uygulamanın kendi kaydırmasından önce yakalar (highPriorityGesture).
+    private func altCubuk(genislik: CGFloat, k: CGFloat) -> some View {
+        Capsule()
+            .fill(Color.white.opacity(0.9))
+            .frame(width: genislik * 0.36, height: 5 * k)
+            .padding(.bottom, 8 * k)
+            .frame(maxWidth: .infinity, minHeight: 34 * k, alignment: .bottom)
+            .contentShape(Rectangle())
+            .onTapGesture { anaEkranaDon() }
+            .highPriorityGesture(
+                DragGesture(minimumDistance: 4)
+                    .onChanged { d in cekis = min(0, d.translation.height) }
+                    .onEnded { d in
+                        if d.translation.height < -50 || d.predictedEndTranslation.height < -160 {
+                            anaEkranaDon()
+                        } else {
+                            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { cekis = 0 }
+                        }
+                    }
+            )
+            .sensoryFeedback(.impact(weight: .light), trigger: uygulama == nil)
     }
 
     private func anaEkranaDon() {
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { uygulama = nil }
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) {
+            uygulama = nil
+            cekis = 0
+        }
     }
 }
 
