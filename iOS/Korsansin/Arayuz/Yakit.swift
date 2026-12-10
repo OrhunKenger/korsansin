@@ -36,7 +36,7 @@ struct YakitGostergesi: View {
             .buttonStyle(BasmaStili())
             .sheet(isPresented: $kartAcik) {
                 YakitKarti(oyun: oyun)
-                    .presentationDetents([.height(380)])
+                    .presentationDetents([.height(300)])
                     .presentationDragIndicator(.visible)
                     .presentationCornerRadius(34)
             }
@@ -60,12 +60,10 @@ struct YakitCubugu: View {
     }
 }
 
-/// Yakıt alma: istasyona gitmeden, ekrandan. Hızlı tutarlar ya da depoyu doldur.
+/// Yakıt alma: istasyona gitmeden, ekrandan. Tek tuş: depoyu doldur.
 struct YakitKarti: View {
     @ObservedObject var oyun: OyunDeposu
     @State private var alinan = 0
-
-    private let tutarlar = [500_00, 1000_00, 2000_00]
 
     var body: some View {
         if let y = oyun.durum?.yakit {
@@ -101,25 +99,6 @@ struct YakitKarti: View {
                     .font(.subheadline.weight(.semibold).monospacedDigit())
                     .foregroundStyle(.secondary)
                     .animation(.spring(response: 0.6, dampingFraction: 0.8), value: y.litre)
-                }
-
-                HStack(spacing: 10) {
-                    ForEach(tutarlar, id: \.self) { t in
-                        Button {
-                            Task { if await oyun.yakitAl(tutarKurus: t) { alinan += 1 } }
-                        } label: {
-                            VStack(spacing: 2) {
-                                Text(Bicim.para(t))
-                                    .font(.system(size: 17, weight: .bold, design: .rounded))
-                                Text("≈ \(Bicim.litre(min(y.bos, Double(t) / Double(max(y.fiyatKurus, 1)))))")
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(.secondary)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 58)
-                            .cam(RoundedRectangle(cornerRadius: 20, style: .continuous), etkilesimli: true)
-                        }
-                    }
                 }
 
                 let dolumTutar = Int((y.bos * Double(y.fiyatKurus)).rounded())
