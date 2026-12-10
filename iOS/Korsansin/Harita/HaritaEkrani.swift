@@ -247,7 +247,7 @@ struct HaritaAyarlari {
 
     static let varsayilan = HaritaAyarlari(
         acikIller: ["İstanbul"],
-        ilSeviyesiYakinlik: 7.5,
+        ilSeviyesiYakinlik: 6.0,
         sinirGuney: 35.8,
         sinirBati: 25.6,
         sinirKuzey: 42.2,
@@ -562,8 +562,8 @@ enum OyunKatmanlari {
     static let disRengi = UIColor(red: 0.925, green: 0.925, blue: 0.937, alpha: 1)
 
     /// Türkiye → il geçişi bu yakınlık aralığında yumuşakça olur.
-    static let gecisBasi: Double = 7.6
-    static let gecisSonu: Double = 8.4
+    static let gecisBasi: Double = 6.0  // İstanbul seçilince harita ~7 yakınlığa iner; ilçeler hemen görünsün
+    static let gecisSonu: Double = 6.6
 
     static func kaynak(_ ad: String, _ style: MLNStyle) -> MLNShapeSource? {
         guard let url = Bundle.main.url(forResource: ad, withExtension: "geojson") else { return nil }
