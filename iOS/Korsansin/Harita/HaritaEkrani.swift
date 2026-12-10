@@ -17,7 +17,7 @@ struct HaritaEkrani: View {
             HaritaGorunumu(ayarlar: .varsayilan, durum: durum, oyun: oyun)
                 .ignoresSafeArea()
 
-            UstSerit(harita: durum, oyun: oyun, telefonAcik: $telefonAcik)
+            UstSerit(harita: durum, oyun: oyun)
 
             VStack(spacing: 10) {
                 Spacer()
@@ -37,6 +37,7 @@ struct HaritaEkrani: View {
                 }
 
                 HStack {
+                    TelefonDugmesi(acik: $telefonAcik)
                     Spacer()
                     Button { durum.arabayaGit?() } label: {
                         Image(systemName: "car.fill")

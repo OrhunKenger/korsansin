@@ -1,17 +1,13 @@
 import SwiftUI
 
-/// Üst şerit: solda seviye (geri) ve altında telefon, sağda oyun saati ve para.
+/// Üst şerit: solda seviye (geri), sağda oyun saati ve para.
 struct UstSerit: View {
     @ObservedObject var harita: HaritaDurumu
     @ObservedObject var oyun: OyunDeposu
-    @Binding var telefonAcik: Bool
 
     var body: some View {
         HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 10) {
-                SeviyeBasligi(durum: harita)
-                TelefonDugmesi(acik: $telefonAcik)
-            }
+            SeviyeBasligi(durum: harita)
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 8) {
                 SaatVePara(oyun: oyun)
