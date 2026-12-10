@@ -199,6 +199,11 @@ final class HaritaDurumu: ObservableObject {
         didSet { UserDefaults.standard.set(Array(gizliTurler), forKey: "gizliYerTurleri") }
     }
 
+    /// Trafik katmanı açık mı (oyuncu seçer, hatırlanır; başta açık).
+    @Published var trafikAcik: Bool = UserDefaults.standard.object(forKey: "trafikAcik") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(trafikAcik, forKey: "trafikAcik") }
+    }
+
     var seciliIlce: String? {
         if case .ilce(_, let ad) = seviye { return ad }
         return nil
@@ -341,6 +346,7 @@ struct HaritaGorunumu: UIViewRepresentable {
         private var takip = false
 
         private var abonelik: AnyCancellable?
+        private var trafikAboneligi: AnyCancellable?
 
         @MainActor
         init(ayarlar: HaritaAyarlari, durum: HaritaDurumu, oyun: OyunDeposu) {
@@ -353,6 +359,23 @@ struct HaritaGorunumu: UIViewRepresentable {
                 .sink { [weak self] _, _ in
                     MainActor.assumeIsolated { self?.yerleriGuncelle() }
                 }
+            trafikAboneligi = oyun.$trafik.combineLatest(durum.$trafikAcik)
+                .receive(on: RunLoop.main)
+                .sink { [weak self] _, _ in
+                    MainActor.assumeIsolated { self?.trafikGuncelle() }
+                }
+        }
+
+        private var cizilenTrafik: String?
+
+        @MainActor
+        func trafikGuncelle() {
+            guard stilHazir, let style = harita?.style else { return }
+            TrafikKatmani.goster(style, durum.trafikAcik)
+            if durum.trafikAcik, oyun.trafik?.anahtar != cizilenTrafik {
+                cizilenTrafik = oyun.trafik?.anahtar
+                TrafikKatmani.guncelle(style, oyun.trafik)
+            }
         }
 
         @MainActor
@@ -495,10 +518,14 @@ struct HaritaGorunumu: UIViewRepresentable {
 
         func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
             let kutular = OyunKatmanlari.ekle(style)
+            TrafikKatmani.ekle(style)
             AracKatmani.ekle(style, konum: ayarlar.aracBaslangic)
             RotaKatmani.ekle(style)
             stilHazir = true
-            MainActor.assumeIsolated { yerleriGuncelle() }
+            MainActor.assumeIsolated {
+                yerleriGuncelle()
+                trafikGuncelle()
+            }
             Task { @MainActor in
                 durum.ilKutulari = kutular
                 if ilkAcilis {

@@ -36,11 +36,32 @@ struct Yer: Decodable, Equatable {
 struct Rota: Decodable, Equatable {
     let noktalar: [[Double]]  // [enlem, boylam]
     let sureler: [Double]  // her nokta arası, oyun dakikası
+    let oranlar: [Double]?  // her nokta arası trafik: hız / boş yol hızı (1 = akıcı)
     let mesafeM: Double
     let sureDk: Double
 
     var koordinatlar: [CLLocationCoordinate2D] {
         noktalar.map { CLLocationCoordinate2D(latitude: $0[0], longitude: $0[1]) }
+    }
+}
+
+/// Haritadaki trafik katmanı: oyun saatindeki her ~1 km'lik karenin yoğunluğu.
+struct TrafikVerisi: Decodable, Equatable {
+    let anahtar: String  // "mevsim|gün|saat"
+    let kareler: [String: Double]  // geohash -> hız / boş yol hızı
+}
+
+/// Trafik yoğunluğunun renk sınıfı (harita ve rota aynı eşikleri kullanır).
+enum TrafikSinifi: Int {
+    case akici, yavas, yogun, sikisik
+
+    init(oran: Double) {
+        switch oran {
+        case 0.8...: self = .akici
+        case 0.6..<0.8: self = .yavas
+        case 0.4..<0.6: self = .yogun
+        default: self = .sikisik
+        }
     }
 }
 

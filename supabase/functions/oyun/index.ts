@@ -113,10 +113,20 @@ function yanit(oyuncu: Oyuncu, yolculuk: Yolculuk | null, simdi: Date, ayar: Aya
   };
 }
 
+/** Haritadaki trafik katmanı: oyuncunun şu anki oyun saatinde bütün karelerin yoğunluğu. */
+async function trafik(oyuncu: Oyuncu, simdi: Date, ayar: Ayarlar) {
+  const z = oyunZamani(new Date(oyuncu.baslangic), simdi, ayar.zaman);
+  const mevsim = ayar.rota.kis_aylari.includes(z.ay) ? "kis" : "yaz";
+  const { data, error } = await db.rpc("trafik_saat", { mevsim_: mevsim, gun_: z.haftaninGunu, saat_: z.saat });
+  if (error) throw error;
+  return { anahtar: `${mevsim}|${z.haftaninGunu}|${z.saat}`, kareler: data ?? {} };
+}
+
 async function isle(kullaniciId: string, islem: string) {
   const ayar = await ayarlar();
   const simdi = new Date();
   let oyuncu = await oyuncuGetir(kullaniciId, ayar, simdi);
+  if (islem === "trafik") return await trafik(oyuncu, simdi, ayar);
   let y = await aktifYolculuk(oyuncu.id);
 
   // Cevaplanmayan teklif düşer, yeni bekleme başlar.

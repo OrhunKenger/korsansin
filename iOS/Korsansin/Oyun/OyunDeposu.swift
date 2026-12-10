@@ -10,6 +10,10 @@ final class OyunDeposu: ObservableObject {
     @Published private(set) var isleniyor = false
     @Published private(set) var hata: Hata?
     @Published private(set) var kazanc: Kazanc?
+    /// Haritadaki trafik katmanı; oyun saati her saat başı değiştikçe yenilenir.
+    @Published private(set) var trafik: TrafikVerisi?
+    private var trafikSaati: Int?
+    private var trafikDeneme = Date.distantPast
 
     struct Hata: Equatable { let id = UUID(); let mesaj: String }
     struct Kazanc: Equatable { let id = UUID(); let kurus: Int }
@@ -98,11 +102,24 @@ final class OyunDeposu: ObservableObject {
         }
         while !Task.isCancelled {
             await gerekirseYenile()
+            await gerekirseTrafik()
             try? await Task.sleep(for: .milliseconds(700))
         }
     }
 
     func yenile() async { await calistir(.durum, sessiz: true) }
+
+    /// Oyun saati yeni bir saate geçince trafik katmanını tazeler.
+    private func gerekirseTrafik() async {
+        guard durum != nil, Date() >= trafikDeneme else { return }
+        let saat = Int(oyunDakikasi(sunucuSimdi) / 60)
+        guard saat != trafikSaati else { return }
+        trafikDeneme = Date().addingTimeInterval(5)
+        if let yeni = try? await Sunucu.trafik() {
+            trafikSaati = saat
+            if yeni.anahtar != trafik?.anahtar { trafik = yeni }
+        }
+    }
 
     private func gerekirseYenile() async {
         guard !isleniyor, Date() >= sonrakiDeneme else { return }

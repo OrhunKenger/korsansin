@@ -6,6 +6,11 @@ struct KatmanDugmesi: View {
 
     var body: some View {
         Menu {
+            Section("Yol durumu") {
+                Toggle(isOn: $durum.trafikAcik) {
+                    Label("Trafik", systemImage: "car.2.fill")
+                }
+            }
             Section("Haritada göster") {
                 ForEach(OyunKatmanlari.yerTurleri, id: \.tur) { t in
                     Toggle(isOn: Binding(
@@ -24,5 +29,6 @@ struct KatmanDugmesi: View {
         }
         .menuActionDismissBehavior(.disabled)  // birkaç türü art arda açıp kapatabilsin
         .sensoryFeedback(.selection, trigger: durum.gizliTurler)
+        .sensoryFeedback(.selection, trigger: durum.trafikAcik)
     }
 }

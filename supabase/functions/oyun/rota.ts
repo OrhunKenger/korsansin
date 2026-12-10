@@ -12,6 +12,7 @@ export type Nokta = [number, number]; // [enlem, boylam]
 export interface Rota {
   noktalar: Nokta[];
   sureler: number[]; // her nokta arası, oyun dakikası
+  oranlar: number[]; // her nokta arası trafik: hız / boş yol hızı (1 = akıcı); verisi yoksa 1
   mesafe_m: number;
   sure_dk: number;
 }
@@ -68,13 +69,13 @@ async function osrm(baslangic: Nokta, varis: Nokta, a: Ayarlar["rota"]) {
   return veri.routes[0];
 }
 
-/** Rotadaki karelerin trafik hızları: "geohash|gün|saat" -> km/s (tek SQL çağrısı). */
+/** Rotadaki karelerin trafik hızları: "geohash|gün|saat" -> [hız, boş yol hızı] (tek SQL çağrısı). */
 async function trafikHizlari(
   db: SupabaseClient, kareler: string[], mevsim: string, gunler: number[],
-): Promise<Map<string, number>> {
+): Promise<Map<string, [number, number]>> {
   const { data, error } = await db.rpc("trafik_hizlari", { kareler, mevsim_: mevsim, gunler });
   if (error) throw error;
-  return new Map(Object.entries((data ?? {}) as Record<string, number>));
+  return new Map(Object.entries((data ?? {}) as Record<string, [number, number]>));
 }
 
 /** baslangic/varis: [enlem, boylam]. simdi: yolculuğun başladığı oyun anı. */
@@ -98,12 +99,16 @@ export async function rotaBul(
 
   let an = simdi, kalanDk = 0;
   const sureler: number[] = [];
+  const oranlar: number[] = [];
   mesafeler.forEach((mesafe, i) => {
     if (mesafe <= 0) {
       sureler.push(0);
+      oranlar.push(oranlar.at(-1) ?? 1);
       return;
     }
-    let hiz = hizlar.get(`${kareler[i]}|${an.haftaninGunu}|${an.saat}`);
+    const kayit = hizlar.get(`${kareler[i]}|${an.haftaninGunu}|${an.saat}`);
+    let hiz = kayit?.[0];
+    oranlar.push(kayit && kayit[1] > 0 ? Math.round(Math.min(1, kayit[0] / kayit[1]) * 100) / 100 : 1);
     if (hiz === undefined) {
       const os = osrmSureleri[i];
       hiz = os > 0 ? (mesafe / 1000) / (os / 3600) : a.en_dusuk_hiz;
@@ -122,6 +127,7 @@ export async function rotaBul(
   return {
     noktalar,
     sureler,
+    oranlar,
     mesafe_m: Number(r.distance),
     sure_dk: sureler.reduce((x, y) => x + y, 0),
   };

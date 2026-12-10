@@ -3,7 +3,8 @@ import UIKit
 
 /// Yolculuğun haritadaki çizimi:
 /// - Yolcuya giden yol: kesikli çizgi.
-/// - Yolcuyla gidilen yol: kalın mavi çizgi, beyaz kenarlı.
+/// - Yolcuyla gidilen yol: kalın çizgi, beyaz kenarlı; her parça trafiğine göre renkli
+///   (akıcı mavi, yavaş sarı, yoğun turuncu, sıkışık kırmızı).
 /// - Geçilen kısım soluklaşır (çizginin "ilerleme" değeriyle).
 /// - Alış yerinde yolcu iğnesi, varışta bayrak.
 enum RotaKatmani {
@@ -78,6 +79,7 @@ enum RotaKatmani {
         let yolcuArabada = y.durum == "goturuluyor" || y.durum == "yolcu_arabada"
         alisa?.shape = yolcuArabada ? nil : cizgi(y.alisaRota.koordinatlar)
         yol?.shape = cizgi(y.yolculukRota.koordinatlar)
+        renkDuraklari = renkleriHesapla(y.yolculukRota)
 
         var noktalar: [MLNPointFeature] = []
         if !yolcuArabada {
@@ -94,7 +96,36 @@ enum RotaKatmani {
         ilerleme(style, 0)
     }
 
-    /// Yolculuk çizgisinde geçilen kısmı soluklaştırır (0…1).
+    /// Rotanın trafik renkleri: (başladığı mesafe oranı 0…1, renk); aynı renkli parçalar birleşik.
+    private static var renkDuraklari: [(Double, UIColor)] = [(0, canliRenk)]
+
+    static let trafikRenkleri: [TrafikSinifi: UIColor] = [
+        .akici: canliRenk,
+        .yavas: UIColor(red: 1.00, green: 0.78, blue: 0.00, alpha: 1),
+        .yogun: UIColor(red: 1.00, green: 0.52, blue: 0.08, alpha: 1),
+        .sikisik: UIColor(red: 0.90, green: 0.16, blue: 0.16, alpha: 1),
+    ]
+
+    private static func renkleriHesapla(_ rota: Rota) -> [(Double, UIColor)] {
+        let k = rota.koordinatlar
+        guard let oranlar = rota.oranlar, k.count >= 2 else { return [(0, canliRenk)] }
+        var metre: [Double] = [0]
+        for i in 0..<(k.count - 1) { metre.append(metre[i] + RotaIzleyici.mesafe(k[i], k[i + 1])) }
+        let toplam = max(metre.last ?? 1, 1)
+        var sonuc: [(Double, UIColor)] = []
+        var sonSinif: TrafikSinifi?
+        for i in 0..<min(oranlar.count, k.count - 1) {
+            let sinif = TrafikSinifi(oran: oranlar[i])
+            // Çok kısa parçalar renk değiştirmesin (titreşim olmasın): en az 150 m.
+            if sinif != sonSinif, sonuc.isEmpty || metre[i] - (sonuc.last!.0 * toplam) > 150 {
+                sonuc.append((metre[i] / toplam, trafikRenkleri[sinif]!))
+                sonSinif = sinif
+            }
+        }
+        return sonuc.isEmpty ? [(0, canliRenk)] : sonuc
+    }
+
+    /// Yolculuk çizgisinde geçilen kısmı soluklaştırır (0…1); kalan kısım trafik renginde.
     static func ilerleme(_ style: MLNStyle, _ deger: Double) {
         (style.layer(withIdentifier: "rota-yolculuk") as? MLNLineStyleLayer)?.lineGradient =
             ilerlemeIfadesi(deger, canli: canliRenk)
@@ -102,9 +133,16 @@ enum RotaKatmani {
 
     private static func ilerlemeIfadesi(_ deger: Double, canli: UIColor) -> NSExpression {
         let p = min(max(deger, 0.0001), 0.9999)
+        // p'deki renk, sonra p'den sonra başlayan her trafik parçasının rengi.
+        var duraklar: [NSNumber: UIColor] = [:]
+        let simdiki = renkDuraklari.last(where: { $0.0 <= p })?.1 ?? canli
+        duraklar[NSNumber(value: p)] = simdiki
+        for (bas, renk) in renkDuraklari where bas > p && bas < 1 {
+            duraklar[NSNumber(value: bas)] = renk
+        }
         return NSExpression(forMLNStepping: NSExpression.lineProgressVariable,
                             from: NSExpression(forConstantValue: solukRenk),
-                            stops: NSExpression(forConstantValue: [NSNumber(value: p): canli]))
+                            stops: NSExpression(forConstantValue: duraklar))
     }
 
     private static func cizgi(_ k: [CLLocationCoordinate2D]) -> MLNPolylineFeature? {
