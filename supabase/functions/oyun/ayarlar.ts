@@ -96,7 +96,8 @@ export const VARSAYILAN = {
     guler_yuz: { ihtimal: 0.4, oran: [0.05, 0.15] as [number, number] },
     asabi_kavga: 0.05, // kavga çıkarsa yolcu ödemeden iner
     kaza: { normal: 0.005, sakar: 0.04, hasar_kurus: [5_000_00, 40_000_00] as [number, number] },
-    ceza: { ihtimal: 0.08, kurus: [2_000_00, 5_000_00] as [number, number] },
+    // Hız tutkunu cezası polis (çevirme) sistemi gelene kadar kapalı (Orhun, 10.12): oyunda polis yokken ceza çıkmasın.
+    ceza: { ihtimal: 0, kurus: [2_000_00, 5_000_00] as [number, number] },
     cebe: { normal: [0, 0.05] as [number, number], acgozlu: [0.10, 0.25] as [number, number] },
     saf_kandirilma: { ihtimal: 0.1, oran: 0.5 },
     acgozlu_acilma_gunu: 3, // Açgözlü kaçıncı iş gününde ortaya çıkar
