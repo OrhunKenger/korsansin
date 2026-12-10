@@ -18,7 +18,7 @@ enum AracKatmani {
         katman.iconRotationAlignment = NSExpression(forConstantValue: "map")
         katman.iconAllowsOverlap = NSExpression(forConstantValue: true)
         katman.iconIgnoresPlacement = NSExpression(forConstantValue: true)
-        katman.iconScale = OyunKatmanlari.yakinlikla([OyunKatmanlari.gecisSonu: 0.55, 13: 0.8, 16: 1.1])
+        katman.iconScale = OyunKatmanlari.yakinlikla([OyunKatmanlari.gecisSonu: 0.6, 13: 0.9, 16: 1.25])
         katman.iconOpacity = OyunKatmanlari.yakinlikla([OyunKatmanlari.gecisBasi: 0, OyunKatmanlari.gecisSonu: 1])
         style.addLayer(katman)  // en üstte
     }
@@ -35,8 +35,23 @@ enum AracKatmani {
         return n
     }
 
-    /// Üstten görünen araba: beyaz gövde, koyu camlar, altında yumuşak gölge. Burnu yukarı bakar.
+    /// Arabanın haritadaki boyutu (nokta). Görsel: Assets "araba" (Nano Banana 3, şeffaf PNG).
+    static let arabaBoyutu = CGSize(width: 19, height: 38)
+
+    /// Görselin altına yumuşak gölge eklenmiş hâli; görsel yoksa kodla çizilen araba.
     static func arabaResmi() -> UIImage {
+        guard let gorsel = UIImage(named: "araba") else { return cizilmisAraba() }
+        let pay: CGFloat = 6
+        let tuval = CGSize(width: arabaBoyutu.width + pay * 2, height: arabaBoyutu.height + pay * 2)
+        return UIGraphicsImageRenderer(size: tuval).image { c in
+            c.cgContext.setShadow(offset: CGSize(width: 0, height: 2.5), blur: 5,
+                                  color: UIColor.black.withAlphaComponent(0.4).cgColor)
+            gorsel.draw(in: CGRect(x: pay, y: pay, width: arabaBoyutu.width, height: arabaBoyutu.height))
+        }
+    }
+
+    /// Yedek: kodla çizilen üstten araba. Burnu yukarı bakar.
+    static func cizilmisAraba() -> UIImage {
         let boyut = CGSize(width: 34, height: 52)
         return UIGraphicsImageRenderer(size: boyut).image { c in
             let g = c.cgContext
