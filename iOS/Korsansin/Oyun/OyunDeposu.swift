@@ -143,6 +143,11 @@ final class OyunDeposu: ObservableObject {
             }
             // Şoförlü arabada olay (yolculuk bitti, yeni iş) ya da şoförü olan oyuncuda gün döndü (gün sonu).
             if let f = d.filoSonrakiAn, simdi >= f { gerekli = true }
+            // ŞAG: başvuru onaylanma anı ya da paketin bittiği an.
+            if let s = d.sag {
+                if s.durum == "inceleniyor", let o = s.onayAn, simdi >= o { gerekli = true }
+                if let b = s.paketBitis, simdi >= b { gerekli = true }
+            }
             if !d.soforListesi.isEmpty, Int(oyunDakikasi(simdi) / 1440) != d.zaman.toplamDakika / 1440 {
                 gerekli = true
             }
@@ -197,6 +202,18 @@ final class OyunDeposu: ObservableObject {
     // MARK: Şoförler
 
     @discardableResult
+    func sagBasvur(adSoyad: String, kiralamaId: String) async -> Bool {
+        await calistir { try await Sunucu.sagBasvur(adSoyad: adSoyad, kiralamaId: kiralamaId) }
+    }
+
+    func sagPaketAl(_ paket: String) async -> Bool {
+        await calistir { try await Sunucu.sagPaketAl(paket) }
+    }
+
+    func sagMusait(_ acik: Bool) async -> Bool {
+        await calistir { try await Sunucu.sagMusait(acik) }
+    }
+
     func yakitDoldur(_ kiralamaIdler: [String]) async -> Bool {
         await calistir { try await Sunucu.yakitDoldur(kiralamaIdler) }
     }

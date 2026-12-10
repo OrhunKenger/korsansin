@@ -10,10 +10,14 @@ struct TeklifKarti: View {
             HStack(spacing: 12) {
                 Avatar(ad: yolculuk.yolcuAdi)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Yeni yolcu")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .textCase(.uppercase)
+                    if yolculuk.sagdan {
+                        SagRozeti()
+                    } else {
+                        Text("Yeni yolcu")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .textCase(.uppercase)
+                    }
                     Text(yolculuk.yolcuAdi)
                         .font(.system(size: 19, weight: .bold, design: .rounded))
                 }
@@ -185,5 +189,23 @@ struct GeriSayim: View {
         .onAppear {
             if toplam == nil { toplam = max(1, bitis.timeIntervalSince(oyun.sunucuSimdi)) }
         }
+    }
+}
+
+/// Teklif ve yolculuk kartında: yolcu ŞAG uygulamasından geldi.
+struct SagRozeti: View {
+    var body: some View {
+        HStack(spacing: 5) {
+            Text("ŞAG")
+                .font(.system(size: 10, weight: .black, design: .rounded))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 5)
+                .padding(.vertical, 2)
+                .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(SagRenk.yesil))
+            Text("ŞAG'dan geldi")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(SagRenk.yesil)
+        }
+        .transition(.scale.combined(with: .opacity))
     }
 }

@@ -22,6 +22,8 @@ struct OyunDurumu: Decodable, Equatable {
     let soforler: [Sofor]?
     /// Kapanan günlerin raporu; görülünce silinir.
     let gunRaporu: GunRaporu?
+    /// ŞAG hesabı (yoksa durum "yok").
+    let sag: SagDurumu?
 
     var filoListesi: [Kiralama] { filo ?? [] }
     var soforListesi: [Sofor] { soforler ?? [] }
@@ -100,6 +102,7 @@ struct ModelOzeti: Decodable, Equatable, Hashable {
 /// şoförlü ve boştaki arabalar "filo"da, konum, yakıt, şoför ve süren yolculukla.
 struct Kiralama: Decodable, Equatable, Identifiable {
     let id: String
+    var plaka: String?
     let model: ModelOzeti
     let yil: Int
     let km: Int
@@ -405,9 +408,12 @@ struct Yolculuk: Decodable, Equatable, Identifiable {
     let alisaRota: Rota
     let yolculukRota: Rota
     let ucretKurus: Int
+    var kaynak: String?  // korsan | sag
     let teklifBitis: Date
     let kabulAn: Date?
     let alisAn: Date?
+
+    var sagdan: Bool { kaynak == "sag" }
 
     /// Yolcuya gidiş + yolcuyla gidiş toplam yakıtı.
     var yakitL: Double { (alisaRota.yakitL ?? 0) + (yolculukRota.yakitL ?? 0) }
@@ -494,5 +500,84 @@ enum TarihOkuyucu {
             }
         }
         return kesirli.date(from: m) ?? duz.date(from: m)
+    }
+}
+
+// MARK: - ŞAG
+
+struct SagDurumu: Decodable, Equatable {
+    let durum: String  // yok | inceleniyor | onayli | reddedildi
+    var adSoyad: String?
+    var kiralamaId: String?
+    var plaka: String?
+    var belgeler: SagBelgeleri?
+    var basvuruAn: Date?
+    var onayAn: Date?
+    var paketTuru: String?
+    var paketBitis: Date?
+    var musait: Bool?
+    var aktif: Bool?
+    var kayitliArabada: Bool?
+    var puan: Double?
+    var puanSayisi: Int?
+    var bugun: Bugun?
+    let paketler: [Paket]
+    let enEskiModelYili: Int
+
+    struct Bugun: Decodable, Equatable {
+        let yolculuk: Int
+        let kazancKurus: Int
+    }
+
+    struct Paket: Decodable, Equatable, Identifiable {
+        let id: String
+        let ad: String
+        let dk: Int
+        let kurus: Int
+    }
+
+    var onayli: Bool { durum == "onayli" }
+    var paketVar: Bool { paketBitis != nil }
+}
+
+struct SagBelgeleri: Decodable, Equatable {
+    let ehliyet: Ehliyet
+    let ruhsat: Ruhsat
+    let sabika: Sabika
+
+    struct Ehliyet: Decodable, Equatable {
+        let soyadi: String
+        let adi: String
+        let dogum: String
+        let verilis: String
+        let gecerlilik: String
+        let veren: String
+        let tc: String
+        let belgeNo: String
+        let siniflar: String
+    }
+
+    struct Ruhsat: Decodable, Equatable {
+        let plaka: String
+        let ilkTescil: String
+        let tescil: String
+        let marka: String
+        let tip: String
+        let modelYili: Int
+        let renk: String
+        let sasi: String
+        let motor: String
+        let sahibi: String
+        let kullanim: String
+        let seri: String
+    }
+
+    struct Sabika: Decodable, Equatable {
+        let adSoyad: String
+        let tc: String
+        let sonuc: String
+        let belgeNo: String
+        let tarih: String
+        let dogrulama: String
     }
 }

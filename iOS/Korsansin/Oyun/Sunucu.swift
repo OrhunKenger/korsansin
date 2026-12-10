@@ -28,6 +28,10 @@ enum Sunucu {
         case zamCevap = "zam_cevap"
         case soforlerim, sirketim
         case yakitDoldur = "yakit_doldur"
+        case sag
+        case sagBasvur = "sag_basvur"
+        case sagPaketAl = "sag_paket_al"
+        case sagMusait = "sag_musait"
         case raporGoruldu = "rapor_goruldu"
     }
 
@@ -113,6 +117,27 @@ enum Sunucu {
         return try await cagir(g)
     }
 
+    // MARK: ŞAG
+
+    static func sagBasvur(adSoyad: String, kiralamaId: String) async throws -> OyunDurumu {
+        var g = Govde(islem: Islem.sagBasvur.rawValue)
+        g.adSoyad = adSoyad
+        g.kiralamaId = kiralamaId
+        return try await cagir(g)
+    }
+
+    static func sagPaketAl(_ paket: String) async throws -> OyunDurumu {
+        var g = Govde(islem: Islem.sagPaketAl.rawValue)
+        g.paket = paket
+        return try await cagir(g)
+    }
+
+    static func sagMusait(_ acik: Bool) async throws -> OyunDurumu {
+        var g = Govde(islem: Islem.sagMusait.rawValue)
+        g.acik = acik
+        return try await cagir(g)
+    }
+
     static func soforlerim() async throws -> SoforListesi {
         try await cagir(Govde(islem: Islem.soforlerim.rawValue))
     }
@@ -166,9 +191,13 @@ enum Sunucu {
         var isTuru: String?
         var maasKurus: Int?
         var kiralamaIdler: [String]?
+        var adSoyad: String?
+        var paket: String?
+        var acik: Bool?
 
         enum CodingKeys: String, CodingKey {
-            case islem, doldur, gun, yerinde, kullanim, anahtar, kabul
+            case islem, doldur, gun, yerinde, kullanim, anahtar, kabul, paket, acik
+            case adSoyad = "ad_soyad"
             case tutarKurus = "tutar_kurus"
             case subeId = "sube_id"
             case ilanNo = "ilan_no"

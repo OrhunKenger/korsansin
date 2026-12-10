@@ -179,6 +179,8 @@ struct Ekran: View {
                                 IsIlaniUygulamasi(oyun: oyun, k: k)
                             case "Şirketim":
                                 SirketimUygulamasi(oyun: oyun, k: k)
+                            case "ŞAG":
+                                SagUygulamasi(oyun: oyun, k: k)
                             case "Market":
                                 MarketUygulamasi(k: k)
                             default:
@@ -246,11 +248,11 @@ struct TelefonUygulamasi: Identifiable {
     var yazi: String? = nil
 
     /// İçi yapılmış uygulamalar; diğerleri şimdilik sadece simge.
-    static let acilabilir: Set<String> = ["Kiralama", "Ayarlar", "İş İlanı", "Şirketim", "Market"]
+    static let acilabilir: Set<String> = ["ŞAG", "Kiralama", "Ayarlar", "İş İlanı", "Şirketim", "Market"]
 
     static let ekran: [TelefonUygulamasi] = [
         .init(id: "ŞAG", simge: "car.fill",
-              renkler: [Color(red: 1.0, green: 0.84, blue: 0.20), Color(red: 1.0, green: 0.66, blue: 0.0)],
+              renkler: [Color(red: 0.0, green: 0.86, blue: 0.48), Color(red: 0.0, green: 0.55, blue: 0.30)],
               yazi: "ŞAG"),
         .init(id: "Kiralama", simge: "key.fill",
               renkler: [Color(red: 0.10, green: 0.78, blue: 0.74), Color(red: 0.0, green: 0.52, blue: 0.52)]),
@@ -413,7 +415,7 @@ struct UygulamaSimgesi: View {
         if let yazi = uygulama.yazi {
             Text(yazi)
                 .font(.system(size: boy * 0.3, weight: .black, design: .rounded))
-                .foregroundStyle(.black.opacity(0.82))
+                .foregroundStyle(.white)
         } else {
             Image(systemName: uygulama.simge)
                 .font(.system(size: boy * 0.46, weight: .semibold))

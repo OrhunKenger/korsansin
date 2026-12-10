@@ -16,6 +16,7 @@ struct YolculukPaneli: View {
                 HStack(spacing: 12) {
                     Avatar(ad: yolculuk.yolcuAdi)
                     VStack(alignment: .leading, spacing: 2) {
+                        if yolculuk.sagdan { SagRozeti() }
                         Text(bilgi.baslik)
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
