@@ -179,6 +179,8 @@ struct Ekran: View {
                                 IsIlaniUygulamasi(oyun: oyun, k: k)
                             case "Şirketim":
                                 SirketimUygulamasi(oyun: oyun, k: k)
+                            case "Market":
+                                MarketUygulamasi(k: k)
                             default:
                                 EmptyView()
                             }
@@ -244,7 +246,7 @@ struct TelefonUygulamasi: Identifiable {
     var yazi: String? = nil
 
     /// İçi yapılmış uygulamalar; diğerleri şimdilik sadece simge.
-    static let acilabilir: Set<String> = ["Kiralama", "Ayarlar", "İş İlanı", "Şirketim"]
+    static let acilabilir: Set<String> = ["Kiralama", "Ayarlar", "İş İlanı", "Şirketim", "Market"]
 
     static let ekran: [TelefonUygulamasi] = [
         .init(id: "ŞAG", simge: "car.fill",
@@ -256,6 +258,8 @@ struct TelefonUygulamasi: Identifiable {
               renkler: [Color(red: 0.62, green: 0.42, blue: 1.0), Color(red: 0.36, green: 0.18, blue: 0.78)]),
         .init(id: "Şirketim", simge: "building.2.fill",
               renkler: [Color(red: 0.98, green: 0.56, blue: 0.20), Color(red: 0.80, green: 0.30, blue: 0.08)]),
+        .init(id: "Market", simge: "cart.fill",
+              renkler: [Color(red: 0.30, green: 0.85, blue: 0.45), Color(red: 0.08, green: 0.60, blue: 0.30)]),
         .init(id: "Banka", simge: "building.columns.fill",
               renkler: [Color(red: 0.18, green: 0.30, blue: 0.62), Color(red: 0.07, green: 0.13, blue: 0.34)]),
         .init(id: "Yatırım", simge: "chart.line.uptrend.xyaxis",
