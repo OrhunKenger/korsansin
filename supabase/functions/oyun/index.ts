@@ -93,6 +93,7 @@ interface Kiralama {
   boylam: number | null;
   yakit_l: number | null;
   sonraki_is_an: string | null;
+  plaka: string;
 }
 
 // deno-lint-ignore no-explicit-any
@@ -218,6 +219,7 @@ async function filoOzeti(f: FiloDurumu, ayar: Ayarlar, bugun: number) {
     const y = f.yolculuklar.get(k.id);
     return {
       id: k.id,
+      plaka: k.plaka,
       model: modelOzeti(model),
       yil: k.model_yili,
       km: k.km,
@@ -289,6 +291,7 @@ async function yanit(oyuncu: Oyuncu, yolculuk: Yolculuk | null, kiralama: Kirala
     },
     kiralama: !(kiralama && model && sube) ? null : {
       id: kiralama.id,
+      plaka: kiralama.plaka,
       model: modelOzeti(model),
       yil: kiralama.model_yili,
       km: kiralama.km,
@@ -458,6 +461,7 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
           const t = await teklifUret(db, [oyuncu.arac_enlem, oyuncu.arac_boylam], z, ayar, egri);
           const { data, error } = await db.from("yolculuklar").insert({
             oyuncu_id: oyuncu.id,
+            kiralama_id: kiralama?.id ?? null,
             durum: "teklif",
             ...t,
             teklif_an: simdi.toISOString(),
@@ -855,6 +859,8 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
         }))),
       };
     }
+    case "sirketim":
+      return await sirketim(oyuncu, z.gun, v, ayar);
     case "rapor_goruldu": {
       oyuncu = await oyuncuGuncelle(oyuncu.id, { gun_raporu: null });
       break;
@@ -865,6 +871,147 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
   if (filoDegisti) filoD = await filoyuIlerlet(baglam);
   if (filoDegisti) oyuncu = await oyuncuGetir(kullaniciId, ayar, simdi);
   return await yanit(oyuncu, y, kiralama, simdi, ayar, filoD);
+}
+
+/** Şirketim uygulaması: bütün arabalar (aktif + son bitenler) gün gün kazancıyla, şoförlerin gün gün
+ *  defteri ve oyuncunun kendi yolculukları. Kazanç = bize kalan (oyuncu payı ya da firma payı düşülmüş ücret). */
+async function sirketim(oyuncu: Oyuncu, bugun: number, v: Awaited<ReturnType<typeof veri>>, ayar: Ayarlar) {
+  const a = ayar.sirketim;
+  const baslangic = new Date(oyuncu.baslangic);
+  const [aktif, biten, soforler, defter, yolculuklar] = await Promise.all([
+    db.from("kiralamalar").select("*").eq("oyuncu_id", oyuncu.id).eq("durum", "aktif"),
+    db.from("kiralamalar").select("*").eq("oyuncu_id", oyuncu.id).neq("durum", "aktif")
+      .order("bitis", { ascending: false }).limit(a.biten_araba),
+    db.from("soforler").select("*").eq("oyuncu_id", oyuncu.id).order("ise_baslama", { ascending: true }),
+    db.from("sofor_gunleri").select("*").eq("oyuncu_id", oyuncu.id).gte("gun", bugun - a.gun_sayisi + 1)
+      .order("gun", { ascending: false }),
+    db.from("yolculuklar").select("id, kiralama_id, yolcu_adi, alis, varis, ucret_kurus, alis_an, odeme_an, " +
+      "mesafe:yolculuk_rota->mesafe_m, sure:yolculuk_rota->sure_dk")
+      .eq("oyuncu_id", oyuncu.id).eq("durum", "odendi").order("odeme_an", { ascending: false })
+      .limit(a.yolculuk),
+  ]);
+  for (const r of [aktif, biten, soforler, defter, yolculuklar]) if (r.error) throw r.error;
+  const kiralamalar = [...(aktif.data ?? []), ...(biten.data ?? [])] as Kiralama[];
+  const kiraBul = new Map(kiralamalar.map((k) => [k.id, k]));
+  const soforAdi = new Map((soforler.data ?? []).map((s) => [s.id as string, s.ad as string]));
+
+  // Oyuncunun yolculukları: firma payı (pay türündeki kiralamada) düşülmüş kazanç ve oyun günü.
+  // deno-lint-ignore no-explicit-any
+  const benim = (yolculuklar.data ?? []).map((y: any) => {
+    const k = y.kiralama_id ? kiraBul.get(y.kiralama_id) : undefined;
+    const firma = k?.tur === "pay" ? Math.round(y.ucret_kurus * k.pay_orani) : 0;
+    const z = oyunZamani(baslangic, new Date(y.odeme_an), ayar.zaman);
+    return {
+      id: y.id,
+      kiralama_id: y.kiralama_id,
+      plaka: k?.plaka ?? null,
+      yolcu_adi: y.yolcu_adi,
+      alis: y.alis,
+      varis: y.varis,
+      ucret_kurus: y.ucret_kurus,
+      firma_payi_kurus: firma,
+      kazanc_kurus: y.ucret_kurus - firma,
+      mesafe_m: Number(y.mesafe ?? 0),
+      sure_dk: Number(y.sure ?? 0),
+      alis_an: y.alis_an,
+      odeme_an: y.odeme_an,
+      gun: z.gun,
+      saat: `${String(z.saat).padStart(2, "0")}:${String(z.dakika).padStart(2, "0")}`,
+    };
+  });
+
+  // Araba başına gün gün: şoför defteri + oyuncunun kendi yolculukları.
+  type Gun = { gun: number; yolculuk: number; gelir: number; masraf: number; kazanc: number };
+  const gunler = new Map<string, Map<number, Gun>>();
+  const gunAl = (kid: string, gun: number) => {
+    const m = gunler.get(kid) ?? new Map<number, Gun>();
+    gunler.set(kid, m);
+    const g = m.get(gun) ?? { gun, yolculuk: 0, gelir: 0, masraf: 0, kazanc: 0 };
+    m.set(gun, g);
+    return g;
+  };
+  const toplamlar = new Map<string, { yolculuk: number; kazanc: number }>();
+  const topla = (kid: string, yolculuk: number, kazanc: number) => {
+    const t = toplamlar.get(kid) ?? { yolculuk: 0, kazanc: 0 };
+    t.yolculuk += yolculuk;
+    t.kazanc += kazanc;
+    toplamlar.set(kid, t);
+  };
+  for (const d of defter.data ?? []) {
+    if (!d.kiralama_id) continue;
+    const gelir = Number(d.gelir) + Number(d.bahsis);
+    const masraf = Number(d.yakit) + Number(d.hasar) + Number(d.ceza) + Number(d.firma_payi) + Number(d.maas);
+    const g = gunAl(d.kiralama_id, d.gun);
+    g.yolculuk += d.yolculuk;
+    g.gelir += gelir;
+    g.masraf += masraf;
+    g.kazanc += Number(d.oyuncu_payi);
+  }
+  for (const y of benim) {
+    if (!y.kiralama_id) continue;
+    if (y.gun > bugun - a.gun_sayisi) {
+      const g = gunAl(y.kiralama_id, y.gun);
+      g.yolculuk += 1;
+      g.gelir += y.ucret_kurus;
+      g.masraf += y.firma_payi_kurus;
+      g.kazanc += y.kazanc_kurus;
+    }
+  }
+  for (const [kid, m] of gunler) for (const g of m.values()) topla(kid, g.yolculuk, g.kazanc);
+
+  return {
+    gun: bugun,
+    gun_sayisi: a.gun_sayisi,
+    arabalar: kiralamalar.map((k) => {
+      const model = v.modeller.get(k.model_id)!;
+      const sube = v.subeler.get(k.sube_id);
+      return {
+        id: k.id,
+        plaka: k.plaka,
+        model: modelOzeti(model),
+        yil: k.model_yili,
+        km: k.km,
+        renk: k.renk ?? "beyaz",
+        sahiplik: "kiralik",
+        tur: k.tur,
+        gunluk_kurus: k.gunluk_kurus,
+        pay_orani: k.pay_orani,
+        gun: k.gun,
+        odenen_kurus: k.odenen_kurus,
+        baslangic: k.baslangic,
+        bitis: k.bitis,
+        durum: k.durum,
+        kullanan: k.kullanan,
+        sofor: k.sofor_id ? { id: k.sofor_id, ad: soforAdi.get(k.sofor_id) ?? "" } : null,
+        yakit_l: k.kullanan === "oyuncu" ? oyuncu.yakit_l : (k.yakit_l ?? 0),
+        sube: sube ? subeOzeti(v, sube) : null,
+        toplam: toplamlar.get(k.id) ?? { yolculuk: 0, kazanc: 0 },
+        gunler: [...(gunler.get(k.id)?.values() ?? [])].sort((x, y) => y.gun - x.gun),
+      };
+    }),
+    soforler: (soforler.data ?? []).filter((s) => s.durum !== "ayrildi" || (s.ayrilma_gunu ?? 0) >= bugun - a.gun_sayisi)
+      .map((s) => ({
+        id: s.id,
+        ad: s.ad,
+        yas: s.yas,
+        is_turu: s.is_turu,
+        maas_kurus: s.maas_kurus,
+        durum: s.durum,
+        kiralama_id: s.kiralama_id,
+        plaka: s.kiralama_id ? kiraBul.get(s.kiralama_id)?.plaka ?? null : null,
+        defter: (defter.data ?? []).filter((d) => d.sofor_id === s.id).map((d) => ({
+          gun: d.gun,
+          yolculuk: d.yolculuk,
+          gelir: Number(d.gelir) + Number(d.bahsis),
+          masraf: Number(d.yakit) + Number(d.hasar) + Number(d.ceza) + Number(d.firma_payi) + Number(d.kira),
+          maas: Number(d.maas),
+          oyuncu_payi: Number(d.oyuncu_payi),
+          sofor_payi: Number(d.sofor_payi),
+          kapandi: d.kapandi,
+        })),
+      })),
+    yolculuklar: benim,
+  };
 }
 
 /** Oyuncunun sürdüğü arabayı olduğu yerde, kendi yakıtıyla boşa bırakır. */

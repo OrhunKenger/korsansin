@@ -2,6 +2,8 @@
 // public.ayarlar tablosundaki (jsonb) değerler bunların üstüne yazılır; ileride panelden değişir.
 
 export const VARSAYILAN = {
+  // Şirketim uygulaması: kaç günlük defter, kaç bitmiş araba, kaç yolculuk gösterilir.
+  sirketim: { gun_sayisi: 30, biten_araba: 30, yolculuk: 300 },
   zaman: {
     hiz: 60, // gerçek 1 saniye = oyunda kaç saniye
     baslangic_saati: 9, // ilk gün kaçta başlar
