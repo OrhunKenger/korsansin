@@ -43,7 +43,9 @@ struct TelefonDugmesi: View {
 
 struct TelefonKatmani: View {
     @Binding var acik: Bool
+    @Binding var uygulama: String?  // açık uygulama; nil = ana ekran
     @ObservedObject var oyun: OyunDeposu
+    @ObservedObject var harita: HaritaDurumu
     @State private var cekme: CGFloat = 0
 
     var body: some View {
@@ -56,10 +58,11 @@ struct TelefonKatmani: View {
 
                 GeometryReader { geo in
                     let genislik = min(geo.size.width * 0.84, geo.size.height * 0.92 * TelefonOlcu.oran)
-                    Telefon(oyun: oyun, genislik: genislik)
+                    Telefon(oyun: oyun, harita: harita, uygulama: $uygulama, genislik: genislik, kapat: kapat)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .offset(y: max(0, cekme))
+                // Uygulama açıkken aşağı çekme kapatmaz (uygulamanın kaydırmasıyla çakışmasın).
                 .gesture(
                     DragGesture()
                         .onChanged { cekme = $0.translation.height }
@@ -69,7 +72,8 @@ struct TelefonKatmani: View {
                             } else {
                                 withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { cekme = 0 }
                             }
-                        }
+                        },
+                    including: uygulama == nil ? .all : .subviews
                 )
                 .transition(.move(edge: .bottom))
             }
@@ -83,6 +87,7 @@ struct TelefonKatmani: View {
         Task {
             try? await Task.sleep(for: .seconds(0.6))
             cekme = 0
+            uygulama = nil
         }
     }
 }
@@ -91,7 +96,10 @@ struct TelefonKatmani: View {
 
 struct Telefon: View {
     @ObservedObject var oyun: OyunDeposu
+    @ObservedObject var harita: HaritaDurumu
+    @Binding var uygulama: String?
     let genislik: CGFloat
+    let kapat: () -> Void
 
     var body: some View {
         let yukseklik = genislik / TelefonOlcu.oran
@@ -103,7 +111,7 @@ struct Telefon: View {
                 .resizable()
                 .frame(width: genislik, height: yukseklik)
 
-            AnaEkran(oyun: oyun)
+            Ekran(oyun: oyun, harita: harita, uygulama: $uygulama, kapat: kapat)
                 .frame(width: genislik * (1 - TelefonOlcu.sol - TelefonOlcu.sag),
                        height: yukseklik * (1 - TelefonOlcu.ust - TelefonOlcu.alt))
                 .clipShape(RoundedRectangle(cornerRadius: genislik * TelefonOlcu.kose, style: .continuous))
@@ -135,6 +143,62 @@ struct KameraMercegi: View {
     }
 }
 
+// MARK: - Ekran: ana ekran ya da açık uygulama
+
+struct Ekran: View {
+    @ObservedObject var oyun: OyunDeposu
+    @ObservedObject var harita: HaritaDurumu
+    @Binding var uygulama: String?
+    let kapat: () -> Void
+
+    var body: some View {
+        GeometryReader { geo in
+            let k = geo.size.width / 393
+            ZStack {
+                AnaEkran(oyun: oyun) { secilen in
+                    withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { uygulama = secilen }
+                }
+                .scaleEffect(uygulama == nil ? 1 : 0.92)
+                .blur(radius: uygulama == nil ? 0 : 6)
+
+                if let u = uygulama, TelefonUygulamasi.acilabilir.contains(u) {
+                    VStack(spacing: 0) {
+                        DurumCubugu(oyun: oyun, k: k, koyu: true)
+                            .frame(height: geo.size.height * 0.083)
+                        Group {
+                            switch u {
+                            case "Kiralama":
+                                KiralamaUygulamasi(oyun: oyun, harita: harita, k: k, kapat: kapat)
+                            default:
+                                EmptyView()
+                            }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        // Alt çubuk: dokununca ya da yukarı kaydırınca ana ekrana döner.
+                        Capsule()
+                            .fill(Color.primary.opacity(0.85))
+                            .frame(width: geo.size.width * 0.36, height: 5 * k)
+                            .padding(.top, 8 * k)
+                            .padding(.bottom, 8 * k)
+                            .frame(maxWidth: .infinity)
+                            .contentShape(Rectangle())
+                            .onTapGesture { anaEkranaDon() }
+                            .gesture(DragGesture(minimumDistance: 10).onEnded { d in
+                                if d.translation.height < -20 { anaEkranaDon() }
+                            })
+                    }
+                    .background(Color(.systemBackground))
+                    .transition(.scale(scale: 0.3, anchor: .center).combined(with: .opacity))
+                }
+            }
+        }
+    }
+
+    private func anaEkranaDon() {
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { uygulama = nil }
+    }
+}
+
 // MARK: - Ana ekran
 
 struct TelefonUygulamasi: Identifiable {
@@ -143,7 +207,12 @@ struct TelefonUygulamasi: Identifiable {
     let renkler: [Color]
     var yazi: String? = nil
 
+    /// İçi yapılmış uygulamalar; diğerleri şimdilik sadece simge.
+    static let acilabilir: Set<String> = ["Kiralama"]
+
     static let ekran: [TelefonUygulamasi] = [
+        .init(id: "Kiralama", simge: "key.fill",
+              renkler: [Color(red: 0.10, green: 0.78, blue: 0.74), Color(red: 0.0, green: 0.52, blue: 0.52)]),
         .init(id: "Banka", simge: "building.columns.fill",
               renkler: [Color(red: 0.18, green: 0.30, blue: 0.62), Color(red: 0.07, green: 0.13, blue: 0.34)]),
         .init(id: "Yatırım", simge: "chart.line.uptrend.xyaxis",
@@ -165,6 +234,7 @@ struct TelefonUygulamasi: Identifiable {
 
 struct AnaEkran: View {
     @ObservedObject var oyun: OyunDeposu
+    let ac: (String) -> Void
     @State private var goster = false
 
     var body: some View {
@@ -183,7 +253,7 @@ struct AnaEkran: View {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 4),
                               spacing: 22 * k) {
                         ForEach(Array(TelefonUygulamasi.ekran.enumerated()), id: \.element.id) { i, u in
-                            UygulamaSimgesi(uygulama: u, boy: simgeBoyu, k: k, adGoster: true)
+                            UygulamaSimgesi(uygulama: u, boy: simgeBoyu, k: k, adGoster: true) { ac(u.id) }
                                 .girisAnimasyonu(goster, sira: i)
                         }
                     }
@@ -194,7 +264,7 @@ struct AnaEkran: View {
 
                     HStack(spacing: 26 * k) {
                         ForEach(Array(TelefonUygulamasi.rihtim.enumerated()), id: \.element.id) { i, u in
-                            UygulamaSimgesi(uygulama: u, boy: simgeBoyu, k: k, adGoster: false)
+                            UygulamaSimgesi(uygulama: u, boy: simgeBoyu, k: k, adGoster: false) { ac(u.id) }
                                 .girisAnimasyonu(goster, sira: TelefonUygulamasi.ekran.count + i)
                         }
                     }
@@ -232,6 +302,7 @@ private extension View {
 struct DurumCubugu: View {
     @ObservedObject var oyun: OyunDeposu
     let k: CGFloat
+    var koyu = false  // uygulama içinde: sistem rengi
 
     var body: some View {
         HStack(spacing: 0) {
@@ -252,7 +323,7 @@ struct DurumCubugu: View {
             .font(.system(size: 13 * k, weight: .semibold))
             .frame(maxWidth: .infinity)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(koyu ? AnyShapeStyle(HierarchicalShapeStyle.primary) : AnyShapeStyle(Color.white))
     }
 }
 
@@ -261,12 +332,16 @@ struct UygulamaSimgesi: View {
     let boy: CGFloat
     let k: CGFloat
     let adGoster: Bool
+    var ac: () -> Void = {}
     @State private var dokunus = 0
 
     var body: some View {
         let sekil = RoundedRectangle(cornerRadius: boy * 0.225, style: .continuous)
 
-        Button { dokunus += 1 } label: {
+        Button {
+            dokunus += 1
+            ac()
+        } label: {
             VStack(spacing: 5 * k) {
                 sekil
                     .fill(LinearGradient(colors: uygulama.renkler, startPoint: .top, endPoint: .bottom))

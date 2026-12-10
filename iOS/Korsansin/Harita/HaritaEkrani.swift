@@ -10,7 +10,6 @@ struct HaritaEkrani: View {
     @StateObject private var durum = HaritaDurumu()
     @StateObject private var oyun = OyunDeposu()
     @Environment(\.scenePhase) private var sahne
-    @State private var telefonAcik = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -37,7 +36,7 @@ struct HaritaEkrani: View {
                 }
 
                 HStack {
-                    TelefonDugmesi(acik: $telefonAcik)
+                    TelefonDugmesi(acik: $durum.telefonAcik)
                     Spacer()
                     Button { durum.arabayaGit?() } label: {
                         Image(systemName: "car.fill")
@@ -50,16 +49,35 @@ struct HaritaEkrani: View {
                 }
 
                 if let yer = durum.seciliYer {
-                    YerKarti(yer: yer) { durum.seciliYer = nil }
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                    Group {
+                        if yer.tur == "rentacar", let subeId = yer.subeId {
+                            SubeKarti(subeId: subeId, oyun: oyun, harita: durum) { durum.seciliYer = nil }
+                                .id(subeId)
+                        } else {
+                            YerKarti(yer: yer) { durum.seciliYer = nil }
+                        }
+                    }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
 
-                OyunPaneli(oyun: oyun)
+                OyunPaneli(oyun: oyun, harita: durum)
             }
             .padding(.horizontal, 12)
             .padding(.bottom, 8)
 
-            TelefonKatmani(acik: $telefonAcik, oyun: oyun)
+            TelefonKatmani(acik: $durum.telefonAcik, uygulama: $durum.telefonUygulamasi, oyun: oyun, harita: durum)
+        }
+        .sheet(item: $durum.subeSayfasi) { secim in
+            SubeSayfasi(subeId: secim.id, oyun: oyun, harita: durum)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(34)
+        }
+        .onChange(of: oyun.varilanSube) { _, sube in
+            guard let sube else { return }
+            oyun.varilanSube = nil
+            durum.seciliYer = nil
+            durum.subeSayfasi = SubeSecimi(id: sube.id)
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: durum.mesaj)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: durum.seviye)
@@ -77,10 +95,14 @@ struct HaritaEkrani: View {
 /// Alt panel: oyunun o anki aşamasına göre bekleme, teklif ya da yolculuk.
 struct OyunPaneli: View {
     @ObservedObject var oyun: OyunDeposu
+    @ObservedObject var harita: HaritaDurumu
 
     var body: some View {
         Group {
-            if let y = oyun.durum?.yolculuk {
+            if let g = oyun.durum?.gidis {
+                GidisPaneli(gidis: g, oyun: oyun)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            } else if let y = oyun.durum?.yolculuk {
                 if y.durum == "teklif" {
                     TeklifKarti(yolculuk: y, oyun: oyun)
                         .id(y.id)
@@ -90,6 +112,12 @@ struct OyunPaneli: View {
                         .id(y.id)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
+            } else if let d = oyun.durum, d.kiralama == nil {
+                ArabaYokHapi {
+                    harita.telefonUygulamasi = "Kiralama"
+                    harita.telefonAcik = true
+                }
+                .transition(.scale(scale: 0.8).combined(with: .opacity))
             } else if oyun.durum != nil {
                 BeklemeHapi()
                     .transition(.scale(scale: 0.8).combined(with: .opacity))
@@ -105,6 +133,8 @@ struct OyunPaneli: View {
         }
         .animation(.spring(response: 0.5, dampingFraction: 0.82), value: oyun.durum?.yolculuk?.id)
         .animation(.spring(response: 0.5, dampingFraction: 0.82), value: oyun.durum?.yolculuk?.durum)
+        .animation(.spring(response: 0.5, dampingFraction: 0.82), value: oyun.durum?.gidis?.baslangicAn)
+        .animation(.spring(response: 0.5, dampingFraction: 0.82), value: oyun.durum?.kiralama?.id)
     }
 }
 
@@ -150,7 +180,10 @@ struct YerKarti: View {
 struct SeciliYer: Equatable {
     let ad: String
     let tur: String
+    var subeId: Int? = nil  // rent a car şubesi
 }
+
+struct SubeSecimi: Identifiable, Equatable { let id: Int }
 
 /// Üstteki cam başlık: hangi seviyedeyiz, geri dönüş.
 struct SeviyeBasligi: View {
@@ -197,6 +230,11 @@ final class HaritaDurumu: ObservableObject {
     @Published var seviye: HaritaSeviyesi = .turkiye
     @Published var mesaj: String?
     @Published var seciliYer: SeciliYer?
+    /// Oyun içi telefon açık mı; açılınca hangi uygulamada (nil = ana ekran).
+    @Published var telefonAcik = false
+    @Published var telefonUygulamasi: String?
+    /// Rent a car şubesinin arabaları (alttan açılan sayfa).
+    @Published var subeSayfasi: SubeSecimi?
     /// Oyuncunun haritada kapattığı yer türleri; bir sonraki açılışta da hatırlanır.
     @Published var gizliTurler: Set<String> =
         Set(UserDefaults.standard.stringArray(forKey: "gizliYerTurleri") ?? []) {
@@ -409,10 +447,15 @@ struct HaritaGorunumu: UIViewRepresentable {
             guard stilHazir, let harita, let style = harita.style, let d = oyun.durum else { return }
             let an = oyun.sunucuSimdi
 
-            let anahtar: String? = d.yolculuk.map { "\($0.id)|\($0.durum)" }
+            let anahtar: String? = d.gidis.map { "g|\($0.baslangicAn.timeIntervalSince1970)" }
+                ?? d.yolculuk.map { "\($0.id)|\($0.durum)" }
             if cizilenAnahtar != .some(anahtar) {
                 cizilenAnahtar = .some(anahtar)
-                RotaKatmani.ciz(style, yolculuk: d.yolculuk)
+                if let g = d.gidis {
+                    RotaKatmani.cizGidis(style, gidis: g)
+                } else {
+                    RotaKatmani.ciz(style, yolculuk: d.yolculuk)
+                }
                 sonIlerleme = -1
                 yolculukDegisti(d)
             }
@@ -420,7 +463,14 @@ struct HaritaGorunumu: UIViewRepresentable {
             var konum = d.arac.koordinat
             var yon = sonYon
             var hareketli = false
-            if let y = d.yolculuk {
+            if let g = d.gidis {
+                let a = gidisIzleyici(g).an(oyun.gecenDakika(g.baslangicAn, an))
+                konum = a.konum; yon = a.yon; hareketli = !a.bitti
+                if abs(a.ilerleme - sonIlerleme) > 0.002 {
+                    sonIlerleme = a.ilerleme
+                    RotaKatmani.ilerleme(style, a.ilerleme)
+                }
+            } else if let y = d.yolculuk {
                 switch y.durum {
                 case "yolcuya_gidiliyor":
                     let a = izleyici(y, alisa: true).an(oyun.gecenDakika(y.kabulAn, an))
@@ -448,6 +498,14 @@ struct HaritaGorunumu: UIViewRepresentable {
             }
         }
 
+        private func gidisIzleyici(_ g: Gidis) -> RotaIzleyici {
+            let anahtar = "g|\(g.baslangicAn.timeIntervalSince1970)"
+            if let i = izleyiciler[anahtar] { return i }
+            let i = RotaIzleyici(g.rota)
+            izleyiciler = [anahtar: i]
+            return i
+        }
+
         private func izleyici(_ y: Yolculuk, alisa: Bool) -> RotaIzleyici {
             let anahtar = "\(y.id)|\(alisa)"
             if let i = izleyiciler[anahtar] { return i }
@@ -459,6 +517,14 @@ struct HaritaGorunumu: UIViewRepresentable {
         /// Yeni teklifte bütün yolu göster; yolculuk başlayınca arabayı takip et.
         @MainActor
         private func yolculukDegisti(_ d: OyunDurumu) {
+            if let harita, d.gidis != nil {
+                // Şubeye gidiş: yolculuktaki gibi araba takip edilir.
+                if case .turkiye = durum.seviye { durum.seviye = .il("İstanbul") }
+                takip = true
+                harita.setCenter(sonKonum ?? d.arac.koordinat,
+                                 zoomLevel: max(harita.zoomLevel, ayarlar.takipYakinligi), animated: true)
+                return
+            }
             guard let harita, let y = d.yolculuk else {
                 takip = false
                 return
@@ -560,7 +626,8 @@ struct HaritaGorunumu: UIViewRepresentable {
                 let yerKatmanlari = Set(OyunKatmanlari.yerTurleri.flatMap { ["yer-\($0.tur)", "yer-onemli-\($0.tur)"] })
                 if let yer = harita.visibleFeatures(in: alan, styleLayerIdentifiers: yerKatmanlari).first,
                    let tur = yer.attribute(forKey: "tur") as? String {
-                    durum.seciliYer = SeciliYer(ad: (yer.attribute(forKey: "ad") as? String) ?? "", tur: tur)
+                    durum.seciliYer = SeciliYer(ad: (yer.attribute(forKey: "ad") as? String) ?? "", tur: tur,
+                                                subeId: (yer.attribute(forKey: "sube_id") as? NSNumber)?.intValue)
                     harita.setCenter(yer.coordinate,
                                      zoomLevel: max(harita.zoomLevel, ayarlar.yerYakinligi),
                                      animated: true)
@@ -618,7 +685,10 @@ enum OyunKatmanlari {
         YerTuru(tur: "stadyum", ad: "Stadyum", simge: "sportscourt.fill", renk: .systemGreen),
         YerTuru(tur: "hastane", ad: "Devlet Hastanesi", simge: "cross.fill", renk: .systemRed),
         YerTuru(tur: "havalimani", ad: "Havalimanı", simge: "airplane", renk: .systemBlue),
+        YerTuru(tur: "rentacar", ad: "Rent a Car", simge: "key.fill", renk: rentacarRengi),
     ]
+
+    static let rentacarRengi = UIColor(red: 0.0, green: 0.62, blue: 0.62, alpha: 1)
 
     static func yerTuru(_ tur: String) -> YerTuru? { yerTurleri.first { $0.tur == tur } }
 

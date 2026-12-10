@@ -56,6 +56,7 @@ enum RotaKatmani {
                        forName: "isaret-alis")
         style.setImage(isaretResmi("flag.checkered", renk: UIColor(red: 1.0, green: 0.27, blue: 0.23, alpha: 1)),
                        forName: "isaret-varis")
+        style.setImage(isaretResmi("key.fill", renk: OyunKatmanlari.rentacarRengi), forName: "isaret-sube")
         let isaret = MLNSymbolStyleLayer(identifier: "rota-isaretler", source: isaretler)
         isaret.iconImageName = NSExpression(forKeyPath: "tur")
         isaret.iconAnchor = NSExpression(forConstantValue: "bottom")
@@ -93,6 +94,19 @@ enum RotaKatmani {
         v.attributes = ["tur": "isaret-varis"]
         noktalar.append(v)
         isaretler?.shape = MLNShapeCollectionFeature(shapes: noktalar)
+        ilerleme(style, 0)
+    }
+
+    /// Şubeye gidiş: yol trafik renkleriyle, varışta anahtar iğnesi.
+    static func cizGidis(_ style: MLNStyle, gidis: Gidis) {
+        (style.source(withIdentifier: "rota-alisa") as? MLNShapeSource)?.shape = nil
+        (style.source(withIdentifier: "rota-yolculuk") as? MLNShapeSource)?.shape = cizgi(gidis.rota.koordinatlar)
+        renkDuraklari = renkleriHesapla(gidis.rota)
+        let p = MLNPointFeature()
+        p.coordinate = gidis.sube.koordinat
+        p.attributes = ["tur": "isaret-sube"]
+        (style.source(withIdentifier: "rota-isaretler") as? MLNShapeSource)?.shape =
+            MLNShapeCollectionFeature(shapes: [p])
         ilerleme(style, 0)
     }
 

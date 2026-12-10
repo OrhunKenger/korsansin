@@ -10,6 +10,8 @@ final class OyunDeposu: ObservableObject {
     @Published private(set) var isleniyor = false
     @Published private(set) var hata: Hata?
     @Published private(set) var kazanc: Kazanc?
+    /// Şubeye gidiş bitip araba şubeye varınca bir kere dolar: şubenin arabaları açılır.
+    @Published var varilanSube: SubeOzeti?
     /// Haritadaki trafik katmanı; oyun saati her saat başı değiştikçe yenilenir.
     @Published private(set) var trafik: TrafikVerisi?
     private var trafikSaati: Int?
@@ -126,7 +128,13 @@ final class OyunDeposu: ObservableObject {
         let simdi = sunucuSimdi
         let gerekli: Bool
         if let d = durum {
-            if let y = d.yolculuk {
+            if let g = d.gidis {
+                gerekli = gecenDakika(g.baslangicAn, simdi) >= g.rota.sureDk  // şubeye varıldı
+            } else if let k = d.kiralama, simdi > k.bitis, d.yolculuk == nil || d.yolculuk?.durum == "teklif" {
+                gerekli = true  // kiralama süresi doldu
+            } else if d.kiralama == nil {
+                gerekli = false  // arabasızken yolcu gelmez
+            } else if let y = d.yolculuk {
                 gerekli = y.durum == "teklif" && simdi > y.teklifBitis  // teklif düştü
             } else {
                 gerekli = simdi >= d.sonrakiTeklifAn  // yeni yolcu zamanı
@@ -152,10 +160,35 @@ final class OyunDeposu: ObservableObject {
     }
 
     func parayiAl() async {
-        let ucret = durum?.yolculuk?.ucretKurus
-        if await calistir(.parayiAl), let ucret {
-            kazanc = Kazanc(kurus: ucret)
+        // Kazanç para farkından: kazançtan pay türündeki kiralamada firmanın payı düşülmüş olur.
+        let once = durum?.paraKurus
+        if await calistir(.parayiAl), let once, let sonra = durum?.paraKurus {
+            kazanc = Kazanc(kurus: sonra - once)
         }
+    }
+
+    // MARK: Rent a car
+
+    @discardableResult
+    func kirala(subeId: Int, ilanNo: Int, gun: Int, yerinde: Bool) async -> Bool {
+        await calistir { try await Sunucu.kirala(subeId: subeId, ilanNo: ilanNo, gun: gun, yerinde: yerinde) }
+    }
+
+    @discardableResult
+    func uzat(gun: Int) async -> Bool {
+        await calistir { try await Sunucu.uzat(gun: gun) }
+    }
+
+    @discardableResult
+    func subeyeGit(_ subeId: Int) async -> Bool {
+        await calistir { try await Sunucu.subeyeGit(subeId) }
+    }
+
+    func gidisiBirak() async { await calistir(.gidisiBirak) }
+
+    /// Sunucu hatasını ekranda gösterir (kiralama ekranlarındaki istekler için).
+    func hataGoster(_ error: Error) {
+        hata = Hata(mesaj: error.localizedDescription)
     }
 
     @discardableResult
@@ -173,7 +206,13 @@ final class OyunDeposu: ObservableObject {
             let alinma = Date()
             // Gidiş-dönüşün ortası, sunucunun yanıtı hazırladığı an kabul edilir.
             fark = yeni.sunucuAn.timeIntervalSince(gonderim.addingTimeInterval(alinma.timeIntervalSince(gonderim) / 2))
+            let eski = durum
             withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { durum = yeni }
+            // Gidiş bitti ve araba şubenin önünde: şubenin arabaları açılsın.
+            if let g = eski?.gidis, yeni.gidis == nil,
+               RotaIzleyici.mesafe(yeni.arac.koordinat, g.sube.koordinat) < 80 {
+                varilanSube = g.sube
+            }
             return true
         } catch {
             if !sessiz || durum == nil {

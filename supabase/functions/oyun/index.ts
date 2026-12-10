@@ -213,6 +213,8 @@ async function yanit(oyuncu: Oyuncu, yolculuk: Yolculuk | null, kiralama: Kirala
       baslangic: kiralama.baslangic,
       bitis: kiralama.bitis,
       sube: subeOzeti(v, sube),
+      indirimler: ayar.kiralama.indirimler, // uzatma fiyatı için
+      en_cok_gun: ayar.kiralama.en_cok_gun,
     },
     gidis: !(oyuncu.gidis && gidisSube) ? null : {
       sube: subeOzeti(v, gidisSube),
