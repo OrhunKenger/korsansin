@@ -24,6 +24,9 @@ import {
 } from "./kiralama.ts";
 import { type Rota, rotaBul, yenidenZamanla } from "./rota.ts";
 import {
+  belgeleriUret, onayAni, onaylanmaliMi, ortalamaPuan, type SagHesabi, sagAktif, sagPuani, sagUcreti,
+} from "./sag.ts";
+import {
   adayBul, ayril, cvOzeti, defterEkle, type FiloBaglami, type FiloDurumu, filoyuIlerlet, gununAdaylari, ilanBasvurulari,
   iseAl, type IsIlani, SoforHatasi, soforOzeti,
 } from "./sofor.ts";
@@ -151,6 +154,52 @@ async function yolculukGuncelle(y: Yolculuk, beklenen: string, degisiklik: Recor
   if (error) throw error;
   if (!data) throw new OyunHatasi("Yolculuk bu arada değişti.");
   return data as Yolculuk;
+}
+
+async function sagHesabi(oyuncuId: string): Promise<SagHesabi | null> {
+  const { data, error } = await db.from("sag_hesaplari").select("*").eq("oyuncu_id", oyuncuId).maybeSingle();
+  if (error) throw error;
+  return data as SagHesabi | null;
+}
+
+async function sagGuncelle(oyuncuId: string, degisiklik: Partial<SagHesabi>): Promise<SagHesabi> {
+  const { data, error } = await db.from("sag_hesaplari").update(degisiklik).eq("oyuncu_id", oyuncuId)
+    .select("*").single();
+  if (error) throw error;
+  return data as SagHesabi;
+}
+
+/** ŞAG ekranı: hesap, belgeler, paketler, puan ve bugünkü ŞAG kazancı. */
+async function sagOzeti(h: SagHesabi | null, surulen: Kiralama | null, oyuncu: Oyuncu, simdi: Date, ayar: Ayarlar) {
+  const paketler = Object.entries(ayar.sag.paketler).map(([id, p]) => ({ id, ...p }));
+  if (!h) return { durum: "yok", paketler, en_eski_model_yili: ayar.sag.en_eski_model_yili };
+  const z = oyunZamani(new Date(oyuncu.baslangic), simdi, ayar.zaman);
+  // Bugünün (oyun günü) başladığı gerçek an.
+  const gunBasi = new Date(new Date(oyuncu.baslangic).getTime() +
+    oyunDakikasiMs((z.gun - 1) * 1440 - ayar.zaman.baslangic_saati * 60, ayar.zaman));
+  const { data, error } = await db.from("yolculuklar").select("ucret_kurus")
+    .eq("oyuncu_id", oyuncu.id).eq("kaynak", "sag").eq("durum", "odendi").gte("odeme_an", gunBasi.toISOString());
+  if (error) throw error;
+  const paketVar = !!h.paket_bitis && new Date(h.paket_bitis) > simdi;
+  return {
+    durum: h.durum,
+    ad_soyad: h.ad_soyad,
+    kiralama_id: h.kiralama_id,
+    plaka: h.plaka,
+    belgeler: h.belgeler,
+    basvuru_an: h.basvuru_an,
+    onay_an: h.onay_an,
+    paket_turu: paketVar ? h.paket_turu : null,
+    paket_bitis: paketVar ? h.paket_bitis : null,
+    musait: h.musait,
+    aktif: sagAktif(h, surulen?.id, simdi),
+    kayitli_arabada: !!surulen && surulen.id === h.kiralama_id,
+    puan: ortalamaPuan(h),
+    puan_sayisi: h.puan_sayisi,
+    bugun: { yolculuk: (data ?? []).length, kazanc_kurus: (data ?? []).reduce((t, r) => t + r.ucret_kurus, 0) },
+    paketler,
+    en_eski_model_yili: ayar.sag.en_eski_model_yili,
+  };
 }
 
 async function oyuncuGuncelle(id: string, degisiklik: Partial<Oyuncu>): Promise<Oyuncu> {
@@ -325,6 +374,7 @@ async function yanit(oyuncu: Oyuncu, yolculuk: Yolculuk | null, kiralama: Kirala
       alisa_rota: yolculuk.alisa_rota,
       yolculuk_rota: yolculuk.yolculuk_rota,
       ucret_kurus: yolculuk.ucret_kurus,
+      kaynak: yolculuk.kaynak ?? "korsan",
       teklif_bitis: yolculuk.teklif_bitis,
       kabul_an: yolculuk.kabul_an,
       alis_an: yolculuk.alis_an,
@@ -388,13 +438,18 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
 
   let y = await aktifYolculuk(oyuncu.id);
   let kiralama = await surulenKiralama(oyuncu.id);
+  let sag = await sagHesabi(oyuncu.id);
+  if (onaylanmaliMi(sag, simdi)) sag = await sagGuncelle(oyuncu.id, { durum: "onayli" });
+  // ŞAG'da müsaitken yolcu daha sık gelir.
+  const bekleme = () =>
+    beklemeMs(ayar) * (sagAktif(sag, kiralama?.id, simdi) ? ayar.sag.bekleme_carpani : 1);
 
   // Cevaplanmayan teklif düşer, yeni bekleme başlar.
   if (y && y.durum === "teklif" && simdi > new Date(y.teklif_bitis)) {
     const g = gecis(y.durum, y.gecmis, ["sure_doldu"], simdi);
     await yolculukGuncelle(y, "teklif", g);
     oyuncu = await oyuncuGuncelle(oyuncu.id, {
-      sonraki_teklif_an: new Date(simdi.getTime() + beklemeMs(ayar)).toISOString(),
+      sonraki_teklif_an: new Date(simdi.getTime() + bekleme()).toISOString(),
     });
     y = null;
   }
@@ -408,7 +463,7 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
         arac_enlem: a.enlem,
         arac_boylam: a.boylam,
         yakit_l: Math.max(0, oyuncu.yakit_l - a.yakit_l),
-        sonraki_teklif_an: new Date(simdi.getTime() + beklemeMs(ayar)).toISOString(),
+        sonraki_teklif_an: new Date(simdi.getTime() + bekleme()).toISOString(),
       });
     }
   }
@@ -459,11 +514,15 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       if (!y && egri && !oyuncu.gidis && simdi >= new Date(oyuncu.sonraki_teklif_an)) {
         try {
           const t = await teklifUret(db, [oyuncu.arac_enlem, oyuncu.arac_boylam], z, ayar, egri);
+          // Müsaitken yolcuların çoğu ŞAG'dan gelir: km başına ŞAG ücreti, kartta "ŞAG'dan geldi".
+          const sagdan = sagAktif(sag, kiralama?.id, simdi) && Math.random() < ayar.sag.oran;
           const { data, error } = await db.from("yolculuklar").insert({
             oyuncu_id: oyuncu.id,
             kiralama_id: kiralama?.id ?? null,
             durum: "teklif",
             ...t,
+            kaynak: sagdan ? "sag" : "korsan",
+            ucret_kurus: sagdan ? sagUcreti(t.yolculuk_rota.mesafe_m, ayar) : t.ucret_kurus,
             teklif_an: simdi.toISOString(),
             teklif_bitis: new Date(simdi.getTime() + ayar.teklif.cevap_suresi_sn * 1000).toISOString(),
             gecmis: [{ durum: "teklif", an: simdi.toISOString() }],
@@ -498,7 +557,7 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       if (!y || y.durum !== "teklif") throw new OyunHatasi("Reddedilecek teklif yok.");
       await yolculukGuncelle(y, "teklif", gecis(y.durum, y.gecmis, ["reddedildi"], simdi));
       oyuncu = await oyuncuGuncelle(oyuncu.id, {
-        sonraki_teklif_an: new Date(simdi.getTime() + beklemeMs(ayar)).toISOString(),
+        sonraki_teklif_an: new Date(simdi.getTime() + bekleme()).toISOString(),
       });
       y = null;
       break;
@@ -518,10 +577,16 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       const ucret = y.ucret_kurus as number;
       // Kazançtan pay türündeki kiralamada firmanın payı düşülür.
       const firmaPayi = kiralama?.tur === "pay" ? Math.round(ucret * kiralama.pay_orani) : 0;
+      // ŞAG yolcusu inerken puan verir.
+      const puan = y.kaynak === "sag" ? sagPuani(ayar) : null;
       await yolculukGuncelle(y, "goturuluyor", {
         ...gecis(y.durum, y.gecmis, ["varildi", "odendi"], simdi),
         odeme_an: simdi.toISOString(),
+        ...(puan ? { puan } : {}),
       });
+      if (puan && sag) {
+        sag = await sagGuncelle(oyuncu.id, { puan_toplam: sag.puan_toplam + puan, puan_sayisi: sag.puan_sayisi + 1 });
+      }
       if (kiralama && firmaPayi > 0) {
         await db.from("kiralamalar").update({ odenen_kurus: kiralama.odenen_kurus + firmaPayi })
           .eq("id", kiralama.id);
@@ -531,7 +596,7 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
         yakit_l: Math.max(0, oyuncu.yakit_l - (y.yolculuk_rota.yakit_l ?? 0)),
         arac_enlem: y.varis.enlem,
         arac_boylam: y.varis.boylam,
-        sonraki_teklif_an: new Date(simdi.getTime() + beklemeMs(ayar)).toISOString(),
+        sonraki_teklif_an: new Date(simdi.getTime() + bekleme()).toISOString(),
       });
       y = null;
       break;
@@ -723,7 +788,7 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
         arac_enlem: hedef.enlem ?? oyuncu.arac_enlem,
         arac_boylam: hedef.boylam ?? oyuncu.arac_boylam,
         yakit_l: hedef.yakit_l ?? 0,
-        sonraki_teklif_an: new Date(simdi.getTime() + beklemeMs(ayar)).toISOString(),
+        sonraki_teklif_an: new Date(simdi.getTime() + bekleme()).toISOString(),
       });
       filoDegisti = true;
       break;
@@ -781,7 +846,7 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
         arac_enlem: a.enlem,
         arac_boylam: a.boylam,
         yakit_l: Math.max(0, oyuncu.yakit_l - a.yakit_l),
-        sonraki_teklif_an: new Date(simdi.getTime() + beklemeMs(ayar)).toISOString(),
+        sonraki_teklif_an: new Date(simdi.getTime() + bekleme()).toISOString(),
       });
       break;
     }
@@ -903,6 +968,77 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
     }
     case "sirketim":
       return await sirketim(oyuncu, z.gun, v, ayar);
+    case "sag": {
+      // ŞAG ekranı; durum yanıtında da sag özeti var.
+      break;
+    }
+    case "sag_basvur": {
+      // { ad_soyad, kiralama_id }: seçilen arabayla başvuru; belgeler üretilir, inceleme başlar.
+      // Onaylı hesapta araba değiştirmek de yeni başvurudur (yeniden incelenir).
+      const adSoyad = String(govde.ad_soyad ?? "").trim().replace(/\s+/g, " ");
+      if (adSoyad.length < 5 || adSoyad.length > 40 || !adSoyad.includes(" ")) {
+        throw new OyunHatasi("Ad ve soyadını yaz.");
+      }
+      const { data: k, error } = await db.from("kiralamalar").select("*").eq("oyuncu_id", oyuncu.id)
+        .eq("durum", "aktif").eq("id", String(govde.kiralama_id ?? "")).maybeSingle();
+      if (error) throw error;
+      if (!k) throw new OyunHatasi("Araba bulunamadı.");
+      const ka = k as Kiralama;
+      if (ka.model_yili < ayar.sag.en_eski_model_yili) {
+        throw new OyunHatasi(`Araba en az ${ayar.sag.en_eski_model_yili} model olmalı.`);
+      }
+      if (sag?.durum === "inceleniyor") throw new OyunHatasi("Başvurun inceleniyor.");
+      const m = v.modeller.get(ka.model_id)!;
+      const sb = v.subeler.get(ka.sube_id);
+      const firma = sb ? v.firmalar.get(sb.firma_id)?.ad : undefined;
+      const renk = { beyaz: "Beyaz", gri: "Gri", siyah: "Siyah", gumus: "Gümüş", lacivert: "Lacivert",
+        kirmizi: "Kırmızı" }[ka.renk ?? "beyaz"] ?? "Beyaz";
+      const satir = {
+        oyuncu_id: oyuncu.id,
+        durum: "inceleniyor",
+        kiralama_id: ka.id,
+        plaka: ka.plaka,
+        ad_soyad: adSoyad,
+        belgeler: belgeleriUret(adSoyad, {
+          plaka: ka.plaka, model: m.ad, yil: ka.model_yili, renk, sahibi: `${firma ?? "Rent a Car"} Otomotiv A.Ş.`,
+        }, z),
+        basvuru_an: simdi.toISOString(),
+        onay_an: onayAni(simdi, ayar).toISOString(),
+        musait: false,
+      };
+      const { data: yeni, error: e2 } = await db.from("sag_hesaplari").upsert(satir).select("*").single();
+      if (e2) throw e2;
+      sag = yeni as SagHesabi;
+      break;
+    }
+    case "sag_paket_al": {
+      // { paket }: süre var olan paketin bitişine eklenir. Para peşin.
+      if (sag?.durum !== "onayli") throw new OyunHatasi("Hesabın henüz onaylanmadı.");
+      const p = ayar.sag.paketler[String(govde.paket ?? "")];
+      if (!p) throw new OyunHatasi("Böyle bir paket yok.");
+      if (oyuncu.para_kurus < p.kurus) throw new OyunHatasi("Paket için paran yetmiyor.");
+      const bas = sag.paket_bitis && new Date(sag.paket_bitis) > simdi ? new Date(sag.paket_bitis) : simdi;
+      oyuncu = await oyuncuGuncelle(oyuncu.id, { para_kurus: oyuncu.para_kurus - p.kurus });
+      sag = await sagGuncelle(oyuncu.id, {
+        paket_turu: String(govde.paket),
+        paket_bitis: new Date(bas.getTime() + oyunDakikasiMs(p.dk, ayar.zaman)).toISOString(),
+      });
+      break;
+    }
+    case "sag_musait": {
+      // { acik }: Müsait / Meşgul. Açınca sıradaki yolcu ŞAG hızıyla gelir.
+      if (!sag || sag.durum !== "onayli") throw new OyunHatasi("Hesabın henüz onaylanmadı.");
+      const acik = govde.acik === true;
+      if (acik && !(sag.paket_bitis && new Date(sag.paket_bitis) > simdi)) throw new OyunHatasi("Önce paket al.");
+      sag = await sagGuncelle(oyuncu.id, { musait: acik });
+      if (acik && !y) {
+        const yakin = new Date(simdi.getTime() + bekleme());
+        if (yakin < new Date(oyuncu.sonraki_teklif_an)) {
+          oyuncu = await oyuncuGuncelle(oyuncu.id, { sonraki_teklif_an: yakin.toISOString() });
+        }
+      }
+      break;
+    }
     case "rapor_goruldu": {
       oyuncu = await oyuncuGuncelle(oyuncu.id, { gun_raporu: null });
       break;
@@ -912,7 +1048,10 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
   }
   if (filoDegisti) filoD = await filoyuIlerlet(baglam);
   if (filoDegisti) oyuncu = await oyuncuGetir(kullaniciId, ayar, simdi);
-  return await yanit(oyuncu, y, kiralama, simdi, ayar, filoD);
+  return {
+    ...(await yanit(oyuncu, y, kiralama, simdi, ayar, filoD)),
+    sag: await sagOzeti(sag, kiralama, oyuncu, simdi, ayar),
+  };
 }
 
 /** Şirketim uygulaması: bütün arabalar (aktif + son bitenler) gün gün kazancıyla, şoförlerin gün gün

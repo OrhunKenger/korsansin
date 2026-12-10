@@ -2,6 +2,21 @@
 // public.ayarlar tablosundaki (jsonb) değerler bunların üstüne yazılır; ileride panelden değişir.
 
 export const VARSAYILAN = {
+  // ŞAG (11.12): gerçek Martı TAG gibi komisyon yok, paket alınır (fiyatlar KARARLAR'da, gerçek).
+  sag: {
+    en_eski_model_yili: 2005,
+    inceleme_dk: 1440, // başvuru 1 oyun günü sonra onaylanır
+    paketler: {
+      uc_saat: { ad: "3 saatlik", dk: 180, kurus: 350_00 },
+      gunluk: { ad: "Günlük", dk: 1440, kurus: 1_000_00 },
+      haftalik: { ad: "Haftalık", dk: 10_080, kurus: 5_000_00 },
+    } as Record<string, { ad: string; dk: number; kurus: number }>,
+    km_kurus: 33_00, // km başına ŞAG ücreti
+    en_az_kurus: 200_00,
+    oran: 0.75, // müsaitken gelen yolcunun ŞAG'dan gelme ihtimali (kalanı korsan)
+    bekleme_carpani: 0.6, // müsaitken yolcu daha sık gelir
+    puan_agirliklari: [[5, 80], [4, 16], [3, 4]] as [number, number][],
+  },
   // Şirketim uygulaması: kaç günlük defter, kaç bitmiş araba, kaç yolculuk gösterilir.
   sirketim: { gun_sayisi: 30, biten_araba: 30, yolculuk: 300 },
   zaman: {
