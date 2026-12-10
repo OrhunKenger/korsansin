@@ -31,6 +31,24 @@ struct HaritaEkrani: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
 
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    Button { durum.arabayaGit?() } label: {
+                        Image(systemName: "car.fill")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundStyle(.primary)
+                            .frame(width: 54, height: 54)
+                            .background(.ultraThinMaterial, in: Circle())
+                            .overlay(Circle().strokeBorder(.white.opacity(0.6), lineWidth: 0.5))
+                            .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
+                    }
+                    .padding(.trailing, 16)
+                    .padding(.bottom, durum.seciliYer == nil ? 28 : 120)
+                }
+            }
+
             if let yer = durum.seciliYer {
                 VStack {
                     Spacer()
@@ -144,6 +162,8 @@ final class HaritaDurumu: ObservableObject {
 
     /// Haritayı bir kutuya yaklaştırır (Koordinatör bağlar).
     var kutuyaGit: ((MLNCoordinateBounds) -> Void)?
+    /// Kamerayı arabaya götürür ("arabama dön").
+    var arabayaGit: (() -> Void)?
     var ilKutulari: [String: MLNCoordinateBounds] = [:]
     var turkiyeKutusu = MLNCoordinateBounds(
         sw: CLLocationCoordinate2D(latitude: 35.8, longitude: 25.6),
@@ -191,6 +211,10 @@ struct HaritaAyarlari {
     let enUzakYakinlik: Double
     /// Bir yere dokununca en az bu kadar yakınlaşılır.
     let yerYakinligi: Double
+    /// Arabanın başladığı yer (ilk sürümde geçici: Kadıköy).
+    let aracBaslangic: CLLocationCoordinate2D
+    /// "Arabama dön" ile kameranın yakınlığı.
+    let aracYakinligi: Double
 
     static let varsayilan = HaritaAyarlari(
         acikIller: ["İstanbul"],
@@ -200,7 +224,9 @@ struct HaritaAyarlari {
         sinirKuzey: 42.2,
         sinirDogu: 44.9,
         enUzakYakinlik: 4.4,
-        yerYakinligi: 15
+        yerYakinligi: 15,
+        aracBaslangic: CLLocationCoordinate2D(latitude: 40.9903, longitude: 29.0290),
+        aracYakinligi: 15.5
     )
 }
 
@@ -236,6 +262,9 @@ struct HaritaGorunumu: UIViewRepresentable {
         durum.kutuyaGit = { [weak coordinator = context.coordinator] kutu in
             coordinator?.git(kutu)
         }
+        durum.arabayaGit = { [weak coordinator = context.coordinator] in
+            coordinator?.arabayaGit()
+        }
         return harita
     }
 
@@ -262,6 +291,14 @@ struct HaritaGorunumu: UIViewRepresentable {
                 completionHandler: nil)
         }
 
+        func arabayaGit() {
+            guard let harita else { return }
+            harita.setCenter(ayarlar.aracBaslangic, zoomLevel: ayarlar.aracYakinligi, animated: true)
+            Task { @MainActor in
+                if case .turkiye = durum.seviye { durum.seviye = .il("İstanbul") }
+            }
+        }
+
         /// Merkez Türkiye sınırlarının dışına çıkacaksa hareketi engeller.
         func mapView(_ mapView: MLNMapView,
                      shouldChangeFrom oldCamera: MLNMapCamera,
@@ -273,6 +310,7 @@ struct HaritaGorunumu: UIViewRepresentable {
 
         func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
             let kutular = OyunKatmanlari.ekle(style)
+            AracKatmani.ekle(style, konum: ayarlar.aracBaslangic)
             Task { @MainActor in
                 durum.ilKutulari = kutular
                 if ilkAcilis {
