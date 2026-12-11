@@ -9,7 +9,6 @@ struct UstSerit: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 8) {
                 SeviyeBasligi(durum: harita)
-                OnurCipi(oyun: oyun) { harita.onurAcik = true }
                 EhliyetCipi(oyun: oyun)
             }
             .animation(.spring(response: 0.5, dampingFraction: 0.8), value: oyun.durum?.ehliyet)

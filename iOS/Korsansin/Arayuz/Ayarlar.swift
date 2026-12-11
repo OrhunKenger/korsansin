@@ -3,11 +3,28 @@ import SwiftUI
 /// Telefondaki Ayarlar uygulaması: oyunun ayarları. Seçimler hatırlanır (HaritaDurumu saklar).
 struct AyarlarUygulamasi: View {
     @ObservedObject var harita: HaritaDurumu
+    @ObservedObject var oyun: OyunDeposu
     let k: CGFloat
 
     var body: some View {
         NavigationStack {
             List {
+                Section("Oyuncu") {
+                    NavigationLink {
+                        OnurSayfasiGorunumu(oyun: oyun)
+                            .navigationTitle("Onur")
+                            .navigationBarTitleDisplayMode(.inline)
+                    } label: {
+                        let o = oyun.durum?.onur
+                        HStack {
+                            AyarSatiri(ad: "Onur", simge: "shield.lefthalf.filled",
+                                       renk: OnurRenk.renk(o?.bolgeNo ?? 2), k: k)
+                            Spacer()
+                            Text(o?.bolge ?? "").foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
                 Section("Harita") {
                     Toggle(isOn: $harita.trafikAcik) {
                         AyarSatiri(ad: "Trafik", simge: "car.2.fill", renk: .red, k: k)

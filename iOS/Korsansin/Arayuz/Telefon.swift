@@ -174,7 +174,7 @@ struct Ekran: View {
                             case "Kiralama":
                                 KiralamaUygulamasi(oyun: oyun, harita: harita, k: k, kapat: kapat)
                             case "Ayarlar":
-                                AyarlarUygulamasi(harita: harita, k: k)
+                                AyarlarUygulamasi(harita: harita, oyun: oyun, k: k)
                             case "İş İlanı":
                                 IsIlaniUygulamasi(oyun: oyun, k: k)
                             case "Şirketim":

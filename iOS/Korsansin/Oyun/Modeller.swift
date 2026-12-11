@@ -859,6 +859,15 @@ struct OnurSayfasi: Decodable, Equatable {
     let bolgeler: [Bolge]
     let etkiler: Etkiler
     let gecmis: [Kayit]
+    /// Onuru ne artırır, ne düşürür (en çok artırandan en çok düşürene).
+    let kurallar: [Kural]?
+
+    struct Kural: Decodable, Equatable, Identifiable {
+        let sebep: String
+        let ad: String
+        let degisim: Int
+        var id: String { sebep }
+    }
 
     struct Bolge: Decodable, Equatable, Hashable {
         let ad: String

@@ -26,7 +26,13 @@ final class OyunDeposu: ObservableObject {
     @Published var cevirmeSonucu: Bildirim?
     /// Onur değişince üst şeritte yükselen balon.
     @Published private(set) var onurBalonu: OnurBalonu?
-    struct OnurBalonu: Equatable { let id = UUID(); let degisim: Int; let bolgeDegisti: Bool }
+    struct OnurBalonu: Equatable {
+        let id = UUID()
+        let degisim: Int
+        let onur: Int  // değişimden sonraki onur
+        let bolge: String
+        let bolgeDegisti: Bool
+    }
 
     private var bantKuyrugu: [Bildirim] = []
     private var gosterilenBildirimler: Set<Int> = []
@@ -296,8 +302,14 @@ final class OyunDeposu: ObservableObject {
                 cevirmeSonucu = b
                 continue
             }
-            if b.tur == "onur", let d = b.veri?.degisim {
-                onurBalonu = OnurBalonu(degisim: d, bolgeDegisti: b.veri?.bolgeDegisti == true)
+            // Onur değişimi bantta değil, ekranın üstündeki sinematik onur çubuğunda görünür.
+            if b.tur == "onur" {
+                if let d = b.veri?.degisim {
+                    onurBalonu = OnurBalonu(
+                        degisim: d, onur: b.veri?.onur ?? durum?.onur?.deger ?? 0,
+                        bolge: b.veri?.bolge ?? durum?.onur?.bolge ?? "", bolgeDegisti: b.veri?.bolgeDegisti == true)
+                }
+                continue
             }
             bantKuyrugu.append(b)
         }

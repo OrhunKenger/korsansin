@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Onur (13.12): -100…100, 0'dan başlar. Beş bölge: Belalı · Yamuk · Sıradan · Sözü Geçer · Mert.
-// Üst şeritte çip (bölgenin rengi, 5 parçalı çubuk, işaret); dokununca Onur sayfası.
+// Değişince ekranın üstünde sinematik çubuk belirir; ayrıntılı sayfa telefondaki Ayarlar → Onur.
 
 enum OnurRenk {
     static let bolgeler: [Color] = [
@@ -16,61 +16,90 @@ enum OnurRenk {
     static func oran(_ onur: Int) -> Double { (Double(onur) + 100) / 200 }
 }
 
-/// Üst şeritteki onur çipi. Onur değişince nabız gibi atar; bölge değişirse daha güçlü.
-struct OnurCipi: View {
+/// Onur değişince ekranın üstünde beliren sinematik çubuk (RDR2 gibi): işaret eski yerinden yenisine kayar,
+/// birkaç saniye sonra kaybolur. Bölge değiştiyse daha güçlü parlar.
+struct SinematikOnur: View {
     @ObservedObject var oyun: OyunDeposu
-    let ac: () -> Void
-    @State private var nabiz = false
     @State private var balon: OyunDeposu.OnurBalonu?
+    @State private var isaret = 0
+    @State private var gorunur = false
+    @State private var parilti = false
 
     var body: some View {
-        let o = oyun.durum?.onur ?? OnurOzeti(deger: 0, bolge: "Sıradan", bolgeNo: 2)
-        let renk = OnurRenk.renk(o.bolgeNo)
-        Button(action: ac) {
-            HStack(spacing: 8) {
-                Image(systemName: "shield.lefthalf.filled")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(renk)
-                    .symbolEffect(.bounce, value: o.deger)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(o.bolge)
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
-                        .contentTransition(.opacity)
-                    OnurCubugu(onur: o.deger, yukseklik: 4)
-                        .frame(width: 64)
+        ZStack {
+            if let b = balon {
+                let renk = OnurRenk.renk(bolgeNo(b))
+                let iyi = b.degisim > 0
+                VStack(spacing: 8) {
+                    HStack(spacing: 7) {
+                        Image(systemName: "shield.lefthalf.filled")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(renk)
+                            .symbolEffect(.bounce, value: parilti)
+                        Text(b.bolge.uppercased(with: Locale(identifier: "tr_TR")))
+                            .font(.system(size: 13, weight: .black, design: .rounded))
+                            .tracking(2.5)
+                            .foregroundStyle(.white)
+                            .id(b.bolge)
+                            .transition(.scale(scale: 1.4).combined(with: .opacity))
+                    }
+                    OnurCubugu(onur: isaret, yukseklik: 7)
+                        .frame(width: 220)
+                        .shadow(color: renk.opacity(parilti ? (b.bolgeDegisti ? 0.95 : 0.7) : 0),
+                                radius: parilti ? (b.bolgeDegisti ? 16 : 9) : 0)
+                    Text("\(iyi ? "+" : "")\(b.degisim) Onur")
+                        .font(.system(size: 15, weight: .heavy, design: .rounded).monospacedDigit())
+                        .foregroundStyle(iyi ? OnurRenk.renk(3) : OnurRenk.renk(0))
+                        .scaleEffect(parilti ? 1.12 : 1)
                 }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 7)
-            .cam(Capsule(), etkilesimli: true)
-            .overlay(Capsule().stroke(renk.opacity(nabiz ? 0.9 : 0), lineWidth: 2))
-            .scaleEffect(nabiz ? 1.12 : 1)
-        }
-        .buttonStyle(BasmaStili())
-        .overlay(alignment: .bottomLeading) {
-            if let balon {
-                OnurDegisimBalonu(degisim: balon.degisim)
-                    .id(balon.id)
-                    .offset(y: 34)
+                .padding(.horizontal, 26)
+                .padding(.vertical, 14)
+                .background(
+                    Capsule()
+                        .fill(RadialGradient(colors: [.black.opacity(0.78), .black.opacity(0)],
+                                             center: .center, startRadius: 30, endRadius: 170))
+                        .blur(radius: 8)
+                )
+                .scaleEffect(gorunur ? 1 : 0.86)
+                .offset(y: gorunur ? 0 : -14)
+                .opacity(gorunur ? 1 : 0)
             }
         }
-        .animation(.spring(response: 0.5, dampingFraction: 0.8), value: o.bolgeNo)
+        .frame(maxWidth: .infinity)
         .onChange(of: oyun.onurBalonu) { _, yeni in
             guard let yeni else { return }
-            balon = yeni
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.45)) { nabiz = true }
-            Task {
-                try? await Task.sleep(for: .seconds(yeni.bolgeDegisti ? 0.9 : 0.45))
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.7)) { nabiz = false }
-                try? await Task.sleep(for: .seconds(1.8))
-                if balon?.id == yeni.id { balon = nil }
-            }
+            Task { await oynat(yeni) }
         }
-        .sensoryFeedback(trigger: oyun.onurBalonu) { _, yeni in
-            guard let yeni else { return nil }
-            if yeni.bolgeDegisti { return .impact(weight: .heavy, intensity: 1) }
-            return yeni.degisim > 0 ? .success : .warning
+        .sensoryFeedback(trigger: parilti) { _, acik in
+            guard acik, let b = balon else { return nil }
+            if b.bolgeDegisti { return .impact(weight: .heavy, intensity: 1) }
+            return b.degisim > 0 ? .success : .warning
         }
+    }
+
+    /// Bölge rengi: güncel durumdaki bölgeyse onun sırası, değilse onurdan kaba tahmin.
+    private func bolgeNo(_ b: OyunDeposu.OnurBalonu) -> Int {
+        if let o = oyun.durum?.onur, o.bolge == b.bolge { return o.bolgeNo }
+        return min(4, max(0, Int((Double(b.onur) + 100) / 40)))
+    }
+
+    private func oynat(_ b: OyunDeposu.OnurBalonu) async {
+        balon = b
+        isaret = b.onur - b.degisim
+        parilti = false
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { gorunur = true }
+        try? await Task.sleep(for: .seconds(0.5))
+        guard balon?.id == b.id else { return }
+        isaret = b.onur  // OnurCubugu işareti yaylanarak kaydırır
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.45)) { parilti = true }
+        try? await Task.sleep(for: .seconds(b.bolgeDegisti ? 1.0 : 0.6))
+        guard balon?.id == b.id else { return }
+        withAnimation(.easeOut(duration: 0.6)) { parilti = false }
+        try? await Task.sleep(for: .seconds(b.bolgeDegisti ? 2.8 : 2.2))
+        guard balon?.id == b.id else { return }
+        withAnimation(.easeIn(duration: 0.45)) { gorunur = false }
+        try? await Task.sleep(for: .seconds(0.5))
+        if balon?.id == b.id { balon = nil }
     }
 }
 
@@ -96,31 +125,6 @@ struct OnurCubugu: View {
             }
         }
         .frame(height: yukseklik)
-    }
-}
-
-/// "+5 Onur" yazısı: belirir, yukarı süzülür, kaybolur.
-struct OnurDegisimBalonu: View {
-    let degisim: Int
-    @State private var goster = false
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "shield.lefthalf.filled")
-            Text("\(degisim > 0 ? "+" : "")\(degisim) Onur")
-        }
-        .font(.system(size: 15, weight: .heavy, design: .rounded))
-        .foregroundStyle(degisim > 0 ? OnurRenk.renk(3) : OnurRenk.renk(0))
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .cam(Capsule())
-        .scaleEffect(goster ? 1 : 0.5)
-        .offset(y: goster ? 0 : -20)
-        .opacity(goster ? 1 : 0)
-        .onAppear {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.6)) { goster = true }
-            withAnimation(.easeIn(duration: 0.4).delay(1.8)) { goster = false }
-        }
     }
 }
 
@@ -161,6 +165,7 @@ struct OnurSayfasiGorunumu: View {
                 if let s = sayfa {
                     ust(s)
                     etkiler(s)
+                    kurallar(s)
                     gecmis(s)
                 } else {
                     ProgressView().tint(.white).padding(.top, 80)
@@ -220,6 +225,48 @@ struct OnurSayfasiGorunumu: View {
         .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(.white.opacity(0.06)))
         .opacity(goster ? 1 : 0)
         .offset(y: goster ? 0 : 20)
+    }
+
+    /// Onuru ne artırır, ne düşürür.
+    @ViewBuilder
+    private func kurallar(_ s: OnurSayfasi) -> some View {
+        if let l = s.kurallar, !l.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Onuru ne değiştirir")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(.secondary)
+                    .textCase(.uppercase)
+                    .padding(.leading, 4)
+                VStack(spacing: 0) {
+                    ForEach(Array(l.enumerated()), id: \.element.id) { i, k in
+                        let iyi = k.degisim > 0
+                        HStack(spacing: 12) {
+                            Image(systemName: iyi ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
+                                .font(.system(size: 18, weight: .bold))
+                                .foregroundStyle(iyi ? OnurRenk.renk(3) : OnurRenk.renk(0))
+                            Text(k.ad)
+                                .font(.system(size: 15, weight: .semibold))
+                            Spacer(minLength: 8)
+                            Text("\(iyi ? "+" : "")\(k.degisim)")
+                                .font(.system(size: 17, weight: .black, design: .rounded).monospacedDigit())
+                                .foregroundStyle(iyi ? OnurRenk.renk(3) : OnurRenk.renk(0))
+                        }
+                        .padding(.vertical, 12)
+                        .padding(.horizontal, 14)
+                        .opacity(goster ? 1 : 0)
+                        .offset(x: goster ? 0 : 30)
+                        .animation(.spring(response: 0.5, dampingFraction: 0.8).delay(0.15 + Double(i) * 0.05),
+                                   value: goster)
+                        if i < l.count - 1 { Divider().opacity(0.25).padding(.leading, 44) }
+                    }
+                }
+                .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(.white.opacity(0.06)))
+                Text("Bazı korsan durakları onuru düşük olanı üye almaz.")
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .padding(.leading, 4)
+            }
+        }
     }
 
     private func gecmis(_ s: OnurSayfasi) -> some View {

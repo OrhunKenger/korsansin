@@ -89,6 +89,11 @@ struct HaritaEkrani: View {
             BildirimBandi(oyun: oyun, harita: durum)
                 .zIndex(3)
 
+            SinematikOnur(oyun: oyun)
+                .padding(.top, 64)
+                .allowsHitTesting(false)
+                .zIndex(3.5)
+
             if let sonuc = oyun.cevirmeSonucu {
                 CevirmeSonucEkrani(bildirim: sonuc) {
                     withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { oyun.cevirmeSonucu = nil }

@@ -41,7 +41,16 @@ export function sagAgirliklari(onur: number, ayar: Ayarlar): [number, number][] 
   return a;
 }
 
-/** Telefondaki onur özeti: değer, bölge ve etkileri (yüzde olarak). */
+/** Onuru değiştiren davranışların telefonda görünen adları (değerler ayarlarda: onur.degisim). */
+const KURAL_ADLARI: Record<string, string> = {
+  acil: "Acil hastayı hastaneye yetiştirmek",
+  dogru: "Çevirmede doğruyu söylemek",
+  yalan: "Çevirmede yalan söylemek",
+  rusvet: "Polise rüşvet vermek",
+  kac: "Çevirmeden kaçmak",
+};
+
+/** Telefondaki onur özeti: değer, bölge, etkileri (yüzde olarak) ve onuru ne değiştirir. */
 export function onurOzeti(onur: number, ayar: Ayarlar) {
   const b = bolge(onur, ayar);
   const toplam = ayar.sag.puan_agirliklari.reduce((t, [, w]) => t + w, 0);
@@ -55,6 +64,9 @@ export function onurOzeti(onur: number, ayar: Ayarlar) {
       polis_yuzde: Math.round((polisCarpani(onur, ayar) - 1) * 100),
       sag_bes_yildiz_yuzde: Math.round((beslik(sagAgirliklari(onur, ayar)) - beslik(ayar.sag.puan_agirliklari)) * 100),
     },
+    kurallar: Object.entries(ayar.onur.degisim)
+      .map(([sebep, degisim]) => ({ sebep, ad: KURAL_ADLARI[sebep] ?? sebep, degisim }))
+      .sort((a, b) => b.degisim - a.degisim),
   };
 }
 
