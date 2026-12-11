@@ -259,7 +259,7 @@ function sartMetni(d: Durak, ayar: Ayarlar): string {
 // MARK: Mesajlar
 
 export async function mesajYaz(
-  db: SupabaseClient, oyuncuId: string, d: Durak, kimden: "sahip" | "oyuncu", metin: string, an = new Date(),
+  db: SupabaseClient, oyuncuId: string, d: Durak, kimden: "sahip" | "oyuncu", metin: string, an: Date,
   bildir = false,
 ) {
   const { error } = await db.from("mesajlar").insert({

@@ -34,7 +34,10 @@ import {
 } from "./sofor.ts";
 import { rastgeleYerAdlari, teklifUret } from "./teklif.ts";
 import { AKTIF, gecis, GecersizGecis, type Kayit } from "./yolculuk.ts";
-import { dakikaAni, ileri, metin, oyunDakikasiMs, type OyunZamani, oyunZamani, saatMetni } from "./zaman.ts";
+import {
+  dakikaAni, hizKalanMs, type Hizlandirma, hizlandirmaEkle, ileri, metin, oyunDakikasiMs, type OyunZamani, oyunZamani,
+  saatMetni, sanalSimdi,
+} from "./zaman.ts";
 import { bildirimEkle, goruldu, gorulmemisler } from "./bildirim.ts";
 import { onurDegistir, onurGecmisi, onurOzeti, sagAgirliklari } from "./onur.ts";
 import {
@@ -70,8 +73,9 @@ interface Gidis {
   baslangic_an: string;
 }
 
-interface Oyuncu {
+interface Oyuncu extends Hizlandirma {
   id: string;
+  jeton: number; // 2x hızlandırma jetonu
   baslangic: string;
   para_kurus: number;
   arac_enlem: number; // oyuncunun (arabası varsa arabanın) konumu
@@ -140,6 +144,7 @@ async function oyuncuGetir(id: string, ayar: Ayarlar, simdi: Date): Promise<Oyun
     sonraki_teklif_an: simdi.toISOString(),
     yakit_l: 0,
     para_kurus: ayar.oyuncu.baslangic_parasi_kurus,
+    jeton: ayar.hizlandirma.baslangic_jeton,
     arac_enlem: ilk?.s.enlem ?? b.enlem,
     arac_boylam: ilk?.s.boylam ?? b.boylam,
   };
@@ -534,8 +539,10 @@ function sonrakiOlay(
 // deno-lint-ignore no-explicit-any
 async function isle(kullaniciId: string, islem: string, govde: Record<string, any> = {}) {
   const ayar = await ayarlar();
-  const simdi = new Date();
-  let oyuncu = await oyuncuGetir(kullaniciId, ayar, simdi);
+  const gercek = new Date();
+  let oyuncu = await oyuncuGetir(kullaniciId, ayar, gercek);
+  // Bu oyuncunun sanal şimdisi (2x hızlandırmalar dahil); bütün hesaplar buna göre.
+  const simdi = sanalSimdi(oyuncu, gercek);
   if (islem === "trafik") return await trafik(oyuncu, simdi, ayar);
   const v = await veri(db);
   const z = oyunZamani(new Date(oyuncu.baslangic), simdi, ayar.zaman);
@@ -573,7 +580,7 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
   // Ehliyet iadesi.
   if (oyuncu.ehliyet_iade_an && new Date(oyuncu.ehliyet_iade_an) <= simdi) {
     oyuncu = await oyuncuGuncelle(oyuncu.id, { ehliyet_iade_an: null });
-    await bildirimEkle(db, oyuncu.id, { tur: "ehliyet", gonderen: "Emniyet", metin: "Ehliyetin geri verildi." });
+    await bildirimEkle(db, oyuncu.id, { tur: "ehliyet", gonderen: "Emniyet", metin: "Ehliyetin geri verildi.", an: simdi });
   }
   // Sonradan gelen cezalar (kaçarken plakası not alınan).
   let cezaVadesi: string | null = null;
@@ -591,7 +598,7 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       if (!isl) continue;
       oyuncu = await oyuncuGuncelle(oyuncu.id, { para_kurus: oyuncu.para_kurus - c.tutar_kurus });
       await bildirimEkle(db, oyuncu.id, {
-        tur: "rentacar", gonderen: "Rent a car", metin: c.sebep, veri: { kurus: c.tutar_kurus },
+        tur: "rentacar", gonderen: "Rent a car", metin: c.sebep, veri: { kurus: c.tutar_kurus }, an: simdi,
       });
     }
   }
@@ -786,6 +793,7 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
     await bildirimEkle(db, oyuncu.id, {
       tur: "cevirme_sonuc", gonderen: "Çevirme", metin: metinS,
       veri: { sonuc: "kurtuldu", kalemler: satirlar, toplam_kurus: satirlar.reduce((t, x) => t + x.kurus, 0) },
+      an: simdi,
     });
   };
 
@@ -816,6 +824,7 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
     await bildirimEkle(db, oyuncu.id, {
       tur: "cevirme_sonuc", gonderen: "Çevirme", metin: metinS,
       veri: { sonuc: "yakalandi", kalemler: c.kalemler, toplam_kurus: toplam, ehliyet_gun: c.ehliyet_gun },
+      an: simdi,
     });
     if (durak) await gecmisOlsun(db, oyuncu.id, durak, new Date(simdi.getTime() + 2000));
   };
@@ -932,7 +941,7 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
         sonraki_teklif_an: new Date(simdi.getTime() + bekleme()).toISOString(),
       });
       if (y.acil) {
-        await onurDegistir(db, oyuncu.id, oyuncu.onur, "acil", "Acil hastayı hastaneye yetiştirdin", ayar);
+        await onurDegistir(db, oyuncu.id, oyuncu.onur, "acil", "Acil hastayı hastaneye yetiştirdin", ayar, simdi);
         oyuncu = await oyuncuGetir(kullaniciId, ayar, simdi);
       }
       y = null;
@@ -1380,6 +1389,19 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       }
       break;
     }
+    case "hizlandir": {
+      // { jeton }: jeton başına jeton_dk gerçek dakika 2x. Açıksa süresi uzar.
+      const n = Math.floor(Number(govde.jeton ?? 1));
+      if (!(n >= 1)) throw new OyunHatasi("Geçersiz jeton sayısı.");
+      if (n > oyuncu.jeton) throw new OyunHatasi("Yeterli jetonun yok.");
+      const { data, error } = await db.from("oyuncular")
+        .update({ jeton: oyuncu.jeton - n, ...hizlandirmaEkle(oyuncu, gercek, n, ayar.hizlandirma) })
+        .eq("id", oyuncu.id).eq("jeton", oyuncu.jeton).select("*").maybeSingle();
+      if (error) throw error;
+      if (!data) throw new OyunHatasi("Jetonun bu arada değişti.");
+      oyuncu = data as Oyuncu;
+      break;
+    }
     case "rapor_goruldu": {
       oyuncu = await oyuncuGuncelle(oyuncu.id, { gun_raporu: null });
       break;
@@ -1437,7 +1459,7 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
       const a = ayar.cevirme;
       const secim = String(govde.secim ?? "");
       const onurla = async (sebep: string, metinS: string) => {
-        await onurDegistir(db, oyuncu.id, oyuncu.onur, sebep, metinS, ayar);
+        await onurDegistir(db, oyuncu.id, oyuncu.onur, sebep, metinS, ayar, simdi);
         oyuncu = await oyuncuGetir(kullaniciId, ayar, simdi);
       };
       if (secim === "dogru") {
@@ -1542,6 +1564,12 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
     })),
     bildirimler: await gorulmemisler(db, oyuncu.id),
     okunmamis_mesaj: await okunmamisSayisi(db, oyuncu.id),
+    hizlandirma: {
+      jeton: oyuncu.jeton,
+      jeton_dk: ayar.hizlandirma.jeton_dk,
+      carpan: Number(oyuncu.hiz_carpan),
+      kalan_ms: hizKalanMs(oyuncu, gercek), // gerçek ms; telefon bu süre boyunca saati çarpan kadar hızlı yürütür
+    },
     sonraki_olay_an: sonrakiOlay(oyuncu, y, uyelik, durak, bilinenler, cezaVadesi, simdi, ayar),
   };
 }

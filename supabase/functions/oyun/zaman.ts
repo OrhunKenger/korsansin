@@ -54,6 +54,49 @@ export function oyunZamani(baslangic: Date, simdi: Date, a: Ayarlar["zaman"]): O
   return kur(ilkTarih, toplam);
 }
 
+// MARK: Hızlandırma (2x)
+// Her oyuncunun "sanal şimdi"si var: gerçek saat + hızlandırmalardan biriken fazladan süre.
+// Sunucudaki bütün hesaplar bu sanal ana göre yapılır; hızlandırma açıkken her şey çarpan kadar hızlı akar.
+
+export interface Hizlandirma {
+  hiz_baslangic: string | null; // son hızlandırmanın gerçek başlangıcı
+  hiz_bitis: string | null; // gerçek bitişi
+  hiz_carpan: number;
+  hiz_birikim_ms: number | string; // bitmiş hızlandırmalardan biriken fazladan süre (bigint)
+}
+
+/** Son hızlandırmanın `gercek` anına kadar eklediği fazladan süre (ms). */
+function sonHizEki(h: Hizlandirma, gercek: number): number {
+  if (!h.hiz_baslangic || !h.hiz_bitis) return 0;
+  const bas = Date.parse(h.hiz_baslangic);
+  const son = Math.min(gercek, Date.parse(h.hiz_bitis));
+  return son > bas ? (son - bas) * (Number(h.hiz_carpan) - 1) : 0;
+}
+
+/** Oyuncunun sanal şimdisi. */
+export function sanalSimdi(h: Hizlandirma, gercek: Date): Date {
+  return new Date(gercek.getTime() + Number(h.hiz_birikim_ms ?? 0) + sonHizEki(h, gercek.getTime()));
+}
+
+/** Hızlandırmanın gerçekte kalan süresi (ms). */
+export function hizKalanMs(h: Hizlandirma, gercek: Date): number {
+  return h.hiz_bitis ? Math.max(0, Date.parse(h.hiz_bitis) - gercek.getTime()) : 0;
+}
+
+/** `jeton` kadar hızlandırma ekler: açıksa süresi uzar, değilse şimdiden başlar. Yazılacak alanları döner. */
+export function hizlandirmaEkle(h: Hizlandirma, gercek: Date, jeton: number, a: { carpan: number; jeton_dk: number }) {
+  const ek = jeton * a.jeton_dk * 60_000;
+  if (hizKalanMs(h, gercek) > 0) {
+    return { hiz_bitis: new Date(Date.parse(h.hiz_bitis!) + ek).toISOString() };
+  }
+  return {
+    hiz_birikim_ms: Number(h.hiz_birikim_ms ?? 0) + sonHizEki(h, gercek.getTime()),
+    hiz_baslangic: gercek.toISOString(),
+    hiz_bitis: new Date(gercek.getTime() + ek).toISOString(),
+    hiz_carpan: a.carpan,
+  };
+}
+
 /** Oyun anını verilen oyun dakikası kadar ileri alır. */
 export function ileri(an: OyunZamani, dakika: number): OyunZamani {
   return kur(an.ilkTarih, an.toplamDakika + Math.round(dakika));

@@ -8,7 +8,7 @@ export interface YeniBildirim {
   gonderen: string;
   metin: string;
   veri?: Record<string, unknown>;
-  an?: Date;
+  an: Date; // oyuncunun sanal şimdisi (2x hızlandırma yüzünden gerçek saat kullanılmaz)
 }
 
 export async function bildirimEkle(db: SupabaseClient, oyuncuId: string, b: YeniBildirim) {
@@ -18,7 +18,7 @@ export async function bildirimEkle(db: SupabaseClient, oyuncuId: string, b: Yeni
     gonderen: b.gonderen,
     metin: b.metin,
     veri: b.veri ?? null,
-    an: (b.an ?? new Date()).toISOString(),
+    an: b.an.toISOString(),
   });
   if (error) throw error;
 }

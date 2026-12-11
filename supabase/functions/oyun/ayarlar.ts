@@ -108,6 +108,12 @@ export const VARSAYILAN = {
     baslangic_saati: 9, // ilk gün kaçta başlar
     utc_farki_saat: 3, // Türkiye: UTC+3
   },
+  // 2x hızlandırma (10.12 kararı): oyuncunun bütün oyun saati çarpan kadar hızlı akar, jetonla.
+  hizlandirma: {
+    carpan: 2,
+    jeton_dk: 5, // 1 jeton = gerçekte bu kadar dakika hızlandırma
+    baslangic_jeton: 10,
+  },
   rota: {
     osrm_adres: "https://router.project-osrm.org", // geliştirmede deneme sunucusu; yayında kendi sunucumuz
     kis_aylari: [11, 12, 1, 2, 3, 4],

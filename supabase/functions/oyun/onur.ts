@@ -60,7 +60,7 @@ export function onurOzeti(onur: number, ayar: Ayarlar) {
 
 /** Onuru değiştirir (sınırlanır), kaydeder ve bildirim üretir. Yeni onuru döner. */
 export async function onurDegistir(
-  db: SupabaseClient, oyuncuId: string, mevcut: number, sebep: string, metin: string, ayar: Ayarlar,
+  db: SupabaseClient, oyuncuId: string, mevcut: number, sebep: string, metin: string, ayar: Ayarlar, an: Date,
   degisim = ayar.onur.degisim[sebep] ?? 0,
 ): Promise<number> {
   const yeni = sinirla(mevcut + degisim);
@@ -69,7 +69,7 @@ export async function onurDegistir(
   const { error } = await db.from("oyuncular").update({ onur: yeni }).eq("id", oyuncuId);
   if (error) throw error;
   const { error: e2 } = await db.from("onur_kayitlari").insert({
-    oyuncu_id: oyuncuId, degisim: fark, onur: yeni, sebep, metin,
+    oyuncu_id: oyuncuId, degisim: fark, onur: yeni, sebep, metin, an: an.toISOString(),
   });
   if (e2) throw e2;
   const once = bolge(mevcut, ayar), sonra = bolge(yeni, ayar);
@@ -78,6 +78,7 @@ export async function onurDegistir(
     gonderen: "Onur",
     metin,
     veri: { degisim: fark, onur: yeni, bolge: sonra.ad, bolge_degisti: once.no !== sonra.no },
+    an,
   });
   return yeni;
 }
