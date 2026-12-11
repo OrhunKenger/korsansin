@@ -419,7 +419,6 @@ struct IsIlaniUygulamasi: View {
                 Picker("", selection: $sekme) {
                     Text("İş arayanlar").tag(0)
                     Text("İlanım").tag(1)
-                    Text("Şoförlerim").tag(2)
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 12 * k)
@@ -428,8 +427,7 @@ struct IsIlaniUygulamasi: View {
                 Group {
                     switch sekme {
                     case 0: IsArayanlarSekmesi(oyun: oyun, k: k)
-                    case 1: IlanSekmesi(oyun: oyun, k: k)
-                    default: SoforlerimSekmesi(oyun: oyun, k: k)
+                    default: IlanSekmesi(oyun: oyun, k: k)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -775,148 +773,60 @@ struct AcikIlanKarti: View {
     }
 }
 
-/// Şoförlerim: her biri, defteri, zam isteği ve araba atama.
-struct SoforlerimSekmesi: View {
-    @ObservedObject var oyun: OyunDeposu
-    let k: CGFloat
-    @State private var liste: SoforListesi?
-    @State private var hata: String?
-
-    var body: some View {
-        ScrollView {
-            LazyVStack(spacing: 12 * k) {
-                if let liste {
-                    if liste.soforler.isEmpty {
-                        Label("Şoförün yok", systemImage: "person.2.slash")
-                            .font(.system(size: 15 * k, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                            .padding(.top, 40 * k)
-                    }
-                    ForEach(liste.soforler) { s in
-                        SoforKarti(sofor: s, oyun: oyun, k: k) { await yukle() }
-                            .transition(.scale(scale: 0.9).combined(with: .opacity))
-                    }
-                } else if let hata {
-                    Text(hata).font(.system(size: 13 * k)).foregroundStyle(.secondary).padding(.top, 30 * k)
-                } else {
-                    ProgressView().tint(.white).padding(.top, 40 * k)
-                }
-            }
-            .padding(12 * k)
-        }
-        .scrollIndicators(.hidden)
-        .refreshable { await yukle() }
-        // Şoförler değişince (zam isteği, ayrılma, atama, gün sonu) tazelenir.
-        .task(id: oyun.durum?.soforler) { await yukle() }
-        .task(id: (oyun.durum?.zaman.toplamDakika ?? 0) / 1440) { await yukle() }
-    }
-
-    private func yukle() async {
-        do {
-            let l = try await Sunucu.soforlerim()
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
-                liste = l
-                hata = nil
-            }
-        } catch {
-            hata = error.localizedDescription
-        }
-    }
-}
-
-struct SoforKarti: View {
-    let sofor: Sofor
+/// Şoförün yönetimi (Şirketim → şoför sayfası): zam isteği, arabaya koyma/alma, işten çıkarma.
+struct SoforYonetimi: View {
+    let soforId: String
+    let ad: String
+    let durum: String  // calisiyor | bekliyor | ayrildi
+    let maasKurus: Int
+    let zamIstegiKurus: Int?
     @ObservedObject var oyun: OyunDeposu
     let k: CGFloat
     let degisti: () async -> Void
     @State private var cikarOnay = false
 
-    private var arac: Kiralama? {
-        guard let id = sofor.kiralamaId else { return nil }
-        return oyun.durum?.filoListesi.first { $0.id == id }
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 12 * k) {
-            HStack(alignment: .top, spacing: 12 * k) {
-                YuzResmi(adres: sofor.yuz, ad: sofor.ad, boyut: 58 * k)
-                VStack(alignment: .leading, spacing: 4 * k) {
-                    Text(sofor.ad)
-                        .font(.system(size: 17 * k, weight: .black, design: .rounded))
-                        .lineLimit(1)
-                    Text("\(sofor.yas) yaş · \(SoforMetni.deneyim(sofor.deneyim))")
-                        .font(.system(size: 12 * k, weight: .medium))
-                        .foregroundStyle(.secondary)
-                    IsTuruRozeti(maasli: sofor.maasli, maasKurus: sofor.maasKurus, piyasa: nil, soforPayi: nil, k: k)
-                }
-                Spacer(minLength: 0)
-                durumCipi
-            }
-
-            if !sofor.ozellikler.isEmpty {
-                OzellikListesi(ozellikler: sofor.ozellikler, k: k)
-            }
-
-            if let zam = sofor.zamIstegiKurus, sofor.durum != "ayrildi" {
-                VStack(alignment: .leading, spacing: 8 * k) {
-                    HStack {
-                        Label("Zam istiyor", systemImage: "arrow.up.circle.fill")
-                            .font(.system(size: 13.5 * k, weight: .heavy))
-                            .foregroundStyle(.orange)
-                        Spacer()
-                        Text("\(Bicim.para(sofor.maasKurus)) → \(Bicim.para(zam))")
-                            .font(.system(size: 13.5 * k, weight: .bold, design: .rounded))
-                            .monospacedDigit()
-                    }
-                    HStack(spacing: 8 * k) {
-                        KartTusu(baslik: "Kabul", simge: "checkmark", vurgu: true, renk: Renkler.para,
-                                 acik: !oyun.isleniyor, k: k) {
-                            Task { if await oyun.zamCevap(sofor.id, kabul: true) { await degisti() } }
-                        }
-                        KartTusu(baslik: "Reddet", simge: "xmark", vurgu: true, renk: Renkler.varis,
-                                 acik: !oyun.isleniyor, k: k) {
-                            Task { if await oyun.zamCevap(sofor.id, kabul: false) { await degisti() } }
-                        }
-                    }
-                }
-                .padding(12 * k)
-                .background(RoundedRectangle(cornerRadius: 14 * k, style: .continuous).fill(Color.orange.opacity(0.1)))
-                .transition(.scale(scale: 0.9).combined(with: .opacity))
-            }
-
-            if let defter = sofor.defter, !defter.isEmpty {
-                VStack(spacing: 6 * k) {
-                    ForEach(defter.prefix(4)) { g in
+        if durum != "ayrildi" {
+            VStack(alignment: .leading, spacing: 12 * k) {
+                if let zam = zamIstegiKurus {
+                    VStack(alignment: .leading, spacing: 8 * k) {
                         HStack {
-                            Text(oyun.gunTarihi(g.gun)).foregroundStyle(.secondary)
+                            Label("Zam istiyor", systemImage: "arrow.up.circle.fill")
+                                .font(.system(size: 13.5 * k, weight: .heavy))
+                                .foregroundStyle(.orange)
+                                .symbolEffect(.bounce, value: zam)
                             Spacer()
-                            Text("\(g.yolculuk) yolculuk").foregroundStyle(.secondary)
-                            Text(Bicim.para(g.oyuncuPayi ?? g.gelir))
-                                .fontWeight(.bold)
-                                .foregroundStyle(g.kapandi ? ((g.oyuncuPayi ?? 0) >= 0 ? Renkler.para : Renkler.varis)
-                                                           : Color.primary)
-                                .frame(minWidth: 70 * k, alignment: .trailing)
+                            Text("\(Bicim.para(maasKurus)) → \(Bicim.para(zam))")
+                                .font(.system(size: 13.5 * k, weight: .bold, design: .rounded))
+                                .monospacedDigit()
                         }
-                        .font(.system(size: 12.5 * k, weight: .medium))
-                        .monospacedDigit()
+                        HStack(spacing: 8 * k) {
+                            KartTusu(baslik: "Kabul", simge: "checkmark", vurgu: true, renk: Renkler.para,
+                                     acik: !oyun.isleniyor, k: k) {
+                                Task { if await oyun.zamCevap(soforId, kabul: true) { await degisti() } }
+                            }
+                            KartTusu(baslik: "Reddet", simge: "xmark", vurgu: true, renk: Renkler.varis,
+                                     acik: !oyun.isleniyor, k: k) {
+                                Task { if await oyun.zamCevap(soforId, kabul: false) { await degisti() } }
+                            }
+                        }
                     }
+                    .padding(12 * k)
+                    .background(RoundedRectangle(cornerRadius: 14 * k, style: .continuous).fill(Color.orange.opacity(0.1)))
+                    .transition(.scale(scale: 0.9).combined(with: .opacity))
                 }
-                .padding(10 * k)
-                .background(RoundedRectangle(cornerRadius: 12 * k, style: .continuous).fill(Color.white.opacity(0.05)))
-            }
 
-            if sofor.durum != "ayrildi" {
                 HStack(spacing: 8 * k) {
-                    if sofor.durum == "calisiyor" {
+                    if durum == "calisiyor" {
                         KartTusu(baslik: "Arabadan al", simge: "car.side.arrowtriangle.down.fill",
                                  acik: !oyun.isleniyor, k: k) {
-                            Task { if await oyun.soforAta(sofor.id, kiralamaId: nil) { await degisti() } }
+                            Task { if await oyun.soforAta(soforId, kiralamaId: nil) { await degisti() } }
                         }
                     } else if let bostakiler = oyun.durum?.bostakiArabalar, !bostakiler.isEmpty {
                         Menu {
                             ForEach(bostakiler) { a in
                                 Button("\(a.model.ad) · \(a.renkAdi)") {
-                                    Task { if await oyun.soforAta(sofor.id, kiralamaId: a.id) { await degisti() } }
+                                    Task { if await oyun.soforAta(soforId, kiralamaId: a.id) { await degisti() } }
                                 }
                             }
                         } label: {
@@ -926,38 +836,16 @@ struct SoforKarti: View {
                     KartTusu(baslik: "İşten çıkar", simge: "person.fill.xmark", acik: !oyun.isleniyor, k: k) {
                         cikarOnay = true
                     }
-                    .confirmationDialog(sofor.ad, isPresented: $cikarOnay, titleVisibility: .visible) {
+                    .confirmationDialog(ad, isPresented: $cikarOnay, titleVisibility: .visible) {
                         Button("İşten çıkar", role: .destructive) {
-                            Task { if await oyun.istenCikar(sofor.id) { await degisti() } }
+                            Task { if await oyun.istenCikar(soforId) { await degisti() } }
                         }
                         Button("Vazgeç", role: .cancel) {}
                     }
                 }
             }
+            .animation(.spring(response: 0.45, dampingFraction: 0.85), value: zamIstegiKurus)
+            .animation(.spring(response: 0.45, dampingFraction: 0.85), value: durum)
         }
-        .padding(14 * k)
-        .background(RoundedRectangle(cornerRadius: 20 * k, style: .continuous).fill(Color(white: 0.09)))
-        .opacity(sofor.durum == "ayrildi" ? 0.6 : 1)
-        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: sofor.zamIstegiKurus)
-    }
-
-    private var durumBilgisi: (metin: String, renk: Color) {
-        switch sofor.durum {
-        case "calisiyor": return (arac.map { $0.model.ad } ?? "Çalışıyor", Renkler.para)
-        case "bekliyor": return ("Araba bekliyor", Color.orange)
-        default: return (SoforMetni.ayrilma(sofor.ayrilmaNedeni), Renkler.varis)
-        }
-    }
-
-    private var durumCipi: some View {
-        let renk = durumBilgisi.renk
-        return Text(durumBilgisi.metin)
-            .font(.system(size: 11 * k, weight: .heavy))
-            .foregroundStyle(renk)
-            .lineLimit(1)
-            .padding(.horizontal, 8 * k)
-            .padding(.vertical, 4 * k)
-            .background(Capsule().fill(renk.opacity(0.15)))
-            .frame(maxWidth: 120 * k, alignment: .trailing)
     }
 }

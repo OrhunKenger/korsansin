@@ -91,6 +91,7 @@ struct SirketSoforu: Decodable, Equatable, Identifiable, Hashable {
     let durum: String
     let kiralamaId: String?
     let plaka: String?
+    let zamIstegiKurus: Int?
     let defter: [Gun]
 
     struct Gun: Decodable, Equatable, Hashable, Identifiable {
@@ -195,7 +196,8 @@ struct SirketimUygulamasi: View {
                 AracDetayi(arac: a, veri: veri, oyun: oyun, k: k)
             }
             .navigationDestination(for: SirketSoforu.self) { s in
-                SoforDetayi(sofor: s, oyun: oyun, k: k)
+                // Yönetim işleminden sonra veri tazelenir; sayfa güncel şoförü gösterir.
+                SoforDetayi(sofor: veri?.soforler.first { $0.id == s.id } ?? s, oyun: oyun, k: k) { await yukle() }
             }
         }
         .environment(\.colorScheme, .dark)
@@ -749,7 +751,16 @@ struct SoforlerSekmesi: View {
                         HStack(spacing: 12 * k) {
                             YuzResmi(adres: s.yuz, ad: s.ad, boyut: 52 * k)
                             VStack(alignment: .leading, spacing: 3 * k) {
-                                Text(s.ad).font(.system(size: 16 * k, weight: .black, design: .rounded)).lineLimit(1)
+                                HStack(spacing: 6 * k) {
+                                    Text(s.ad).font(.system(size: 16 * k, weight: .black, design: .rounded)).lineLimit(1)
+                                    if s.zamIstegiKurus != nil && s.durum != "ayrildi" {
+                                        Label("Zam", systemImage: "arrow.up.circle.fill")
+                                            .font(.system(size: 10.5 * k, weight: .heavy))
+                                            .foregroundStyle(.orange)
+                                            .padding(.horizontal, 6 * k).padding(.vertical, 2 * k)
+                                            .background(Capsule().fill(Color.orange.opacity(0.15)))
+                                    }
+                                }
                                 HStack(spacing: 5 * k) {
                                     Circle().fill(s.durumRengi).frame(width: 7 * k, height: 7 * k)
                                     Text(s.durumAdi)
@@ -786,6 +797,7 @@ struct SoforDetayi: View {
     let sofor: SirketSoforu
     @ObservedObject var oyun: OyunDeposu
     let k: CGFloat
+    let degisti: () async -> Void
 
     var body: some View {
         ScrollView {
@@ -806,6 +818,14 @@ struct SoforDetayi: View {
                 }
                 .frame(maxWidth: .infinity)
                 .sirketKarti(k)
+
+                if sofor.durum != "ayrildi" {
+                    SoforYonetimi(soforId: sofor.id, ad: sofor.ad, durum: sofor.durum, maasKurus: sofor.maasKurus,
+                                  zamIstegiKurus: sofor.zamIstegiKurus, oyun: oyun, k: k, degisti: degisti)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .sirketKarti(k)
+                        .siraylaBelir(1)
+                }
 
                 VStack(alignment: .leading, spacing: 12 * k) {
                     HStack {
