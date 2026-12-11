@@ -1567,7 +1567,8 @@ async function isle(kullaniciId: string, islem: string, govde: Record<string, an
     hizlandirma: {
       jeton: oyuncu.jeton,
       jeton_dk: ayar.hizlandirma.jeton_dk,
-      carpan: Number(oyuncu.hiz_carpan),
+      // Açıksa o hızlandırmanın çarpanı, kapalıysa yeni alınacağınki.
+      carpan: hizKalanMs(oyuncu, gercek) > 0 ? Number(oyuncu.hiz_carpan) : ayar.hizlandirma.carpan,
       kalan_ms: hizKalanMs(oyuncu, gercek), // gerçek ms; telefon bu süre boyunca saati çarpan kadar hızlı yürütür
     },
     sonraki_olay_an: sonrakiOlay(oyuncu, y, uyelik, durak, bilinenler, cezaVadesi, simdi, ayar),

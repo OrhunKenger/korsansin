@@ -212,7 +212,7 @@ struct GeriSayim: View {
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30)) { ctx in
-            let simdi = ctx.date.addingTimeInterval(oyun.sunucuSimdi.timeIntervalSinceNow)
+            let simdi = oyun.sunucuAn(ctx.date)
             let kalan = max(0, bitis.timeIntervalSince(simdi))
             let oran = toplam.map { $0 > 0 ? kalan / $0 : 0 } ?? 1
             ZStack {

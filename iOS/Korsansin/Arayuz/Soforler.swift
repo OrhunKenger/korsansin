@@ -242,7 +242,7 @@ struct FiloKarti: View {
             }
 
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                let an = ctx.date.addingTimeInterval(oyun.sunucuSimdi.timeIntervalSinceNow)
+                let an = oyun.sunucuAn(ctx.date)
                 let d = FiloDurumu(arac: arac, an: an)
                 Label(d.metin, systemImage: d.simge)
                     .font(.system(size: 14, weight: .semibold))
@@ -746,7 +746,7 @@ struct AcikIlanKarti: View {
                     .foregroundStyle(Renkler.para)
                 Spacer()
                 TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                    let an = ctx.date.addingTimeInterval(oyun.sunucuSimdi.timeIntervalSinceNow)
+                    let an = oyun.sunucuAn(ctx.date)
                     Text("\(Bicim.sure(oyun.gecenDakika(an, ilan.bitis))) kaldı")
                         .font(.system(size: 12.5 * k, weight: .semibold))
                         .monospacedDigit()

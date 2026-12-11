@@ -8,7 +8,7 @@ struct YolculukPaneli: View {
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 15)) { ctx in
-            let an = ctx.date.addingTimeInterval(oyun.sunucuSimdi.timeIntervalSinceNow)
+            let an = oyun.sunucuAn(ctx.date)
             let asama = oyun.asama(an)
             let bilgi = Bilgi(asama: asama, yolculuk: yolculuk, oyun: oyun, an: an)
 

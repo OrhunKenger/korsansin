@@ -41,6 +41,7 @@ enum Sunucu {
         case durakEylem = "durak_eylem"
         case cevirmeKarar = "cevirme_karar"
         case cevirmeCevap = "cevirme_cevap"
+        case hizlandir
     }
 
     struct Hata: LocalizedError {

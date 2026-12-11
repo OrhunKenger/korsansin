@@ -360,8 +360,7 @@ struct DurumCubugu: View {
     var body: some View {
         HStack(spacing: 0) {
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                let fark = oyun.sunucuSimdi.timeIntervalSinceNow
-                Text(oyun.saat(oyun.oyunDakikasi(ctx.date.addingTimeInterval(fark))).saat)
+                Text(oyun.saat(oyun.oyunDakikasi(oyun.sunucuAn(ctx.date))).saat)
                     .font(.system(size: 16 * k, weight: .semibold).monospacedDigit())
             }
             .frame(maxWidth: .infinity)

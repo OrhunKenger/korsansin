@@ -932,7 +932,7 @@ struct GidisPaneli: View {
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 15)) { ctx in
-            let an = ctx.date.addingTimeInterval(oyun.sunucuSimdi.timeIntervalSinceNow)
+            let an = oyun.sunucuAn(ctx.date)
             let gecen = oyun.gecenDakika(gidis.baslangicAn, an)
             let kalan = max(0, gidis.rota.sureDk - gecen)
             let vardi = kalan <= 0
@@ -1185,7 +1185,7 @@ struct AktifKiralamaKarti: View {
 
             VStack(alignment: .leading, spacing: 10 * k) {
                 TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                    let an = ctx.date.addingTimeInterval(oyun.sunucuSimdi.timeIntervalSinceNow)
+                    let an = oyun.sunucuAn(ctx.date)
                     let kalan = oyun.gecenDakika(an, kiralama.bitis)
                     HStack {
                         Image(systemName: "clock.fill")

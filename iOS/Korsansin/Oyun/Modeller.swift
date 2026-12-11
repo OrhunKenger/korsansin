@@ -37,6 +37,8 @@ struct OyunDurumu: Decodable, Equatable {
     /// Henüz gösterilmemiş bildirimler (eskiden yeniye).
     let bildirimler: [Bildirim]?
     let okunmamisMesaj: Int?
+    /// 2x hızlandırma: jeton ve kalan süre.
+    let hizlandirma: Hizlandirma?
     /// Bir sonraki olay (çevirme geçişi, haber, kira uyarısı, ceza, ehliyet iadesi): durum o an yenilenir.
     let sonrakiOlayAn: Date?
 
@@ -44,6 +46,13 @@ struct OyunDurumu: Decodable, Equatable {
     var soforListesi: [Sofor] { soforler ?? [] }
     var bostakiArabalar: [Kiralama] { filoListesi.filter { $0.kullanan == "bos" } }
     var bekleyenSoforler: [Sofor] { soforListesi.filter { $0.durum == "bekliyor" } }
+
+    struct Hizlandirma: Decodable, Equatable {
+        let jeton: Int
+        let jetonDk: Int  // 1 jeton = gerçekte kaç dakika
+        let carpan: Double
+        let kalanMs: Double  // gerçek; 0 ise kapalı
+    }
 
     /// Arabanın deposu ve yakıtın fiyatı (sunucudaki ayardan).
     struct Yakit: Decodable, Equatable {

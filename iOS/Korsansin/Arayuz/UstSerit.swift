@@ -17,6 +17,7 @@ struct UstSerit: View {
             VStack(alignment: .trailing, spacing: 8) {
                 SaatVePara(oyun: oyun)
                 YakitGostergesi(oyun: oyun)
+                HizlandirmaTusu(oyun: oyun)
             }
         }
         .padding(.horizontal, 14)
@@ -31,7 +32,7 @@ struct SaatVePara: View {
     var body: some View {
         HStack(spacing: 12) {
             TimelineView(.periodic(from: .now, by: 0.5)) { ctx in
-                let s = oyun.saat(oyun.oyunDakikasi(ctx.date.addingTimeInterval(oyunFarki)))
+                let s = oyun.saat(oyun.oyunDakikasi(oyun.sunucuAn(ctx.date)))
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(s.saat)
                         .font(.system(size: 17, weight: .bold, design: .rounded).monospacedDigit())
@@ -70,9 +71,6 @@ struct SaatVePara: View {
         }
         .sensoryFeedback(.success, trigger: oyun.kazanc)
     }
-
-    /// Telefon saati ile sunucu saati arasındaki fark (oyun saati sunucuya göre akar).
-    private var oyunFarki: TimeInterval { oyun.sunucuSimdi.timeIntervalSinceNow }
 }
 
 /// "+763 ₺" yazısı: belirir, yukarı süzülür, kaybolur.

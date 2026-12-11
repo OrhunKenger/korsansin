@@ -32,11 +32,24 @@ final class OyunDeposu: ObservableObject {
     private var gosterilenBildirimler: Set<Int> = []
     private var bantGorevi: Task<Void, Never>?
 
-    /// Sunucu saati − telefon saati.
-    private var fark: TimeInterval = 0
+    /// Saat çapası: sunucunun (oyuncunun sanal) saati, telefonun saatindeki bir ana bağlı.
+    /// 2x açıkken sanal saat, kalan süre boyunca çarpan kadar hızlı akar.
+    private var sanalCapa = Date()
+    private var gercekCapa = Date()
+    private var hizKalan: TimeInterval = 0
+    private var hizCarpan: Double = 1
+    /// Hızlandırmanın telefondaki bitiş anı.
+    var hizBitis: Date? { hizKalan > 0 ? gercekCapa.addingTimeInterval(hizKalan) : nil }
     private var sonrakiDeneme = Date.distantPast
 
-    var sunucuSimdi: Date { Date().addingTimeInterval(fark) }
+    var sunucuSimdi: Date { sunucuAn(Date()) }
+
+    /// Telefonun verilen anına karşılık gelen sunucu (sanal) anı.
+    func sunucuAn(_ gercek: Date) -> Date {
+        let gecen = gercek.timeIntervalSince(gercekCapa)
+        let hizli = min(max(gecen, 0), hizKalan)
+        return sanalCapa.addingTimeInterval(gecen + hizli * (hizCarpan - 1))
+    }
 
     // MARK: Aşama
 
@@ -257,6 +270,9 @@ final class OyunDeposu: ObservableObject {
 
     func raporGoruldu() async { await calistir(.raporGoruldu, sessiz: true) }
 
+    /// 1 jeton harcar: 2x başlar ya da süresi uzar.
+    func hizlandir() async { await calistir(.hizlandir) }
+
     // MARK: Çevirme
 
     func cevirmeKarar(_ secim: String, tutarKurus: Int? = nil) async {
@@ -339,7 +355,10 @@ final class OyunDeposu: ObservableObject {
             let yeni = try await istek()
             let alinma = Date()
             // Gidiş-dönüşün ortası, sunucunun yanıtı hazırladığı an kabul edilir.
-            fark = yeni.sunucuAn.timeIntervalSince(gonderim.addingTimeInterval(alinma.timeIntervalSince(gonderim) / 2))
+            gercekCapa = gonderim.addingTimeInterval(alinma.timeIntervalSince(gonderim) / 2)
+            sanalCapa = yeni.sunucuAn
+            hizKalan = (yeni.hizlandirma?.kalanMs ?? 0) / 1000
+            hizCarpan = yeni.hizlandirma?.carpan ?? 1
             let eski = durum
             withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { durum = yeni }
             bildirimleriAl(yeni.bildirimler)
