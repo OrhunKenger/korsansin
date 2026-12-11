@@ -195,7 +195,7 @@ struct CevirmeKarti: View {
                 HStack {
                     Text("Şans").font(.system(size: 15, weight: .semibold)).foregroundStyle(.secondary)
                     Spacer()
-                    SansCipi(etiket: s.sansEtiketi)
+                    if let e = s.sansEtiketi { SansCipi(etiket: e) }
                 }
                 SonucSatiri(onur: s.onur, yakalanirsa: s.yakalanirsa)
             }

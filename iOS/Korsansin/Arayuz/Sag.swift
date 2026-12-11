@@ -152,6 +152,7 @@ private struct SagBelir: ViewModifier {
 }
 
 /// Oyun saatinde kalan süre.
+@MainActor
 private func kalanOyunDakikasi(_ an: Date?, _ oyun: OyunDeposu) -> Double {
     guard let an else { return 0 }
     return max(0, an.timeIntervalSince(oyun.sunucuSimdi)) * (oyun.durum?.zaman.hiz ?? 60) / 60

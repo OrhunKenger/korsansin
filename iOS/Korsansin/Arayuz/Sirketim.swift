@@ -358,6 +358,7 @@ struct KazancGrafigi: View {
     }
 }
 
+@MainActor
 private func kalanDakika(_ bitis: Date, _ oyun: OyunDeposu) -> Double {
     max(0, bitis.timeIntervalSince(oyun.sunucuSimdi)) * (oyun.durum?.zaman.hiz ?? 60) / 60
 }
