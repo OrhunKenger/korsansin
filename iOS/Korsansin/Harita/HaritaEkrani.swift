@@ -648,7 +648,9 @@ struct HaritaGorunumu: UIViewRepresentable {
             if cizilenGorsel != .some(gorselAnahtari) {
                 cizilenGorsel = .some(gorselAnahtari)
                 AracKatmani.gorselDegistir(
-                    style, ad: d.kiralama.flatMap { AracGorseli.ad(modelId: $0.model.id, renk: $0.renk) })
+                    style, ad: d.kiralama.flatMap { AracGorseli.ad(modelId: $0.model.id, renk: $0.renk) },
+                    yaya: d.kiralama == nil)
+                sonKonum = nil  // simge değişti: yön (yayada 0) hemen uygulansın
             }
 
             let anahtar: String? = d.gidis.map { "g|\($0.baslangicAn.timeIntervalSince1970)" }

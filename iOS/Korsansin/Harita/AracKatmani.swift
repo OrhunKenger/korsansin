@@ -33,9 +33,36 @@ enum AracKatmani {
         style.addLayer(katman)  // en üstte
     }
 
-    /// Kiralanan arabanın görseline geçer (nil: varsayılan araba).
-    static func gorselDegistir(_ style: MLNStyle, ad: String?) {
-        style.setImage(arabaResmi(ad), forName: "arac")
+    /// Oyuncunun arabası yokken haritada araba değil, yürüyen insan simgesi görünür (dönmez).
+    nonisolated(unsafe) private(set) static var yaya = false  // sadece ana iş parçacığından (harita karesi)
+
+    /// Kiralanan arabanın görseline geçer (nil: varsayılan araba); `yaya` ise insan simgesine.
+    static func gorselDegistir(_ style: MLNStyle, ad: String?, yaya: Bool = false) {
+        self.yaya = yaya
+        style.setImage(yaya ? yayaResmi() : arabaResmi(ad), forName: "arac")
+    }
+
+    /// Arabasız oyuncu: beyaz daire, sarı kenar, içinde yürüyen insan.
+    static func yayaResmi() -> UIImage {
+        let cap: CGFloat = 26, pay: CGFloat = 6
+        let tuval = CGSize(width: cap + pay * 2, height: cap + pay * 2)
+        return UIGraphicsImageRenderer(size: tuval).image { c in
+            let daire = CGRect(x: pay, y: pay, width: cap, height: cap)
+            c.cgContext.setShadow(offset: CGSize(width: 0, height: 2), blur: 5,
+                                  color: UIColor.black.withAlphaComponent(0.4).cgColor)
+            UIColor.white.setFill()
+            UIBezierPath(ovalIn: daire).fill()
+            c.cgContext.setShadow(offset: .zero, blur: 0, color: nil)
+            Renkler.anaUI.setStroke()
+            let kenar = UIBezierPath(ovalIn: daire.insetBy(dx: 1.25, dy: 1.25))
+            kenar.lineWidth = 2.5
+            kenar.stroke()
+            let ayar = UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)
+            if let s = UIImage(systemName: "figure.walk", withConfiguration: ayar)?
+                .withTintColor(.black, renderingMode: .alwaysOriginal) {
+                s.draw(at: CGPoint(x: daire.midX - s.size.width / 2, y: daire.midY - s.size.height / 2))
+            }
+        }
     }
 
     /// Arabanın yerini ve yönünü günceller (yolculukta her karede çağrılır).
@@ -46,7 +73,7 @@ enum AracKatmani {
     private static func nokta(_ konum: CLLocationCoordinate2D, _ yon: Double) -> MLNPointFeature {
         let n = MLNPointFeature()
         n.coordinate = konum
-        n.attributes = ["yon": yon]
+        n.attributes = ["yon": yaya ? 0 : yon]
         return n
     }
 
